@@ -147,7 +147,7 @@ header.band .wrap.tabsrow{padding-block:0;display:block}
   <div id="viewMontee" role="tabpanel" aria-labelledby="tab-montee" hidden>
   <section class="race" id="race" aria-labelledby="raceTitle">
     <div class="race-head"><h2 id="raceTitle">Course à la montée</h2><span class="stamp" id="raceStamp"></span></div>
-    <p class="race-sub">Probabilité de monter en Nationale 3, estimée en simulant 20 000 fins de saison à partir des résultats et de la saison 2025-26.</p>
+    <p class="race-sub">Probabilité de monter en Nationale 3, estimée en simulant 20 000 fins de saison à partir des résultats et de la saison 2025-26. Hypothèse de format : les 2 premiers de chaque poule disputent une poule d'accession à 8 en aller-retour, en conservant leurs deux matchs contre l'équipe qualifiée de leur poule ; les 3 premiers montent. 0 % : plus aucune chance.</p>
     <ol class="race-list" id="raceList"><li><span></span><span class="det">Le calcul apparaîtra ici après le chargement de la base.</span><span></span></li></ol>
   </section>
   </div>
@@ -219,7 +219,7 @@ function moveChip(m){
 }
 
 function pronoOf(id){return S.pronos?.equipes?.find(e=>e.id===id)||null;}
-const pct=v=>v==null?"–":(v>=99.5?">99":v<0.5?"<1":Math.round(v))+" %";
+const pct=v=>v==null?"–":(v===0?"0":v===100?"100":v>=99.5?">99":v<0.5?"<1":Math.round(v))+" %";
 
 function renderRace(){
   const P=S.pronos, list=$("#raceList");

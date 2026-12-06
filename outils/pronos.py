@@ -8,7 +8,7 @@ Python pur (aucune dépendance), résultat reproductible (graine fixe).
 import json, os, sys, glob, math, random
 
 HYP = dict(off_nm3=8.0, off_rm2=-10.0, w=0.6, tau=6.0, sigma=12.0, home=3.0, nsim=20000, montees=3,
-           format="2 premiers de chaque poule -> poule d'accession à 8 (aller-retour), 3 premiers montent")
+           format="2 premiers de chaque poule -> poule d'accession à 8 (aller-retour), résultats conservés contre l'équipe de sa poule, 3 premiers montent")
 
 
 def load(path):
@@ -73,10 +73,10 @@ def main(pdir, edir, old_path, out_path, now):
     for _ in range(h["nsim"]):
         z = [rnd.gauss(0, 1) for _ in range(N)]
         r = [post[i] + sum(L[i][k] * z[k] for k in range(i + 1)) for i in range(N)]
-        qual = []
+        qual = []; wq = {}; dq = {}
         for p in P.values():
             teams = [c["id"] for c in p["classement"]]
-            w = {t: 0 for t in teams}; d = {t: 0.0 for t in teams}
+            w = {t: 0 for t in teams}; d = {t: 0.0 for t in teams}; res = []
             for m in p["matchs"]:
                 a, b = m["eq1"], m["eq2"]
                 if m.get("joue") and m.get("s1") is not None:
@@ -85,15 +85,22 @@ def main(pdir, edir, old_path, out_path, now):
                 else:
                     mg = r[ix[a]] - r[ix[b]] + h["home"] + rnd.gauss(0, h["sigma"])
                     if mg == 0: mg = 1
-                w[a if mg > 0 else b] += 1; d[a] += mg; d[b] -= mg
+                w[a if mg > 0 else b] += 1; d[a] += mg; d[b] -= mg; res.append((a, b, mg))
             order = sorted(teams, key=lambda t: (w[t], d[t]), reverse=True)
             first[ix[order[0]]] += 1
             for t in order[:2]: top2[ix[t]] += 1
             qual += order[:2]
-        wq = {t: 0 for t in qual}; dq = {t: 0.0 for t in qual}
+            # poule d'accession : les deux qualifiés d'une même poule ne se rejouent pas,
+            # ils conservent leurs deux matchs de saison régulière l'un contre l'autre
+            q1, q2 = order[:2]
+            wq[q1] = wq[q2] = 0; dq[q1] = dq[q2] = 0.0
+            for a, b, mg in res:
+                if {a, b} == {q1, q2}:
+                    wq[a if mg > 0 else b] += 1; dq[a] += mg; dq[b] -= mg
+        same = {t: set(qual[i - i % 2:i - i % 2 + 2]) for i, t in enumerate(qual)}
         for a in qual:
             for b in qual:
-                if a == b: continue
+                if b in same[a]: continue
                 mg = r[ix[a]] - r[ix[b]] + h["home"] + rnd.gauss(0, h["sigma"])
                 if mg == 0: mg = 1
                 wq[a if mg > 0 else b] += 1; dq[a] += mg; dq[b] -= mg
@@ -101,9 +108,11 @@ def main(pdir, edir, old_path, out_path, now):
             promo[ix[t]] += 1
     n = h["nsim"]
     lastj = max([m["j"] for p in P.values() for m in p["matchs"] if m.get("joue")] or [0])
+    def pc(k):  # 0 et 100 seulement quand c'est certain (aucune / toutes les simulations)
+        return 0.0 if k == 0 else 100.0 if k == n else min(max(round(100 * k / n, 1), 0.1), 99.9)
     equipes = sorted(({"id": t, "note": round(post[ix[t]], 1), "sd": round(sd[ix[t]], 1),
-                       "prior": round(mu[ix[t]], 1), "p1": round(100 * first[ix[t]] / n, 1),
-                       "p2": round(100 * top2[ix[t]] / n, 1), "pm": round(100 * promo[ix[t]] / n, 1)} for t in ids),
+                       "prior": round(mu[ix[t]], 1), "p1": pc(first[ix[t]]),
+                       "p2": pc(top2[ix[t]]), "pm": pc(promo[ix[t]])} for t in ids),
                      key=lambda e: -e["pm"])
     hist = []
     if old_path and old_path != "-" and os.path.exists(old_path):
