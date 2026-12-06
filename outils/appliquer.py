@@ -3,7 +3,7 @@
 usage: python3 outils/appliquer.py teams.txt matchs.txt <maintenant ISO> <veille AAAA-MM-JJ>
 
 teams.txt / matchs.txt : sortie de outils/extract.js (24 et 120 lignes).
-Met à jour donnees/ (poules, meta, pronos) et index.html seulement s'il y a du nouveau.
+Met à jour donnees/ (poules, meta, pronos, poule_haute une fois la première phase terminée) et index.html seulement s'il y a du nouveau.
 Affiche un résumé JSON ; "ecrit": true quand des fichiers ont changé.
 """
 import json, os, shutil, subprocess, sys, tempfile
@@ -34,9 +34,13 @@ def main(teams, matchs, now, veille):
     res["pronos"] = run(os.path.join(O, "pronos.py"), os.path.join(D, "poules"), os.path.join(D, "equipes"),
                         os.path.join(D, "pronos.json"), pr, now).strip().splitlines()
     shutil.copy(pr, os.path.join(D, "pronos.json"))
+    # première phase terminée : classement de départ de la poule haute (sinon rien n'est écrit)
+    ph = os.path.join(D, "poule_haute.json")
+    res["poule_haute"] = json.loads(run(os.path.join(O, "poule_haute.py"), os.path.join(D, "poules"),
+                                        os.path.join(D, "equipes"), ph, now))
     run(os.path.join(O, "build_static.py"), os.path.join(O, "page.html"), os.path.join(D, "poules"),
         os.path.join(D, "equipes"), os.path.join(D, "meta.json"), os.path.join(D, "pronos.json"),
-        os.path.join(ROOT, "index.html"))
+        os.path.join(ROOT, "index.html"), ph)
     # version pour la page Claude : même page, données intégrées, sans enveloppe <html> (ajoutée à la publication)
     page = open(os.path.join(O, "page.html"), encoding="utf-8").read()
     full = open(os.path.join(ROOT, "index.html"), encoding="utf-8").read()

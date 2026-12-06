@@ -1,6 +1,6 @@
 """Génère la version publique autonome de la page PNM (données intégrées, aucune base requise).
 
-usage: python3 build_static.py <page.html> <dossier_poules> <dossier_equipes> <meta.json> <pronos.json> <sortie/index.html>
+usage: python3 build_static.py <page.html> <dossier_poules> <dossier_equipes> <meta.json> <pronos.json> <sortie/index.html> [poule_haute.json]
 """
 import json, os, sys, glob
 
@@ -10,13 +10,14 @@ def load(path):
     return d["data"] if isinstance(d, dict) and isinstance(d.get("data"), dict) else d
 
 
-def main(page, pdir, edir, meta, pronos, out):
+def main(page, pdir, edir, meta, pronos, out, haute=None):
     html = open(page, encoding="utf-8").read()
     data = {
         "poules": {p: load(os.path.join(pdir, f"{p}.json")) for p in "ABCD"},
         "equipes": {os.path.basename(f)[:-5].replace("equipes_", ""): load(f) for f in glob.glob(os.path.join(edir, "*.json"))},
         "meta": load(meta) if os.path.exists(meta) else None,
         "pronos": load(pronos) if os.path.exists(pronos) else None,
+        "poule_haute": load(haute) if haute and os.path.exists(haute) else None,
     }
     blob = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     marker = "<!--PNM_DATA-->"
@@ -30,8 +31,8 @@ def main(page, pdir, edir, meta, pronos, out):
     os.makedirs(os.path.dirname(out) or ".", exist_ok=True)
     open(out, "w", encoding="utf-8").write(doc)
     print(out, len(doc), "octets |", len(data["equipes"]), "équipes |",
-          sum(len(p["matchs"]) for p in data["poules"].values()), "matchs | pronos:", bool(data["pronos"]))
+          sum(len(p["matchs"]) for p in data["poules"].values()), "matchs | pronos:", bool(data["pronos"]), "| poule haute:", bool(data["poule_haute"]))
 
 
 if __name__ == "__main__":
-    main(*sys.argv[1:7])
+    main(*sys.argv[1:8])
