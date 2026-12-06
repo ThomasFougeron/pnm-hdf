@@ -8,7 +8,7 @@ Python pur (aucune dépendance), résultat reproductible (graine fixe).
 import json, os, sys, glob, math, random
 
 HYP = dict(off_nm3=8.0, off_rm2=-10.0, w=0.6, tau=6.0, sigma=12.0, home=3.0, nsim=20000, montees=3,
-           format="2 premiers de chaque poule -> poule d'accession à 8 (aller-retour), résultats conservés contre l'équipe de sa poule, 3 premiers montent")
+           format="2 premiers de chaque poule -> poule d'accession à 8 (aller-retour), résultats conservés contre l'équipe de sa poule, 3 premiers montent ; départage art. 20 RSG HDF")
 
 
 def load(path):
@@ -34,6 +34,33 @@ def cholesky(m):
             s = sum(L[i][k] * L[j][k] for k in range(j))
             L[i][j] = math.sqrt(max(m[i][i] - s, 1e-12)) if i == j else (m[i][j] - s) / L[j][j]
     return L
+
+
+def classer(teams, games, rnd):
+    """Classement art. 19-20 RSG Ligue HDF : points (2 victoire, 1 défaite), puis entre équipes à égalité
+    nouveau classement sur leurs seules rencontres (points, puis différence), puis différence générale,
+    puis tirage au sort ; on reprend du premier critère dès qu'une partie des équipes est départagée.
+    games : liste (eq_domicile, eq_exterieur, ecart) ; les points marqués ne sont pas simulés."""
+    pts = {t: 0 for t in teams}; dif = {t: 0.0 for t in teams}
+    for a, b, mg in games:
+        pts[a if mg > 0 else b] += 2; pts[b if mg > 0 else a] += 1; dif[a] += mg; dif[b] -= mg
+
+    def split(group, key):
+        vals = sorted({key[t] for t in group}, reverse=True)
+        return [[t for t in group if key[t] == v] for v in vals]
+
+    def resolve(group):
+        if len(group) == 1: return group
+        g = set(group); pp = {t: 0 for t in group}; dd = {t: 0.0 for t in group}
+        for a, b, mg in games:
+            if a in g and b in g:
+                pp[a if mg > 0 else b] += 2; pp[b if mg > 0 else a] += 1; dd[a] += mg; dd[b] -= mg
+        for key in (pp, dd, dif):
+            parts = split(group, key)
+            if len(parts) > 1: return [t for part in parts for t in resolve(part)]
+        group = group[:]; rnd.shuffle(group); return group
+
+    return [t for part in split(list(teams), pts) for t in resolve(part)]
 
 
 def main(pdir, edir, old_path, out_path, now):
@@ -73,10 +100,9 @@ def main(pdir, edir, old_path, out_path, now):
     for _ in range(h["nsim"]):
         z = [rnd.gauss(0, 1) for _ in range(N)]
         r = [post[i] + sum(L[i][k] * z[k] for k in range(i + 1)) for i in range(N)]
-        qual = []; wq = {}; dq = {}
+        qual = []; acc = []
         for p in P.values():
-            teams = [c["id"] for c in p["classement"]]
-            w = {t: 0 for t in teams}; d = {t: 0.0 for t in teams}; res = []
+            teams = [c["id"] for c in p["classement"]]; res = []
             for m in p["matchs"]:
                 a, b = m["eq1"], m["eq2"]
                 if m.get("joue") and m.get("s1") is not None:
@@ -85,26 +111,22 @@ def main(pdir, edir, old_path, out_path, now):
                 else:
                     mg = r[ix[a]] - r[ix[b]] + h["home"] + rnd.gauss(0, h["sigma"])
                     if mg == 0: mg = 1
-                w[a if mg > 0 else b] += 1; d[a] += mg; d[b] -= mg; res.append((a, b, mg))
-            order = sorted(teams, key=lambda t: (w[t], d[t]), reverse=True)
+                res.append((a, b, mg))
+            order = classer(teams, res, rnd)
             first[ix[order[0]]] += 1
             for t in order[:2]: top2[ix[t]] += 1
             qual += order[:2]
             # poule d'accession : les deux qualifiés d'une même poule ne se rejouent pas,
-            # ils conservent leurs deux matchs de saison régulière l'un contre l'autre
-            q1, q2 = order[:2]
-            wq[q1] = wq[q2] = 0; dq[q1] = dq[q2] = 0.0
-            for a, b, mg in res:
-                if {a, b} == {q1, q2}:
-                    wq[a if mg > 0 else b] += 1; dq[a] += mg; dq[b] -= mg
+            # leurs deux matchs de première phase sont conservés (règlement PNM 2026-27, art. 2)
+            acc += [g for g in res if {g[0], g[1]} == set(order[:2])]
         same = {t: set(qual[i - i % 2:i - i % 2 + 2]) for i, t in enumerate(qual)}
         for a in qual:
             for b in qual:
                 if b in same[a]: continue
                 mg = r[ix[a]] - r[ix[b]] + h["home"] + rnd.gauss(0, h["sigma"])
                 if mg == 0: mg = 1
-                wq[a if mg > 0 else b] += 1; dq[a] += mg; dq[b] -= mg
-        for t in sorted(qual, key=lambda t: (wq[t], dq[t]), reverse=True)[:h["montees"]]:
+                acc.append((a, b, mg))
+        for t in classer(qual, acc, rnd)[:h["montees"]]:
             promo[ix[t]] += 1
     n = h["nsim"]
     lastj = max([m["j"] for p in P.values() for m in p["matchs"] if m.get("joue")] or [0])
