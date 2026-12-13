@@ -112,7 +112,11 @@ def main(pdir, edir, old_path, out_path, now):
                     mg = r[ix[a]] - r[ix[b]] + h["home"] + rnd.gauss(0, h["sigma"])
                     if mg == 0: mg = 1
                 res.append((a, b, mg))
-            order = classer(teams, res, rnd)
+            if all(m.get("joue") for m in p["matchs"]) and all(c.get("j") == 2 * (len(teams) - 1) for c in p["classement"]):
+                # poule terminée et classement FFBB à jour : les qualifiés officiels font foi (forfaits, pénalités)
+                order = [c["id"] for c in sorted(p["classement"], key=lambda c: c["pos"])]
+            else:
+                order = classer(teams, res, rnd)
             first[ix[order[0]]] += 1
             for t in order[:2]: top2[ix[t]] += 1
             qual += order[:2]
