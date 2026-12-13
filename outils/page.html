@@ -102,7 +102,7 @@ header.band .wrap.tabsrow{padding-block:0;display:block}
 .tabs button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
 #viewMontee .race,#viewHaute .race{margin-top:22px}
 .race>*{min-width:0}
-#hauteTable table{min-width:680px}
+#hauteTable td.team em.from{display:block;font-style:normal;color:var(--muted);font-weight:500;font-size:12px;line-height:1.2}
 #hauteTable tr.zone td.rank{color:var(--accent)}
 #hauteTable tr.cutrow td{border-bottom:2px dashed var(--accent)}
 #hauteTable td.from{color:var(--muted)}
@@ -153,7 +153,7 @@ header.band .wrap.tabsrow{padding-block:0;display:block}
   <div id="viewMontee" role="tabpanel" aria-labelledby="tab-montee" hidden>
   <section class="race" id="race" aria-labelledby="raceTitle">
     <div class="race-head"><h2 id="raceTitle">Course à la montée</h2><span class="stamp" id="raceStamp"></span></div>
-    <p class="race-sub">Probabilité de monter en Nationale 3, estimée en simulant 20 000 fins de saison à partir des résultats et de la saison 2025-26. Hypothèse de format : les 2 premiers de chaque poule disputent une poule d'accession à 8 en aller-retour, en conservant leurs deux matchs contre l'équipe qualifiée de leur poule ; les 3 premiers montent. 0 % : plus aucune chance.</p>
+    <p class="race-sub">Probabilité de monter en Nationale 3, estimée en simulant 20 000 fins de saison à partir des résultats et de la saison 2025-26. Hypothèse de format : les 2 premiers de chaque poule disputent une poule d'accession à 8 en aller-retour, en conservant leurs deux matchs contre l'équipe qualifiée de leur poule ; les 3 premiers montent. Les clubs qui n'ont plus aucune chance ne sont pas affichés.</p>
     <ol class="race-list" id="raceList"><li><span></span><span class="det">Le calcul apparaîtra ici après le chargement de la base.</span><span></span></li></ol>
   </section>
   </div>
@@ -244,7 +244,7 @@ function renderRace(){
   $("#raceStamp").textContent="Après la journée "+P.apres_journee+" · calculé le "+when;
   const hist=P.historique||[], prev=hist.length>1?hist[hist.length-2]:null;
   const nPlaces=P.hypotheses?.montees||3;
-  const rows=P.equipes.map((e,i)=>{
+  const rows=P.equipes.filter(e=>e.pm>0).map((e,i)=>{
     const t=S.equipes[e.id]||{};
     let trend="";
     if(prev&&prev.pm[e.id.slice(-2)]!=null){const d=Math.round(e.pm-prev.pm[e.id.slice(-2)]);
@@ -265,15 +265,7 @@ function renderHaute(){
   const when=new Date(H.calcule_le).toLocaleDateString("fr-FR",{day:"numeric",month:"long",timeZone:"Europe/Paris"});
   $("#hauteStamp").textContent="Classement de départ · calculé le "+when;
   const n=H.montees||3;
-  const rows=H.equipes.map((e,i)=>{const t=S.equipes[e.id]||{}, diff=e.pm-e.pe, o=e.origine||{};
-    return `<tr class="${i<n?"zone":""} ${i===n-1?"cutrow":""}"><td class="rank">${e.pos}</td><td class="team" title="${esc(t.nom_ffbb||"")}">${esc(t.court||e.id)}</td>
-      <td class="num pts">${e.pts}</td><td class="num">${e.j}</td><td class="num">${e.v}-${e.d}</td>
-      <td class="num">${e.pm}-${e.pe}</td><td class="num ${cls(diff)}">${sign(diff)}</td>
-      <td class="from">${o.rang===1?"1er":"2e"} de la poule ${esc(o.poule||"")}</td>
-      <td class="num prob" title="Probabilité de monter en NM3 (simulation)">${pct(pronoOf(e.id)?.pm)}</td></tr>`;}).join("");
-  $("#hauteTable").innerHTML=`<div class="tablebox"><table>
-    <thead><tr><th>#</th><th>Équipe</th><th class="num">Pts</th><th class="num">J</th><th class="num">V-D</th><th class="num">Pour-Contre</th><th class="num">Diff</th><th>Première phase</th><th class="num">Montée</th></tr></thead>
-    <tbody>${rows}</tbody></table></div>`;
+  $("#hauteTable").innerHTML=classTable(H.equipes,H.matchs||[],n,"Classement de départ");
   $("#hauteNote").textContent=["Trait pointillé : zone de montée ("+n+" places). À égalité de points, l'ordre de départ est indicatif.",...(H.remarques||[])].join(" ");
   $("#hauteGames").innerHTML=(H.matchs||[]).map(m=>{const w1=m.s1>m.s2, w2=m.s2>m.s1;
     return `<div class="game"><div class="when"><span>${esc(fmtDate(m.date,false))}</span><span>Poule ${esc(m.poule||"")} · J${m.j}</span></div>
@@ -284,7 +276,11 @@ function renderHaute(){
 
 function table(p){
   const P=S.poules[p]; if(!P)return "";
-  const rows=[...(P.classement||[])].sort((a,b)=>a.pos-b.pos).map(c=>{
+  return classTable([...(P.classement||[])].sort((a,b)=>a.pos-b.pos),P.matchs||[],0,"Classement actuel");
+}
+
+function classTable(list,matchs,n,titre){
+  const rows=list.map((c,i)=>{
     const e=S.equipes[c.id]||{}, h=e.n1, diff=c.pm-c.pe;
     const last=h?`<td class="sep div">${esc(DIVS[h.division]||h.division)} <em>· poule ${esc(h.poule)}</em></td>
       <td class="num">${h.rang}<span style="color:var(--muted)">/${h.nb}</span></td>
@@ -293,14 +289,15 @@ function table(p){
       <td>${moveChip(h.mouvement)}</td>
       <td class="note">${esc(h.note||"")}</td>`
       :`<td class="sep note" colspan="6">Pas d'historique enregistré</td>`;
-    return `<tr><td class="rank">${c.pos}</td><td class="team" title="${esc(e.nom_ffbb||"")}">${esc(e.court||c.id)}</td>
+    const o=c.origine, from=o?`<em class="from">${o.rang===1?"1er":"2e"} de la poule ${esc(o.poule||"")}</em>`:"";
+    return `<tr class="${n&&i<n?"zone":""} ${n&&i===n-1?"cutrow":""}"><td class="rank">${c.pos}</td><td class="team" title="${esc(e.nom_ffbb||"")}">${esc(e.court||c.id)}${from}</td>
       <td class="num pts">${c.pts}</td><td class="num">${c.j}</td><td class="num">${c.v}-${c.d}</td>
       <td class="num">${c.pm}-${c.pe}</td><td class="num ${cls(diff)}">${sign(diff)}</td>
-      <td><span class="form">${formOf(c.id,P.matchs||[])}</span></td>
+      <td><span class="form">${formOf(c.id,matchs)}</span></td>
       <td class="num prob" title="Probabilité de monter en NM3 (simulation)">${pct(pronoOf(c.id)?.pm)}</td>${last}</tr>`;
   }).join("");
   return `<div class="tablebox"><table>
-    <thead><tr class="groups"><th colspan="9">Classement actuel</th><th colspan="6" class="sep">Saison 2025-26</th></tr>
+    <thead><tr class="groups"><th colspan="9">${esc(titre)}</th><th colspan="6" class="sep">Saison 2025-26</th></tr>
     <tr><th>#</th><th>Équipe</th><th class="num">Pts</th><th class="num">J</th><th class="num">V-D</th><th class="num">Pour-Contre</th><th class="num">Diff</th><th>Forme</th><th class="num">Montée</th>
     <th class="sep">Division</th><th class="num">Rang</th><th class="num">Bilan</th><th class="num">Écart</th><th>Ce qui s'est passé</th><th>Note</th></tr></thead>
     <tbody>${rows}</tbody></table></div>`;
