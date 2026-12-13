@@ -120,9 +120,9 @@ header.band .wrap.tabsrow{padding-block:0;display:block}
       <h1>Pré-Nationale Masculine</h1>
     </div>
     <div class="board" aria-live="polite">
-      <div><b id="kJ">–</b><span>Journée</span></div>
-      <div><b id="kM">–</b><span>Matchs joués</span></div>
-      <div><b id="kN">–</b><span>Prochaine</span></div>
+      <div><b id="kJ">–</b><span id="kJl">Journée</span></div>
+      <div><b id="kM">–</b><span id="kMl">Matchs joués</span></div>
+      <div><b id="kN">–</b><span id="kNl">Prochaine</span></div>
     </div>
   </div>
   <div class="wrap tabsrow">
@@ -217,6 +217,14 @@ function renderBoard(){
   $("#kM").textContent=played.length+" / "+ms.length;
   const next=ms.filter(m=>!m.joue).sort((a,b)=>a.date.localeCompare(b.date))[0];
   $("#kN").textContent=next?fmtDate(next.date,false):"Fin";
+  const H=S.haute;
+  if(!next&&H?.complet&&H.equipes?.length){
+    // première phase terminée : le bandeau suit la poule haute (matchs restant à jouer, pas encore au calendrier)
+    const par=H.matchs_restants_par_equipe||12, tot=H.equipes.length*par/2;
+    $("#kJ").textContent="0 / "+par; $("#kJl").textContent="Journée poule haute";
+    $("#kM").textContent="0 / "+tot; $("#kMl").textContent="Matchs poule haute";
+    $("#kN").textContent="À venir"; $("#kNl").textContent="Reprise";
+  }
   const maj=S.meta?.maj_le;
   $("#stamp").textContent=maj?"Mis à jour le "+new Date(maj).toLocaleString("fr-FR",{dateStyle:"long",timeStyle:"short",timeZone:"Europe/Paris"}):"";
   if(S.meta?.source_url)$("#src").href=S.meta.source_url;
