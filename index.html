@@ -282,7 +282,7 @@ function table(p){
 function classTable(list,matchs,n,titre){
   const rows=list.map((c,i)=>{
     const e=S.equipes[c.id]||{}, h=e.n1, diff=c.pm-c.pe;
-    const last=h?`<td class="sep div">${esc(DIVS[h.division]||h.division)} <em>· poule ${esc(h.poule)}</em></td>
+    const last=h?`<td class="sep div">${esc(DIVS[h.division]||h.division)}</td>
       <td class="num">${h.rang}<span style="color:var(--muted)">/${h.nb}</span></td>
       <td class="num">${h.v}-${h.d}</td>
       <td class="num ${cls(h.ecart)}">${sign(h.ecart)}</td>
