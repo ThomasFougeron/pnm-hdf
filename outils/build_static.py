@@ -19,6 +19,9 @@ def main(page, pdir, edir, meta, pronos, out, haute=None):
         "pronos": load(pronos) if os.path.exists(pronos) else None,
         "poule_haute": load(haute) if haute and os.path.exists(haute) else None,
     }
+    # calendrier de la poule haute (saisi depuis le PDF FFBB), à côté de meta.json
+    cal = os.path.join(os.path.dirname(os.path.abspath(meta)), "calendrier_haute.json")
+    data["calendrier_haute"] = load(cal) if os.path.exists(cal) else None
     blob = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     marker = "<!--PNM_DATA-->"
     assert marker in html, "marqueur <!--PNM_DATA--> absent de la page"
@@ -31,7 +34,7 @@ def main(page, pdir, edir, meta, pronos, out, haute=None):
     os.makedirs(os.path.dirname(out) or ".", exist_ok=True)
     open(out, "w", encoding="utf-8").write(doc)
     print(out, len(doc), "octets |", len(data["equipes"]), "équipes |",
-          sum(len(p["matchs"]) for p in data["poules"].values()), "matchs | pronos:", bool(data["pronos"]), "| poule haute:", bool(data["poule_haute"]))
+          sum(len(p["matchs"]) for p in data["poules"].values()), "matchs | pronos:", bool(data["pronos"]), "| poule haute:", bool(data["poule_haute"]), "| calendrier:", len((data["calendrier_haute"] or {}).get("matchs", [])))
 
 
 if __name__ == "__main__":

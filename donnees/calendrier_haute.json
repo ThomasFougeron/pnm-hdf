@@ -1,0 +1,440 @@
+{
+ "source": "FFBB, calendrier de la poule A ACC PNM-P2 (édité le 14/12/2026)",
+ "maj_le": "2026-12-14T16:55:00+01:00",
+ "heure_par_defaut": "20:30",
+ "note": "Dates des journées, hors dérogations. La journée 1 (et son retour, journée 8) correspond aux matchs conservés de la première phase.",
+ "matchs": [
+  {
+   "n": 1807,
+   "j": 2,
+   "date": "2027-01-09T20:30:00",
+   "eq1": "200000005339762",
+   "eq2": "200000005339776",
+   "salle": "Salle Gérard de Nerval",
+   "joue": false
+  },
+  {
+   "n": 1808,
+   "j": 2,
+   "date": "2027-01-09T20:30:00",
+   "eq1": "200000005339766",
+   "eq2": "200000005339777",
+   "salle": "Salle Bertrand Gamess",
+   "joue": false
+  },
+  {
+   "n": 1809,
+   "j": 2,
+   "date": "2027-01-09T20:30:00",
+   "eq1": "200000005339757",
+   "eq2": "200000005339771",
+   "salle": "Salle Jean Fiévet",
+   "joue": false
+  },
+  {
+   "n": 1810,
+   "j": 2,
+   "date": "2027-01-09T20:30:00",
+   "eq1": "200000005339756",
+   "eq2": "200000005339770",
+   "salle": "Salle Jean Degros",
+   "joue": false
+  },
+  {
+   "n": 1819,
+   "j": 3,
+   "date": "2027-01-16T20:30:00",
+   "eq1": "200000005339777",
+   "eq2": "200000005339762",
+   "salle": "Salle de sport René Hédin",
+   "joue": false
+  },
+  {
+   "n": 1820,
+   "j": 3,
+   "date": "2027-01-16T20:30:00",
+   "eq1": "200000005339776",
+   "eq2": "200000005339766",
+   "salle": "Salle George Carpentier",
+   "joue": false
+  },
+  {
+   "n": 1821,
+   "j": 3,
+   "date": "2027-01-16T20:30:00",
+   "eq1": "200000005339770",
+   "eq2": "200000005339757",
+   "salle": "Salle Giraux-Sannier",
+   "joue": false
+  },
+  {
+   "n": 1822,
+   "j": 3,
+   "date": "2027-01-16T20:30:00",
+   "eq1": "200000005339771",
+   "eq2": "200000005339756",
+   "salle": "Salle Charles Humez",
+   "joue": false
+  },
+  {
+   "n": 1831,
+   "j": 4,
+   "date": "2027-01-23T20:30:00",
+   "eq1": "200000005339762",
+   "eq2": "200000005339757",
+   "salle": "Salle Gérard de Nerval",
+   "joue": false
+  },
+  {
+   "n": 1832,
+   "j": 4,
+   "date": "2027-01-23T20:30:00",
+   "eq1": "200000005339766",
+   "eq2": "200000005339756",
+   "salle": "Salle Bertrand Gamess",
+   "joue": false
+  },
+  {
+   "n": 1833,
+   "j": 4,
+   "date": "2027-01-23T20:30:00",
+   "eq1": "200000005339776",
+   "eq2": "200000005339771",
+   "salle": "Salle George Carpentier",
+   "joue": false
+  },
+  {
+   "n": 1834,
+   "j": 4,
+   "date": "2027-01-23T20:30:00",
+   "eq1": "200000005339777",
+   "eq2": "200000005339770",
+   "salle": "Salle de sport René Hédin",
+   "joue": false
+  },
+  {
+   "n": 1843,
+   "j": 5,
+   "date": "2027-01-30T20:30:00",
+   "eq1": "200000005339757",
+   "eq2": "200000005339766",
+   "salle": "Salle Jean Fiévet",
+   "joue": false
+  },
+  {
+   "n": 1844,
+   "j": 5,
+   "date": "2027-01-30T20:30:00",
+   "eq1": "200000005339756",
+   "eq2": "200000005339776",
+   "salle": "Salle Jean Degros",
+   "joue": false
+  },
+  {
+   "n": 1845,
+   "j": 5,
+   "date": "2027-01-30T20:30:00",
+   "eq1": "200000005339771",
+   "eq2": "200000005339777",
+   "salle": "Salle Charles Humez",
+   "joue": false
+  },
+  {
+   "n": 1846,
+   "j": 5,
+   "date": "2027-01-30T20:30:00",
+   "eq1": "200000005339770",
+   "eq2": "200000005339762",
+   "salle": "Salle Giraux-Sannier",
+   "joue": false
+  },
+  {
+   "n": 1855,
+   "j": 6,
+   "date": "2027-02-13T20:30:00",
+   "eq1": "200000005339766",
+   "eq2": "200000005339771",
+   "salle": "Salle Bertrand Gamess",
+   "joue": false
+  },
+  {
+   "n": 1856,
+   "j": 6,
+   "date": "2027-02-13T20:30:00",
+   "eq1": "200000005339776",
+   "eq2": "200000005339770",
+   "salle": "Salle George Carpentier",
+   "joue": false
+  },
+  {
+   "n": 1857,
+   "j": 6,
+   "date": "2027-02-13T20:30:00",
+   "eq1": "200000005339777",
+   "eq2": "200000005339757",
+   "salle": "Salle de sport René Hédin",
+   "joue": false
+  },
+  {
+   "n": 1858,
+   "j": 6,
+   "date": "2027-02-13T20:30:00",
+   "eq1": "200000005339762",
+   "eq2": "200000005339756",
+   "salle": "Salle Gérard de Nerval",
+   "joue": false
+  },
+  {
+   "n": 1867,
+   "j": 7,
+   "date": "2027-02-20T20:30:00",
+   "eq1": "200000005339770",
+   "eq2": "200000005339766",
+   "salle": "Salle Giraux-Sannier",
+   "joue": false
+  },
+  {
+   "n": 1868,
+   "j": 7,
+   "date": "2027-02-20T20:30:00",
+   "eq1": "200000005339771",
+   "eq2": "200000005339762",
+   "salle": "Salle Charles Humez",
+   "joue": false
+  },
+  {
+   "n": 1869,
+   "j": 7,
+   "date": "2027-02-20T20:30:00",
+   "eq1": "200000005339756",
+   "eq2": "200000005339777",
+   "salle": "Salle Jean Degros",
+   "joue": false
+  },
+  {
+   "n": 1870,
+   "j": 7,
+   "date": "2027-02-20T20:30:00",
+   "eq1": "200000005339757",
+   "eq2": "200000005339776",
+   "salle": "Salle Jean Fiévet",
+   "joue": false
+  },
+  {
+   "n": 1891,
+   "j": 9,
+   "date": "2027-03-13T20:30:00",
+   "eq1": "200000005339776",
+   "eq2": "200000005339762",
+   "salle": "Salle George Carpentier",
+   "joue": false
+  },
+  {
+   "n": 1892,
+   "j": 9,
+   "date": "2027-03-13T20:30:00",
+   "eq1": "200000005339777",
+   "eq2": "200000005339766",
+   "salle": "Salle de sport René Hédin",
+   "joue": false
+  },
+  {
+   "n": 1893,
+   "j": 9,
+   "date": "2027-03-13T20:30:00",
+   "eq1": "200000005339771",
+   "eq2": "200000005339757",
+   "salle": "Salle Charles Humez",
+   "joue": false
+  },
+  {
+   "n": 1894,
+   "j": 9,
+   "date": "2027-03-13T20:30:00",
+   "eq1": "200000005339770",
+   "eq2": "200000005339756",
+   "salle": "Salle Giraux-Sannier",
+   "joue": false
+  },
+  {
+   "n": 1903,
+   "j": 10,
+   "date": "2027-03-20T20:30:00",
+   "eq1": "200000005339762",
+   "eq2": "200000005339777",
+   "salle": "Salle Gérard de Nerval",
+   "joue": false
+  },
+  {
+   "n": 1904,
+   "j": 10,
+   "date": "2027-03-20T20:30:00",
+   "eq1": "200000005339766",
+   "eq2": "200000005339776",
+   "salle": "Salle Bertrand Gamess",
+   "joue": false
+  },
+  {
+   "n": 1905,
+   "j": 10,
+   "date": "2027-03-20T20:30:00",
+   "eq1": "200000005339757",
+   "eq2": "200000005339770",
+   "salle": "Salle Jean Fiévet",
+   "joue": false
+  },
+  {
+   "n": 1906,
+   "j": 10,
+   "date": "2027-03-20T20:30:00",
+   "eq1": "200000005339756",
+   "eq2": "200000005339771",
+   "salle": "Salle Jean Degros",
+   "joue": false
+  },
+  {
+   "n": 1915,
+   "j": 11,
+   "date": "2027-04-03T20:30:00",
+   "eq1": "200000005339757",
+   "eq2": "200000005339762",
+   "salle": "Salle Jean Fiévet",
+   "joue": false
+  },
+  {
+   "n": 1916,
+   "j": 11,
+   "date": "2027-04-03T20:30:00",
+   "eq1": "200000005339756",
+   "eq2": "200000005339766",
+   "salle": "Salle Jean Degros",
+   "joue": false
+  },
+  {
+   "n": 1917,
+   "j": 11,
+   "date": "2027-04-03T20:30:00",
+   "eq1": "200000005339771",
+   "eq2": "200000005339776",
+   "salle": "Salle Charles Humez",
+   "joue": false
+  },
+  {
+   "n": 1918,
+   "j": 11,
+   "date": "2027-04-03T20:30:00",
+   "eq1": "200000005339770",
+   "eq2": "200000005339777",
+   "salle": "Salle Giraux-Sannier",
+   "joue": false
+  },
+  {
+   "n": 1927,
+   "j": 12,
+   "date": "2027-04-10T20:30:00",
+   "eq1": "200000005339766",
+   "eq2": "200000005339757",
+   "salle": "Salle Bertrand Gamess",
+   "joue": false
+  },
+  {
+   "n": 1928,
+   "j": 12,
+   "date": "2027-04-10T20:30:00",
+   "eq1": "200000005339776",
+   "eq2": "200000005339756",
+   "salle": "Salle George Carpentier",
+   "joue": false
+  },
+  {
+   "n": 1929,
+   "j": 12,
+   "date": "2027-04-10T20:30:00",
+   "eq1": "200000005339777",
+   "eq2": "200000005339771",
+   "salle": "Salle de sport René Hédin",
+   "joue": false
+  },
+  {
+   "n": 1930,
+   "j": 12,
+   "date": "2027-04-10T20:30:00",
+   "eq1": "200000005339762",
+   "eq2": "200000005339770",
+   "salle": "Salle Gérard de Nerval",
+   "joue": false
+  },
+  {
+   "n": 1939,
+   "j": 13,
+   "date": "2027-05-15T20:30:00",
+   "eq1": "200000005339771",
+   "eq2": "200000005339766",
+   "salle": "Salle Charles Humez",
+   "joue": false
+  },
+  {
+   "n": 1940,
+   "j": 13,
+   "date": "2027-05-15T20:30:00",
+   "eq1": "200000005339770",
+   "eq2": "200000005339776",
+   "salle": "Salle Giraux-Sannier",
+   "joue": false
+  },
+  {
+   "n": 1941,
+   "j": 13,
+   "date": "2027-05-15T20:30:00",
+   "eq1": "200000005339757",
+   "eq2": "200000005339777",
+   "salle": "Salle Jean Fiévet",
+   "joue": false
+  },
+  {
+   "n": 1942,
+   "j": 13,
+   "date": "2027-05-15T20:30:00",
+   "eq1": "200000005339756",
+   "eq2": "200000005339762",
+   "salle": "Salle Jean Degros",
+   "joue": false
+  },
+  {
+   "n": 1951,
+   "j": 14,
+   "date": "2027-05-22T20:30:00",
+   "eq1": "200000005339766",
+   "eq2": "200000005339770",
+   "salle": "Salle Bertrand Gamess",
+   "joue": false
+  },
+  {
+   "n": 1952,
+   "j": 14,
+   "date": "2027-05-22T20:30:00",
+   "eq1": "200000005339762",
+   "eq2": "200000005339771",
+   "salle": "Salle Gérard de Nerval",
+   "joue": false
+  },
+  {
+   "n": 1953,
+   "j": 14,
+   "date": "2027-05-22T20:30:00",
+   "eq1": "200000005339777",
+   "eq2": "200000005339756",
+   "salle": "Salle de sport René Hédin",
+   "joue": false
+  },
+  {
+   "n": 1954,
+   "j": 14,
+   "date": "2027-05-22T20:30:00",
+   "eq1": "200000005339776",
+   "eq2": "200000005339757",
+   "salle": "Salle George Carpentier",
+   "joue": false
+  }
+ ]
+}
