@@ -187,12 +187,12 @@ header.band .wrap.tabsrow{padding-block:0;display:block}
 </main>
 <!--PNM_DATA-->
 <script>
-const S={equipes:{},poules:{},meta:null,pronos:null,haute:null,cal:null,calJ:null,calTeam:"",view:"poules",poule:"A",day:{},ready:{e:false,p:false}};
+const S={equipes:{},poules:{},meta:null,pronos:null,haute:null,cal:null,calJ:null,calTeam:"200000005339776",view:"poules",poule:"A",day:{},ready:{e:false,p:false}};
 const DIVS={PNM:"Pré-Nationale",NM3:"Nationale 3",RM2:"Régionale 2"};
 try{const h=location.hash.replace("#","");
   if(h==="montee"||h==="haute")S.view=h;
   else if(/^[ABCD]$/.test(h))S.poule=h;
-  else{const s=localStorage.getItem("pnm-poule");if(s)S.poule=s;S.calTeam=localStorage.getItem("pnm-cal-equipe")||"";const v=localStorage.getItem("pnm-vue");if(v==="montee"||v==="haute")S.view=v;}}catch(e){}
+  else{const s=localStorage.getItem("pnm-poule");if(s)S.poule=s;{const t=localStorage.getItem("pnm-cal-equipe");if(t!==null)S.calTeam=t;}const v=localStorage.getItem("pnm-vue");if(v==="montee"||v==="haute")S.view=v;}}catch(e){}
 
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -300,24 +300,28 @@ function renderHaute(){
 }
 
 function renderCal(){
-  const C=S.cal, box=$("#calBox"), ms=C?.matchs||[];
-  box.hidden=!ms.length; if(!ms.length)return;
+  const C=S.cal, box=$("#calBox"), rest=C?.matchs||[];
+  box.hidden=!rest.length; if(!rest.length)return;
+  // matchs conservés de la première phase : le premier de chaque paire en J1, le second en J8 (numérotation FFBB)
+  const kept=[...(S.haute?.matchs||[])].sort((a,b)=>a.date.localeCompare(b.date)), seenPair=new Set();
+  const ms=[...kept.map(m=>{const k=[m.eq1,m.eq2].sort().join("-"), first=!seenPair.has(k); seenPair.add(k);
+    return {...m,j:first?1:8,n:null,conserve:true,salle:"Match de 1re phase (poule "+(m.poule||"")+"), résultat conservé"};}),...rest];
   const teams=[...new Set(ms.flatMap(m=>[m.eq1,m.eq2]))].sort((a,b)=>name(a).localeCompare(name(b),"fr"));
   if(S.calTeam&&!teams.includes(S.calTeam))S.calTeam="";
   const sel=$("#calTeam");
   sel.innerHTML='<option value="">Toutes les équipes</option>'+teams.map(t=>`<option value="${esc(t)}"${t===S.calTeam?" selected":""}>${esc(name(t))}</option>`).join("");
   sel.onchange=()=>{S.calTeam=sel.value;try{localStorage.setItem("pnm-cal-equipe",S.calTeam)}catch(e){}renderCal();};
   const T=S.calTeam, gm=(m,dom)=>{const w1=m.joue&&m.s1>m.s2, w2=m.joue&&m.s2>m.s1;
-    return `<div class="game${T&&(m.eq1===T||m.eq2===T)?" mine":""}"><div class="when"><span>${esc(fmtDate(m.date))}</span><span>${dom||("J"+m.j+(m.n?" · n°"+m.n:""))}</span></div>
+    return `<div class="game${T&&(m.eq1===T||m.eq2===T)?" mine":""}"><div class="when"><span>${esc(fmtDate(m.date,!m.conserve))}</span><span>${dom||("J"+m.j+(m.n?" · n°"+m.n:m.conserve?" · conservé":""))}</span></div>
       <div class="side ${m.joue?(w1?"win":"lose"):""}"><span>${esc(name(m.eq1))}</span><b>${m.joue?m.s1:""}</b></div>
       <div class="side ${m.joue?(w2?"win":"lose"):""}"><span>${esc(name(m.eq2))}</span><b>${m.joue?m.s2:""}</b></div>
       <div class="salle">${esc(m.salle||"")}</div></div>`;};
-  $("#calNote").textContent="Matchs restant à jouer, le samedi à 20 h 30 sauf dérogation. Source : "+(C.source||"FFBB")+".";
+  $("#calNote").textContent="Le samedi à 20 h 30 sauf dérogation. J1 et J8 : matchs de 1re phase entre qualifiés d'une même poule, résultats conservés. Source : "+(C.source||"FFBB")+".";
   if(T){
     // une équipe : tous ses matchs, dans l'ordre
     $("#calDays").hidden=true;
     $("#calGames").innerHTML=ms.filter(m=>m.eq1===T||m.eq2===T).sort((a,b)=>a.date.localeCompare(b.date))
-      .map(m=>gm(m,`J${m.j} · <span class="ha">${m.eq1===T?"Domicile":"Extérieur"}</span>`)).join("");
+      .map(m=>gm(m,`J${m.j}${m.conserve?" · conservé":""} · <span class="ha">${m.eq1===T?"Domicile":"Extérieur"}</span>`)).join("");
     return;
   }
   const days=[...new Set(ms.map(m=>m.j))].sort((a,b)=>a-b);
