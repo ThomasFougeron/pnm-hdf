@@ -1,6 +1,6 @@
 {
  "source": "FFBB, calendrier de la poule A ACC PNM-P2 (édité le 14/12/2026)",
- "maj_le": "2026-12-14T16:55:00+01:00",
+ "maj_le": "2026-12-15T14:35:00+01:00",
  "heure_par_defaut": "20:30",
  "note": "Dates des journées, hors dérogations. La journée 1 (et son retour, journée 8) correspond aux matchs conservés de la première phase.",
  "matchs": [
@@ -53,10 +53,11 @@
    "n": 1820,
    "j": 3,
    "date": "2027-01-16T20:30:00",
-   "eq1": "200000005339776",
-   "eq2": "200000005339766",
-   "salle": "Salle George Carpentier",
-   "joue": false
+   "eq1": "200000005339766",
+   "eq2": "200000005339776",
+   "salle": "Salle Bertrand Gamess",
+   "joue": false,
+   "remarque": "Inversé par rapport à la feuille FFBB du 14/12"
   },
   {
    "n": 1821,
@@ -269,10 +270,11 @@
    "n": 1904,
    "j": 10,
    "date": "2027-03-20T20:30:00",
-   "eq1": "200000005339766",
-   "eq2": "200000005339776",
-   "salle": "Salle Bertrand Gamess",
-   "joue": false
+   "eq1": "200000005339776",
+   "eq2": "200000005339766",
+   "salle": "Salle George Carpentier",
+   "joue": false,
+   "remarque": "Inversé par rapport à la feuille FFBB du 14/12"
   },
   {
    "n": 1905,
