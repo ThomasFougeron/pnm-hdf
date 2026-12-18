@@ -63,6 +63,8 @@ button:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-o
     <button class="btn" id="nxt" aria-label="Week-end suivant">›</button></div>
   <div><div style="font-size:12.5px;font-weight:600;color:var(--muted);margin-bottom:3px">Lieu</div>
     <div class="seg" role="group" aria-label="Lieu"><button data-l="" aria-pressed="true">Tous</button><button data-l="1" aria-pressed="false">Domicile</button><button data-l="0" aria-pressed="false">Extérieur</button></div></div>
+  <div><div style="font-size:12.5px;font-weight:600;color:var(--muted);margin-bottom:3px">Tri</div>
+    <div class="seg" id="fTri" role="group" aria-label="Tri"><button data-o="cat" aria-pressed="true">Par catégorie</button><button data-o="chrono" aria-pressed="false">Chronologique</button></div></div>
   <button class="reset" id="reset" hidden>Tout afficher</button>
   <div class="teams"><div class="tl">Équipes <span>(plusieurs choix possibles)</span></div><div class="chips" id="fTeams" role="group" aria-label="Équipes"></div></div>
 </div></div>
@@ -119,8 +121,8 @@ const JD=['Dimanche','Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi'];
 const JR=['dim.','lun.','mar.','mer.','jeu.','ven.','sam.'];
 const today=iso(new Date());
 const nextWe=WE.find(w=>{const b=d(w);b.setDate(b.getDate()+1);return iso(b)>=today})||null;
-const S={we:'',teams:[],lieu:''};
-try{const s=JSON.parse(localStorage.getItem('essm-cal')||'{}');Object.assign(S,s);if(s.team&&!s.teams)S.teams=[s.team];delete S.team;if(!Array.isArray(S.teams))S.teams=[]}catch(e){}
+const S={we:'',teams:[],lieu:'',tri:'cat'};
+try{const s=JSON.parse(localStorage.getItem('essm-cal')||'{}');Object.assign(S,s);if(s.team&&!s.teams)S.teams=[s.team];delete S.team;if(!Array.isArray(S.teams))S.teams=[];if(S.tri!=='chrono')S.tri='cat'}catch(e){}
 const $=id=>document.getElementById(id);
 // en-tête : prochain week-end
 if(nextWe){const ms=M.filter(m=>m.we===nextWe&&!m.ex),h=ms.filter(m=>m.dom).length;
@@ -136,17 +138,20 @@ const row=m=>{
   const nm=s=>s==='ESSM'?'<span class="me">ESSM</span>':esc(s);
   let note='';if(m.inv)note+='<span class="note">Match inversé avec SQBB</span>';
   return `<div class="row${m.dom?' home':''}">${team}${when}<div class="m">${nm(m.e1)} – ${nm(m.e2)}</div><span class="tag ${m.dom?'d':'e'}">${m.dom?'Domicile':'Extérieur'}</span><div class="salle">${esc(m.salle)}${note}</div></div>`};
+const hh=m=>m.ex?'99:99':(m.h||'99:99').padStart(5,'0');
+const cmp=(a,b)=>S.tri==='chrono'?(a.date.localeCompare(b.date)||hh(a).localeCompare(hh(b))||ORDER.indexOf(a.div)-ORDER.indexOf(b.div)):(ORDER.indexOf(a.div)-ORDER.indexOf(b.div)||(a.date+hh(a)).localeCompare(b.date+hh(b)));
 const render=()=>{
   if(S.we&&!WE.includes(S.we))S.we='';
   S.teams=S.teams.filter(k=>ORDER.includes(k));$('fWe').value=S.we;
   document.querySelectorAll('#fTeams button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.t?S.teams.includes(b.dataset.t):!S.teams.length)));
-  document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.l===S.lieu)));
+  document.querySelectorAll('.seg button[data-l]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.l===S.lieu)));
+  document.querySelectorAll('#fTri button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.o===S.tri)));
   $('reset').hidden=!S.we&&!S.teams.length&&!S.lieu;
   const sel=M.filter(m=>(!S.we||m.we===S.we)&&(!S.teams.length||S.teams.includes(m.div))&&(!S.lieu||(!m.ex&&String(+m.dom)===S.lieu)));
   const real=sel.filter(m=>!m.ex),h=real.filter(m=>m.dom).length;
   $('sum').textContent=`${real.length} match${real.length>1?'s':''} affiché${real.length>1?'s':''} · ${h} à domicile, ${real.length-h} à l'extérieur`;
   const ws=[...new Set(sel.map(m=>m.we))].sort();
-  $('list').innerHTML=ws.length?ws.map(w=>{const g=sel.filter(m=>m.we===w).sort((a,b)=>ORDER.indexOf(a.div)-ORDER.indexOf(b.div)||(a.date+a.h).localeCompare(b.date+b.h));
+  $('list').innerHTML=ws.length?ws.map(w=>{const g=sel.filter(m=>m.we===w).sort(cmp);
     const n=g.filter(m=>!m.ex).length;
     const days=[...new Set(g.map(m=>m.date))].sort();
     const body=days.map(dt=>{const x=d(dt),gg=g.filter(m=>m.date===dt),k=gg.filter(m=>!m.ex).length,wd=x.getDay();
@@ -155,7 +160,8 @@ const render=()=>{
   save()};
 $('fWe').addEventListener('change',e=>{S.we=e.target.value;render()});
 $('fTeams').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.t;if(!k)S.teams=[];else S.teams=S.teams.includes(k)?S.teams.filter(x=>x!==k):[...S.teams,k];render()});
-document.querySelectorAll('.seg button').forEach(b=>b.addEventListener('click',()=>{S.lieu=b.dataset.l;render()}));
+document.querySelectorAll('.seg button[data-l]').forEach(b=>b.addEventListener('click',()=>{S.lieu=b.dataset.l;render()}));
+document.querySelectorAll('#fTri button').forEach(b=>b.addEventListener('click',()=>{S.tri=b.dataset.o;render()}));
 const step=k=>{const i=WE.indexOf(S.we);S.we=WE[i<0?(k>0?WE.indexOf(nextWe||WE[0]):WE.indexOf(nextWe||WE[0])):Math.min(WE.length-1,Math.max(0,i+k))];render()};
 $('prev').addEventListener('click',()=>step(-1));$('nxt').addEventListener('click',()=>step(1));
 $('reset').addEventListener('click',()=>{S.we='';S.teams=[];S.lieu='';render()});
