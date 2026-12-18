@@ -50,16 +50,21 @@ select{font:500 16px Inter,sans-serif;color:var(--ink);background:var(--card);bo
 .reset{font:600 14px Inter,sans-serif;border:0;background:none;color:var(--green2);height:44px;cursor:pointer;padding:0 4px}
 button:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:1px}
 .sum{font-size:14px;color:var(--muted);padding:12px 0 0}
+.teams{flex-basis:100%}.tl{font-size:12.5px;font-weight:600;color:var(--muted);margin-bottom:5px}.tl span{font-weight:500}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{font:600 14px Inter,sans-serif;min-height:40px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--green);border-color:var(--green);color:#fff}
+.chips button:focus-visible{outline:3px solid var(--acc);outline-offset:1px}
 @media (max-width:600px){.bar{position:static}.bar label,.wk{width:100%}select{width:100%;min-width:0}.wk label{flex:1}}
 </style>
 <div class="bar"><div class="wrap">
   <div class="wk"><button class="btn" id="prev" aria-label="Week-end précédent">‹</button>
     <label>Week-end<select id="fWe"></select></label>
     <button class="btn" id="nxt" aria-label="Week-end suivant">›</button></div>
-  <label>Équipe<select id="fTeam"></select></label>
   <div><div style="font-size:12.5px;font-weight:600;color:var(--muted);margin-bottom:3px">Lieu</div>
     <div class="seg" role="group" aria-label="Lieu"><button data-l="" aria-pressed="true">Tous</button><button data-l="1" aria-pressed="false">Domicile</button><button data-l="0" aria-pressed="false">Extérieur</button></div></div>
   <button class="reset" id="reset" hidden>Tout afficher</button>
+  <div class="teams"><div class="tl">Équipes <span>(plusieurs choix possibles)</span></div><div class="chips" id="fTeams" role="group" aria-label="Équipes"></div></div>
 </div></div>
 
 <style>
@@ -68,7 +73,7 @@ main{padding-bottom:40px}
 .we h2{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline;font-size:26px;padding:14px 18px;border-bottom:1px solid var(--line)}
 .we h2 small{font:500 14px Inter,sans-serif;color:var(--muted)}
 .we h2 em{font:700 12px Inter,sans-serif;font-style:normal;background:var(--acc);color:#111;border-radius:999px;padding:3px 10px}
-.row{display:grid;grid-template-columns:200px 92px minmax(0,1fr) 92px minmax(0,.75fr);gap:6px 16px;align-items:center;padding:11px 18px;border-top:1px solid var(--line)}
+.row{display:grid;grid-template-columns:170px 116px minmax(0,1fr) 92px minmax(0,.75fr);gap:6px 16px;align-items:center;padding:11px 18px;border-top:1px solid var(--line)}
 .row:first-of-type{border-top:0}
 .row.home{background:var(--soft)}
 .team{font-weight:700;font-size:15px}.team small{display:block;font-weight:500;font-size:13px;color:var(--muted)}
@@ -105,8 +110,8 @@ const weLab=w=>{const a=d(w),b=d(w);b.setDate(b.getDate()+1);return a.getMonth()
 const JR=['dim.','lun.','mar.','mer.','jeu.','ven.','sam.'];
 const today=iso(new Date());
 const nextWe=WE.find(w=>{const b=d(w);b.setDate(b.getDate()+1);return iso(b)>=today})||null;
-const S={we:'',team:'',lieu:''};
-try{const s=JSON.parse(localStorage.getItem('essm-cal')||'{}');Object.assign(S,s)}catch(e){}
+const S={we:'',teams:[],lieu:''};
+try{const s=JSON.parse(localStorage.getItem('essm-cal')||'{}');Object.assign(S,s);if(s.team&&!s.teams)S.teams=[s.team];delete S.team;if(!Array.isArray(S.teams))S.teams=[]}catch(e){}
 const $=id=>document.getElementById(id);
 // en-tête : prochain week-end
 if(nextWe){const ms=M.filter(m=>m.we===nextWe&&!m.ex),h=ms.filter(m=>m.dom).length;
@@ -114,7 +119,7 @@ if(nextWe){const ms=M.filter(m=>m.we===nextWe&&!m.ex),h=ms.filter(m=>m.dom).leng
 else $('next').hidden=true;
 // filtres
 $('fWe').innerHTML='<option value="">Tous les week-ends</option>'+WE.map(w=>`<option value="${w}">${esc(weLab(w))}${w===nextWe?' (prochain)':''}</option>`).join('');
-$('fTeam').innerHTML='<option value="">Toutes les équipes</option>'+ORDER.map(k=>`<option value="${esc(k)}">${esc(TEAM[k][0]+' – '+TEAM[k][1])}</option>`).join('');
+$('fTeams').innerHTML='<button data-t="">Toutes</button>'+ORDER.map(k=>`<button data-t="${esc(k)}" title="${esc(TEAM[k][1])}">${esc(TEAM[k][0])}</button>`).join('');
 const save=()=>{try{localStorage.setItem('essm-cal',JSON.stringify(S))}catch(e){}};
 const row=m=>{
   const x=d(m.date),t=TEAM[m.div],team=`<div class="team">${esc(t[0])}<small>${esc(t[1])}</small></div>`,when=`<div class="when"><b>${JR[x.getDay()]} ${x.getDate()} ${MO[x.getMonth()].slice(0,4)}${MO[x.getMonth()].length>4?'.':''}</b>${esc((m.h||'').replace(':',' h ').replace(' h 00',' h'))}</div>`;
@@ -124,10 +129,11 @@ const row=m=>{
   return `<div class="row${m.dom?' home':''}">${team}${when}<div class="m">${nm(m.e1)} – ${nm(m.e2)}</div><span class="tag ${m.dom?'d':'e'}">${m.dom?'Domicile':'Extérieur'}</span><div class="salle">${esc(m.salle)}${note}</div></div>`};
 const render=()=>{
   if(S.we&&!WE.includes(S.we))S.we='';
-  $('fWe').value=S.we;$('fTeam').value=S.team;
+  S.teams=S.teams.filter(k=>ORDER.includes(k));$('fWe').value=S.we;
+  document.querySelectorAll('#fTeams button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.t?S.teams.includes(b.dataset.t):!S.teams.length)));
   document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.l===S.lieu)));
-  $('reset').hidden=!S.we&&!S.team&&!S.lieu;
-  const sel=M.filter(m=>(!S.we||m.we===S.we)&&(!S.team||m.div===S.team)&&(!S.lieu||(!m.ex&&String(+m.dom)===S.lieu)));
+  $('reset').hidden=!S.we&&!S.teams.length&&!S.lieu;
+  const sel=M.filter(m=>(!S.we||m.we===S.we)&&(!S.teams.length||S.teams.includes(m.div))&&(!S.lieu||(!m.ex&&String(+m.dom)===S.lieu)));
   const real=sel.filter(m=>!m.ex),h=real.filter(m=>m.dom).length;
   $('sum').textContent=`${real.length} match${real.length>1?'s':''} affiché${real.length>1?'s':''} · ${h} à domicile, ${real.length-h} à l'extérieur`;
   const ws=[...new Set(sel.map(m=>m.we))].sort();
@@ -136,11 +142,11 @@ const render=()=>{
     return `<section class="we" id="w${w}"><h2>Week-end des ${esc(weLab(w))}<small>${n} match${n>1?'s':''}</small>${w===nextWe?'<em>Prochain</em>':''}</h2>${g.map(row).join('')}</section>`}).join(''):'<div class="we empty">Aucun match pour ce choix.</div>';
   save()};
 $('fWe').addEventListener('change',e=>{S.we=e.target.value;render()});
-$('fTeam').addEventListener('change',e=>{S.team=e.target.value;render()});
+$('fTeams').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.t;if(!k)S.teams=[];else S.teams=S.teams.includes(k)?S.teams.filter(x=>x!==k):[...S.teams,k];render()});
 document.querySelectorAll('.seg button').forEach(b=>b.addEventListener('click',()=>{S.lieu=b.dataset.l;render()}));
 const step=k=>{const i=WE.indexOf(S.we);S.we=WE[i<0?(k>0?WE.indexOf(nextWe||WE[0]):WE.indexOf(nextWe||WE[0])):Math.min(WE.length-1,Math.max(0,i+k))];render()};
 $('prev').addEventListener('click',()=>step(-1));$('nxt').addEventListener('click',()=>step(1));
-$('reset').addEventListener('click',()=>{S.we='';S.team='';S.lieu='';render()});
+$('reset').addEventListener('click',()=>{S.we='';S.teams=[];S.lieu='';render()});
 addEventListener('claude:export',e=>e.detail.setRows('#list',M.map(m=>({'Week-end':weLab(m.we),'Équipe':TEAM[m.div].join(' – '),'Date':m.date,'Heure':m.h,'Rencontre':m.ex?'ESSM exempte':m.e1+' – '+m.e2,'Lieu':m.ex?'':(m.dom?'Domicile':'Extérieur'),'Salle':m.salle}))));
 render();
 }
