@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Les matchs de l'ESSM – 2e phase 2026-2027</title>
+<meta name="claude:search" content="Calendrier des matchs d'un club de basket pour la deuxième phase de la saison 2026-2027, de janvier à mai. Les rencontres de toutes les équipes, des seniors aux U9, sont classées par week-end, avec heure, adversaire, domicile ou extérieur et salle. On filtre par week-end, par équipe et par lieu. Page verte et blanche, sobre, de type programme de club.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f6f4,#0e1311);--card:light-dark(#fff,#161d1a);--ink:light-dark(#111714,#e9efeb);--muted:light-dark(#5b6661,#9aa8a1);--line:light-dark(#dfe5e1,#26302b);--green:#0b5a37;--green2:light-dark(#0b5a37,#3fbf7f);--soft:light-dark(#e3f1e9,#173326);--acc:#ffd000;--away:light-dark(#eef0ef,#222a26)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed",Inter,sans-serif;font-weight:700;line-height:1.05;margin:0}
+.wrap{max-width:1180px;margin:0 auto;padding:0 16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--green);color:#fff;padding:28px 0 26px}
+header .wrap{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:20px 32px;align-items:end}
+.club{font-size:14px;opacity:.85;margin-bottom:8px}
+header h1{font-size:clamp(34px,5.4vw,54px)}
+header p{margin:10px 0 0;opacity:.9;max-width:60ch}
+.next{background:rgba(255,255,255,.1);border-radius:12px;padding:16px 18px;border-left:6px solid var(--acc)}
+.next small{display:block;font-size:13px;opacity:.85}
+.next b{display:block;font-family:"Barlow Condensed",sans-serif;font-size:30px;line-height:1.1;margin:2px 0 4px}
+.next span{font-size:14px}
+@media (max-width:760px){header .wrap{grid-template-columns:1fr}}
+</style>
+<header><div class="wrap">
+  <div><div class="club"><a href="./" style="color:#fff">Pré-Nationale HDF : classements et montée</a> · ESSM Le Portel, saison 2026-2027</div>
+    <h1>Les matchs de l'ESSM, 2e phase</h1>
+    <p>Toutes les rencontres de janvier à mai 2027, week-end par week-end, de la Pré-Nationale jusqu'aux U9.</p></div>
+  <div class="next" id="next"></div>
+</div></header>
+
+<style>
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.bar .wrap{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:end;padding-top:12px;padding-bottom:12px}
+.bar label{display:grid;gap:3px;font-size:12.5px;font-weight:600;color:var(--muted)}
+select{font:500 16px Inter,sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;height:44px;padding:0 10px;min-width:190px}
+.wk{display:flex;gap:6px;align-items:end}
+.btn{font:600 18px Inter,sans-serif;width:44px;height:44px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;height:44px}
+.seg button{font:600 14px Inter,sans-serif;border:0;background:var(--card);color:var(--ink);padding:0 14px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--green);color:#fff}
+.reset{font:600 14px Inter,sans-serif;border:0;background:none;color:var(--green2);height:44px;cursor:pointer;padding:0 4px}
+button:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:1px}
+.sum{font-size:14px;color:var(--muted);padding:12px 0 0}
+@media (max-width:600px){.bar{position:static}.bar label,.wk{width:100%}select{width:100%;min-width:0}.wk label{flex:1}}
+</style>
+<div class="bar"><div class="wrap">
+  <div class="wk"><button class="btn" id="prev" aria-label="Week-end précédent">‹</button>
+    <label>Week-end<select id="fWe"></select></label>
+    <button class="btn" id="nxt" aria-label="Week-end suivant">›</button></div>
+  <label>Équipe<select id="fTeam"></select></label>
+  <div><div style="font-size:12.5px;font-weight:600;color:var(--muted);margin-bottom:3px">Lieu</div>
+    <div class="seg" role="group" aria-label="Lieu"><button data-l="" aria-pressed="true">Tous</button><button data-l="1" aria-pressed="false">Domicile</button><button data-l="0" aria-pressed="false">Extérieur</button></div></div>
+  <button class="reset" id="reset" hidden>Tout afficher</button>
+</div></div>
+
+<style>
+main{padding-bottom:40px}
+.we{margin-top:22px;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.we h2{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline;font-size:26px;padding:14px 18px;border-bottom:1px solid var(--line)}
+.we h2 small{font:500 14px Inter,sans-serif;color:var(--muted)}
+.we h2 em{font:700 12px Inter,sans-serif;font-style:normal;background:var(--acc);color:#111;border-radius:999px;padding:3px 10px}
+.row{display:grid;grid-template-columns:200px 92px minmax(0,1fr) 92px minmax(0,.75fr);gap:6px 16px;align-items:center;padding:11px 18px;border-top:1px solid var(--line)}
+.row:first-of-type{border-top:0}
+.row.home{background:var(--soft)}
+.team{font-weight:700;font-size:15px}.team small{display:block;font-weight:500;font-size:13px;color:var(--muted)}
+.when{font-variant-numeric:tabular-nums;font-size:14.5px}.when b{display:block}
+.m{font-size:16px}.m .me{font-weight:700;color:var(--green2)}
+.tag{justify-self:start;font-size:12.5px;font-weight:700;border-radius:6px;padding:3px 8px}
+.tag.d{background:var(--green);color:#fff}.tag.e{background:var(--away);color:var(--ink);border:1px solid var(--line)}
+.salle{font-size:14px;color:var(--muted)}
+.note{display:block;font-size:12.5px;font-weight:600;color:light-dark(#8a5a00,#ffd36b)}
+.empty{padding:30px 18px;color:var(--muted)}
+@media (max-width:820px){.row{grid-template-columns:minmax(0,1fr) auto;gap:4px 10px}.team{grid-column:1}.when{grid-column:2;text-align:right}.m{grid-column:1/-1}.tag{grid-column:1}.salle{grid-column:1/-1}}
+footer{font-size:13.5px;color:var(--muted);padding:6px 0 40px}
+</style>
+<main class="wrap"><p class="sum" id="sum"></p><div id="list"></div></main>
+<footer class="wrap">Source : extraction FFBB des rencontres de l'ESSM, reçue le 17/12/2026. Horaires officiels, hors dérogation. Les deux matchs de Pré-Nationale contre SQBB 2 sont inversés par rapport à ce fichier, à la demande des deux clubs.</footer>
+
+<script>
+{
+const R=[["DXU11","2027-01-16","11:00","USO Bruay Labuissière","ESSM","Salle Léo-Lagrange",0,"4061",0],["DXU11","2027-04-03","11:00","ESSM","BC St Nicolas Arras","Salle George-Carpentier",1,"4111",0],["DXU11","2027-02-13","14:15","ES Hénin Beaumont BB","ESSM","Salle Birembaut",0,"4089",0],["DXU11","2027-03-13","14:00","Calais Basket","ESSM","Salle Sports Quai de la Moselle",0,"4092",0],["DXU11","2027-05-29","11:00","ESSM","USO Bruay Labuissière","Salle George-Carpentier",1,"4127",0],["DXU11","2027-01-23","11:00","ESSM","Exempt","Salle George-Carpentier",1,"4071",0],["DXU11","2027-03-20","11:00","ESSM","Etoile Sportive Isbergues","Salle George-Carpentier",1,"4099",0],["DXU11","2027-05-22","11:00","SO Maritime Boulogne","ESSM","Palais des Sports Damrémont",0,"4125",0],["DXU11","2027-03-27","11:00","ESSM","Basket Cheminots Béthunois","Salle George-Carpentier",1,"4103",0],["DXU11","2027-01-30","11:00","Longuenesse BC","ESSM","Salle des Bruyères",0,"4077",0],["DXU11","2027-02-06","11:00","Basket Club Liévinois","ESSM","Halle Jules Vezilier",0,"4080",0],["DXU11","2027-01-09","11:00","ESSM","SO Maritime Boulogne","Salle George-Carpentier",1,"4059",0],["DXU11","2027-04-10","11:00","ESSM","ABC Dourges","Salle George-Carpentier",1,"4116",0],["DM2","2027-01-09","20:30","Exempt","ESSM","",0,"572",0],["DM2","2027-02-13","20:30","Amicale Condette","ESSM","Salle Pierre de Coubertin",0,"694",0],["DM2","2027-03-28","10:30","ESSM","BC Saint Léonard","Salle George-Carpentier",1,"791",0],["DM2","2027-02-07","10:30","ESSM","AS Hesdigneul-Hesdin l'Abbé 2","Salle George-Carpentier",1,"668",0],["DM2","2027-03-14","10:30","ESSM","Samer Basket Club","Salle George-Carpentier",1,"743",0],["DM2","2027-01-16","20:30","EOBC Wimille Wimereux","ESSM","Gymnase J.P Butel",0,"599",0],["DM2","2027-01-30","18:30","Foyer Laïque Ecault 2","ESSM","Salle Jean Claude Juda",0,"646",0],["RM2","2027-01-10","16:00","Roncq US 2","ESSM","Jules Gilles",0,"778",0],["DM2","2027-01-24","10:30","ESSM","Amicale Laïque De Desvres","Salle George-Carpentier",1,"622",0],["DM2","2027-03-07","10:30","ESSM","BC St-Martin-lès-Boulogne 3","Salle George-Carpentier",1,"715",0],["DM2","2027-03-20","18:00","Amicale Drapeau Le Portel 4","ESSM","Salle Charles Humez",0,"767",0],["RM2","2027-01-30","20:30","Wattrelos BC","ESSM","Victor Provo",0,"833",0],["RM2","2027-01-24","16:00","ESSM","BC Lesquin","Salle George-Carpentier",1,"815",0],["RM2","2027-01-17","13:30","Lambersart JF 2","ESSM","Pole Sportif Coubertin",0,"797",0],["RM2","2027-02-07","16:00","ESSM","Wasquehal Flash B 2","Salle George-Carpentier",1,"848",0],["RM2","2027-02-20","20:30","ESSM","Tourcoing IC","Salle George-Carpentier",1,"887",0],["RM2","2027-03-14","16:00","ESSM","AS Hesdigneul-Hesdin l'Abbé","Salle George-Carpentier",1,"904",0],["DM2","2027-04-25","10:30","ESSM","Exempt","Salle George-Carpentier",1,"836",0],["RM2","2027-02-14","16:00","Olympique Grande Synthe Basket 2","ESSM","Dufour",0,"869",0],["DM2","2027-04-17","18:30","Ostrohove Basket Club 3","ESSM","Salle Louis Névians",0,"814",0],["RM2","2027-05-09","16:00","ESSM","Roncq US 2","Salle George-Carpentier",1,"976",0],["RM2","2027-04-10","20:30","ESSM","Wambrechies J","Salle George-Carpentier",1,"958",0],["RM2","2027-04-04","16:00","ESSM","SO Maritime Boulogne 2","Salle George-Carpentier",1,"938",0],["RM2","2027-03-21","16:00","Foyer Laïque Ecault","ESSM","Salle Jean Claude Juda",0,"921",0],["DXU9-4","2027-01-09","13:30","ESSM","ASPTT Boulogne-sur-Mer","Salle George-Carpentier",1,"4206",0],["DXU9-4","2027-01-16","12:00","ESSM","BC St-Martin-lès-Boulogne 1","Salle George-Carpentier",1,"4220",0],["DXU9-4","2027-01-23","12:00","ESSM","Amicale Bucaille Boulogne","Salle George-Carpentier",1,"4236",0],["DMU18-P3","2027-01-30","18:30","BC Saint Léonard 2","ESSM","Salle des Sports",0,"5262",0],["DMU18-P3","2027-03-14","10:30","ESSM","BC Saint Léonard 1","Salle George-Carpentier",1,"5296",0],["DMU18-P3","2027-04-11","10:30","ESSM","Amicale Drapeau Le Portel 2","Salle George-Carpentier",1,"5332",0],["DMU18-P3","2027-04-04","10:30","Berck/Rang Du Fliers 2","ESSM","Salle M. Ostermeyer",0,"5322",0],["DMU18-P3","2027-01-10","10:30","ESSM","Berck/Rang Du Fliers 2","Salle George-Carpentier",1,"5238",0],["DMU18-P3","2027-01-17","13:30","Amicale Drapeau Le Portel 2","ESSM","Salle Charles Humez",0,"5248",0],["DMU18-P3","2027-02-13","18:30","AS Cucq Basket","ESSM","Salle P. Monthuy",0,"5285",0],["DMU18-P3","2027-03-20","18:30","Rinxent Hydrequent BC","ESSM","Salle des Sports",0,"5309",0],["DMU18-P3","2027-02-07","10:30","ESSM","Basket Ambleteuse Marquise 1","Salle George-Carpentier",1,"5273",0],["DMU13-P2","2027-01-23","14:00","ESSM","AS Audruicq Basket 1","Salle George-Carpentier",1,"6368",0],["DMU13-P2","2027-01-16","15:30","ESSM","Rinxent Hydrequent BC 1","Salle George-Carpentier",1,"6383",0],["DMU13-P2","2027-03-20","16:30","AS Audruicq Basket 1","ESSM","Cosec",0,"6424",0],["DMU13-P2","2027-04-11","10:30","Rinxent Hydrequent BC 1","ESSM","Salle des Sports",0,"6439",0],["DMU13-P2","2027-02-06","15:30","EOBC Wimille Wimereux 1","ESSM","Gymnase J.P Butel",0,"6399",0],["DMU13-P2","2027-01-09","15:30","ESSM","AL Coquelles Basket","Salle George-Carpentier",1,"6373",0],["DMU13-P2","2027-02-13","15:30","A Paul Bert Outreau 1","ESSM","Salle du Mont Soleil",0,"6408",0],["DMU13-P2","2027-03-13","15:30","ESSM","Basket Club De Marck 1","Salle George-Carpentier",1,"6415",0],["DMU13-P2","2027-04-03","15:00","AL Coquelles Basket","ESSM","Complexe Sportif Calquella",0,"6429",0],["DMU13-P2","2027-01-30","15:30","ESSM","Amicale Drapeau Le Portel 1","Salle George-Carpentier",1,"6391",0],["NMU15 ELITE A","2027-01-24","13:15","ESSM","Saint Charles Charenton Saint Maurice 1","Salle George-Carpentier",1,"432",0],["NMU15 ELITE A","2027-03-28","13:15","Saint Charles Charenton Saint Maurice 1","ESSM","Salle Nelson Paillou",0,"492",0],["NMU15 ELITE A","2027-01-17","13:15","ESSM","Levallois Sporting Club Basket","Salle George-Carpentier",1,"418",0],["NMU15 ELITE A","2027-02-07","13:15","ESSM","Marne-la-Vallée Basket Val Maubuée","Salle George-Carpentier",1,"456",0],["NMU15 ELITE A","2027-01-10","13:15","IE-CTC Centre Essonne 1","ESSM","Salle Jesse Owens",0,"407",0],["NMU15 ELITE A","2027-03-14","13:15","Levallois Sporting Club Basket","ESSM","Palais des Sports M. Cerdan",0,"478",0],["NMU15 ELITE A","2027-05-16","13:15","Marne-la-Vallée Basket Val Maubuée","ESSM","Gymnase de la Liberté",0,"516",0],["NMU15 ELITE A","2027-03-07","13:15","ESSM","IE-CTC Centre Essonne 1","Salle George-Carpentier",1,"467",0],["NMU15 ELITE A","2027-01-31","13:15","JSF Nanterre 1","ESSM","Palais des Sports M.Thorez",0,"444",0],["NMU15 ELITE A","2027-04-04","13:15","ESSM","JSF Nanterre 1","Salle George-Carpentier",1,"504",0],["PNM-P2","2027-01-09","20:30","US Crépy-en-Valois 1","ESSM","Salle Gérard-de-Nerval",0,"2143",0],["PNM-P2","2027-01-16","20:30","SQBB-JSC 2","ESSM","Bertrand Gamess",0,"2156",1],["PNM-P2","2027-02-13","20:30","ESSM","BC St-Martin-lès-Boulogne","Salle George-Carpentier",1,"2192",0],["PNM-P2","2027-01-30","20:30","Cominoise LL","ESSM","Jean Degros",0,"2180",0],["PNM-P2","2027-03-13","20:30","ESSM","US Crépy-en-Valois 1","Salle George-Carpentier",1,"2227",0],["PNM-P2","2027-01-23","20:30","ESSM","Amicale Drapeau Le Portel 1","Salle George-Carpentier",1,"2169",0],["PNM-P2","2027-02-20","20:30","Neuville-en-Ferrain PP 1","ESSM","Jean Fiévet",0,"2206",0],["PNM-P2","2027-05-15","20:30","BC St-Martin-lès-Boulogne","ESSM","Salle Giraux-Sannier",0,"2276",0],["PNM-P2","2027-03-20","20:30","ESSM","SQBB-JSC 2","Salle George-Carpentier",1,"2240",1],["PNM-P2","2027-04-03","20:30","Amicale Drapeau Le Portel 1","ESSM","Salle Charles Humez",0,"2253",0],["PNM-P2","2027-05-22","20:30","ESSM","Neuville-en-Ferrain PP 1","Salle George-Carpentier",1,"2290",0],["PNM-P2","2027-04-10","20:30","ESSM","Cominoise LL","Salle George-Carpentier",1,"2264",0],["RMU18-P2","2027-01-30","18:00","Calais Basket","ESSM","Salle Sports Quai de la Moselle",0,"5602",0],["RMU18-P2","2027-04-10","18:00","Dainville Basket Club","ESSM","Salle Polyvalente",0,"5698",0],["RMU18-P2","2027-01-16","18:00","ESSM","ABC Dourges","Salle George-Carpentier",1,"5562",0],["RMU18-P2","2027-01-23","18:00","ESSM","Orchésien BC","Salle George-Carpentier",1,"5582",0],["RMU18-P2","2027-03-13","18:00","ABC Dourges","ESSM","Complexe Sportif Briquet",0,"5646",0],["RMU18-P2","2027-03-20","18:00","Orchésien BC","ESSM","Léo-Lagrange",0,"5666",0],["RMU18-P2","2027-02-06","18:00","ESSM","Dainville Basket Club","Salle George-Carpentier",1,"5614",0],["RMU18-P2","2027-04-03","18:00","ESSM","Calais Basket","Salle George-Carpentier",1,"5686",0],["RMU18-P2","2027-01-09","18:00","ASC Denain Voltaire Porte Du Hainaut 2","ESSM","Salle Jean Degros",0,"5542",0],["RMU18-P2","2027-02-13","18:00","ESSM","ASC Denain Voltaire Porte Du Hainaut 2","Salle George-Carpentier",1,"5626",0],["RMU13-P2","2027-01-16","14:00","ESSM","IE-CTC Boulogne-sur-Mer Basket","Salle George-Carpentier",1,"5908",0],["RMU13-P2","2027-02-06","14:00","ESSM","Orchésien BC","Salle George-Carpentier",1,"5962",0],["RMU15-P2","2027-01-16","16:00","ESSM","ABC Dourges","Salle George-Carpentier",1,"5728",0],["RMU15-P2","2027-01-23","16:00","ESSM","Orchésien BC","Salle George-Carpentier",1,"5746",0],["RMU15-P2","2027-04-10","16:00","SQBB-JSC 2","ESSM","Bertrand Gamess",0,"5872",0],["RMU15-P2","2027-02-13","16:00","ESSM","ASC Denain Voltaire Porte Du Hainaut 2","Salle George-Carpentier",1,"5800",0],["RMU13-P2","2027-01-23","14:00","ESSM","Nogent BBC","Salle George-Carpentier",1,"5926",0],["RMU13-P2","2027-03-20","14:00","Nogent BBC","ESSM","Gymnase des Granges",0,"6016",0],["RMU13-P2","2027-03-13","14:00","IE-CTC Boulogne-sur-Mer Basket","ESSM","Palais des Sports Damrémont",0,"5998",0],["RMU13-P2","2027-04-10","14:00","Orchésien BC","ESSM","Léo-Lagrange",0,"6052",0],["RMU15-P2","2027-03-13","16:00","ABC Dourges","ESSM","Complexe Sportif Briquet",0,"5818",0],["RMU15-P2","2027-03-20","16:00","Orchésien BC","ESSM","Léo-Lagrange",0,"5836",0],["RMU15-P2","2027-02-06","16:00","ESSM","SQBB-JSC 2","Salle George-Carpentier",1,"5782",0],["RMU15-P2","2027-01-09","16:00","ASC Denain Voltaire Porte Du Hainaut 2","ESSM","Salle Jean Degros",0,"5710",0],["RMU15-P2","2027-01-30","16:00","Basket Club Ardres","ESSM","Salle de Sport Municipale",0,"5764",0],["RMU15-P2","2027-04-03","16:00","ESSM","Basket Club Ardres","Salle George-Carpentier",1,"5854",0],["RMU13-P2","2027-02-13","14:00","ESSM","Longuenesse BC","Salle George-Carpentier",1,"5980",0],["RMU13-P2","2027-04-03","14:00","ESSM","Basket Club Liévinois","Salle George-Carpentier",1,"6034",0],["RMU13-P2","2027-01-09","14:00","Longuenesse BC","ESSM","Salle des Bruyères",0,"5890",0],["RMU13-P2","2027-01-30","14:00","Basket Club Liévinois","ESSM","Halle Jules Vezilier",0,"5944",0]];
+const ORDER=['PNM-P2','RM2','DM2','RMU18-P2','DMU18-P3','NMU15 ELITE A','RMU15-P2','RMU13-P2','DMU13-P2','DXU11','DXU9-4'];
+const TEAM={'PNM-P2':['Seniors 1','Pré-Nationale'],'RM2':['Seniors 2','Régionale 2'],'DM2':['Seniors 3','Départementale 2'],'RMU18-P2':['U18','Régionale'],'DMU18-P3':['U18 (3)','Départementale'],'NMU15 ELITE A':['U15','Élite France'],'RMU15-P2':['U15 (2)','Régionale'],'RMU13-P2':['U13','Régionale'],'DMU13-P2':['U13 (2)','Départementale'],'DXU11':['U11','Départementale'],'DXU9-4':['U9','Plateau']};
+const M=R.map(([div,date,h,e1,e2,salle,dom,n,inv])=>({div,date,h,e1,e2,salle,dom:!!dom,n,inv:!!inv,ex:e1==='Exempt'||e2==='Exempt'}));
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const d=s=>{const[y,m,j]=s.split('-').map(Number);return new Date(y,m-1,j)};
+const iso=x=>x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');
+const sat=s=>{const x=d(s);x.setDate(x.getDate()-((x.getDay()+1)%7));return iso(x)};
+M.forEach(m=>m.we=sat(m.date));
+// créneaux en double à Carpentier
+const slot={};M.forEach(m=>{if(m.dom&&!m.ex&&/Carpentier/.test(m.salle)){const k=m.date+m.h;(slot[k]=slot[k]||[]).push(m)}});
+Object.values(slot).forEach(a=>{if(a.length>1)a.forEach(m=>m.clash=a.filter(x=>x!==m).map(x=>TEAM[x.div][0]).join(', '))});
+const WE=[...new Set(M.map(m=>m.we))].sort();
+const MO=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
+const weLab=w=>{const a=d(w),b=d(w);b.setDate(b.getDate()+1);return a.getMonth()===b.getMonth()?`${a.getDate()} et ${b.getDate()} ${MO[b.getMonth()]}`:`${a.getDate()} ${MO[a.getMonth()]} et ${b.getDate()} ${MO[b.getMonth()]}`};
+const JR=['dim.','lun.','mar.','mer.','jeu.','ven.','sam.'];
+const today=iso(new Date());
+const nextWe=WE.find(w=>{const b=d(w);b.setDate(b.getDate()+1);return iso(b)>=today})||null;
+const S={we:'',team:'',lieu:''};
+try{const s=JSON.parse(localStorage.getItem('essm-cal')||'{}');Object.assign(S,s)}catch(e){}
+const $=id=>document.getElementById(id);
+// en-tête : prochain week-end
+if(nextWe){const ms=M.filter(m=>m.we===nextWe&&!m.ex),h=ms.filter(m=>m.dom).length;
+  $('next').innerHTML=`<small>Prochain week-end</small><b>${esc(weLab(nextWe))}</b><span>${ms.length} matchs, dont ${h} à domicile</span>`}
+else $('next').hidden=true;
+// filtres
+$('fWe').innerHTML='<option value="">Tous les week-ends</option>'+WE.map(w=>`<option value="${w}">${esc(weLab(w))}${w===nextWe?' (prochain)':''}</option>`).join('');
+$('fTeam').innerHTML='<option value="">Toutes les équipes</option>'+ORDER.map(k=>`<option value="${esc(k)}">${esc(TEAM[k][0]+' – '+TEAM[k][1])}</option>`).join('');
+const save=()=>{try{localStorage.setItem('essm-cal',JSON.stringify(S))}catch(e){}};
+const row=m=>{
+  const x=d(m.date),t=TEAM[m.div],team=`<div class="team">${esc(t[0])}<small>${esc(t[1])}</small></div>`,when=`<div class="when"><b>${JR[x.getDay()]} ${x.getDate()} ${MO[x.getMonth()].slice(0,4)}${MO[x.getMonth()].length>4?'.':''}</b>${esc((m.h||'').replace(':',' h ').replace(' h 00',' h'))}</div>`;
+  if(m.ex)return `<div class="row">${team}${when}<div class="m"><span class="me">ESSM</span> exempte ce week-end</div><div></div><div></div></div>`;
+  const nm=s=>s==='ESSM'?'<span class="me">ESSM</span>':esc(s);
+  let note='';if(m.inv)note+='<span class="note">Match inversé avec SQBB</span>';
+  return `<div class="row${m.dom?' home':''}">${team}${when}<div class="m">${nm(m.e1)} – ${nm(m.e2)}</div><span class="tag ${m.dom?'d':'e'}">${m.dom?'Domicile':'Extérieur'}</span><div class="salle">${esc(m.salle)}${note}</div></div>`};
+const render=()=>{
+  if(S.we&&!WE.includes(S.we))S.we='';
+  $('fWe').value=S.we;$('fTeam').value=S.team;
+  document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.l===S.lieu)));
+  $('reset').hidden=!S.we&&!S.team&&!S.lieu;
+  const sel=M.filter(m=>(!S.we||m.we===S.we)&&(!S.team||m.div===S.team)&&(!S.lieu||(!m.ex&&String(+m.dom)===S.lieu)));
+  const real=sel.filter(m=>!m.ex),h=real.filter(m=>m.dom).length;
+  $('sum').textContent=`${real.length} match${real.length>1?'s':''} affiché${real.length>1?'s':''} · ${h} à domicile, ${real.length-h} à l'extérieur`;
+  const ws=[...new Set(sel.map(m=>m.we))].sort();
+  $('list').innerHTML=ws.length?ws.map(w=>{const g=sel.filter(m=>m.we===w).sort((a,b)=>ORDER.indexOf(a.div)-ORDER.indexOf(b.div)||(a.date+a.h).localeCompare(b.date+b.h));
+    const n=g.filter(m=>!m.ex).length;
+    return `<section class="we" id="w${w}"><h2>Week-end des ${esc(weLab(w))}<small>${n} match${n>1?'s':''}</small>${w===nextWe?'<em>Prochain</em>':''}</h2>${g.map(row).join('')}</section>`}).join(''):'<div class="we empty">Aucun match pour ce choix.</div>';
+  save()};
+$('fWe').addEventListener('change',e=>{S.we=e.target.value;render()});
+$('fTeam').addEventListener('change',e=>{S.team=e.target.value;render()});
+document.querySelectorAll('.seg button').forEach(b=>b.addEventListener('click',()=>{S.lieu=b.dataset.l;render()}));
+const step=k=>{const i=WE.indexOf(S.we);S.we=WE[i<0?(k>0?WE.indexOf(nextWe||WE[0]):WE.indexOf(nextWe||WE[0])):Math.min(WE.length-1,Math.max(0,i+k))];render()};
+$('prev').addEventListener('click',()=>step(-1));$('nxt').addEventListener('click',()=>step(1));
+$('reset').addEventListener('click',()=>{S.we='';S.team='';S.lieu='';render()});
+addEventListener('claude:export',e=>e.detail.setRows('#list',M.map(m=>({'Week-end':weLab(m.we),'Équipe':TEAM[m.div].join(' – '),'Date':m.date,'Heure':m.h,'Rencontre':m.ex?'ESSM exempte':m.e1+' – '+m.e2,'Lieu':m.ex?'':(m.dom?'Domicile':'Extérieur'),'Salle':m.salle}))));
+render();
+}
+</script>
+</body>
+</html>
