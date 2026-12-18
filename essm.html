@@ -76,6 +76,8 @@ main{padding-bottom:40px}
 .row{display:grid;grid-template-columns:170px 116px minmax(0,1fr) 92px minmax(0,.75fr);gap:6px 16px;align-items:center;padding:11px 18px;border-top:1px solid var(--line)}
 .row:first-of-type{border-top:0}
 .row.home{background:var(--soft)}
+.row.bye{background:light-dark(#fde8e6,#3a1917);box-shadow:inset 5px 0 0 #c62828}.row.bye .m{color:light-dark(#9b1c14,#ffb3ab)}
+.tag.x{background:#c62828;color:#fff}
 .team{font-weight:700;font-size:15px}.team small{display:block;font-weight:500;font-size:13px;color:var(--muted)}
 .when{font-variant-numeric:tabular-nums;font-size:14.5px}.when b{display:block}
 .m{font-size:16px}.m .me{font-weight:700;color:var(--green2)}
@@ -123,7 +125,7 @@ $('fTeams').innerHTML='<button data-t="">Toutes</button>'+ORDER.map(k=>`<button 
 const save=()=>{try{localStorage.setItem('essm-cal',JSON.stringify(S))}catch(e){}};
 const row=m=>{
   const x=d(m.date),t=TEAM[m.div],team=`<div class="team">${esc(t[0])}<small>${esc(t[1])}</small></div>`,when=`<div class="when"><b>${JR[x.getDay()]} ${x.getDate()} ${MO[x.getMonth()].slice(0,4)}${MO[x.getMonth()].length>4?'.':''}</b>${esc((m.h||'').replace(':',' h ').replace(' h 00',' h'))}</div>`;
-  if(m.ex)return `<div class="row">${team}${when}<div class="m"><span class="me">ESSM</span> exempte ce week-end</div><div></div><div></div></div>`;
+  if(m.ex)return `<div class="row bye">${team}${when}<div class="m"><b>Pas de match :</b> l'équipe est exempte ce week-end</div><span class="tag x">Exempt</span><div></div></div>`;
   const nm=s=>s==='ESSM'?'<span class="me">ESSM</span>':esc(s);
   let note='';if(m.inv)note+='<span class="note">Match inversé avec SQBB</span>';
   return `<div class="row${m.dom?' home':''}">${team}${when}<div class="m">${nm(m.e1)} – ${nm(m.e2)}</div><span class="tag ${m.dom?'d':'e'}">${m.dom?'Domicile':'Extérieur'}</span><div class="salle">${esc(m.salle)}${note}</div></div>`};
