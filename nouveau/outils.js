@@ -49,6 +49,7 @@
   function plusTard(s, n) { var x = jour(s); x.setUTCDate(x.getUTCDate() + n); return iso(x); }
   E.dernierGagne = function (id) { return E.resultats.filter(function (r) { return r.t === id && r.s > r.r; }).sort(function (a, b) { return b.d.localeCompare(a.d); })[0]; };
   E.choixDuHaut = function (t) {
+    if (E.haut.mode && E.haut.mode !== 'auto') return E.haut.mode;                      /* 0. le choix fait à la main dans l'administration */
     var H = E.haut, d = parisien(t), c = H.campagnes.filter(function (x) { return x.debut <= d && d <= x.fin; })[0];
     if (c) return c.visuel;                                                             /* 1. une campagne datée passe devant tout */
     var j = E.resultats.filter(function (r) { return r.t === H.equipe; }).sort(function (a, b) { return b.d.localeCompare(a.d); })[0];
@@ -73,6 +74,13 @@
     var L = (u.l1 + ' ' + u.l2).replace(/\u2060/g, '').length, l = Math.max(u.l1.length, u.l2.replace(/\u2060/g, '').length);
     u.k = Math.min(1.2, 22 / L).toFixed(3); u.km = Math.min(1.1, 12 / l).toFixed(3);
     return u;
+  };
+  /* la phrase de l'accueil sur la poule haute */
+  E.resteHaute = function () {
+    var P = E.pnm, n = P.haute.cal.filter(function (m) { return !m[7] && (m[3] === P.essm || m[4] === P.essm); }).length, L = ['', 'un', 'deux', 'trois', 'quatre', 'cinq', 'six', 'sept', 'huit', 'neuf', 'dix', 'onze', 'douze'];
+    var pos = P.haute.cl.map(function (r) { return r[0]; }).indexOf(P.essm) + 1;
+    if (!n) return 'Huit équipes, trois montées : l\'ESSM finit ' + pos + (pos === 1 ? 'ère' : 'e') + '.';
+    return 'Huit équipes, ' + (L[n] || n) + (n > 1 ? ' matchs' : ' match') + ' encore à jouer. Les trois premiers montent.';
   };
   E.bandeauDuMoment = function (t, haut) { var d = parisien(t); return E.bandeau.filter(function (x) { return x.debut <= d && d <= x.fin && x.visuel !== haut; }).slice(0, 1); };
   /* Résultats et classements */
