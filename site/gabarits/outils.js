@@ -49,9 +49,9 @@
   function plusTard(s, n) { var x = jour(s); x.setUTCDate(x.getUTCDate() + n); return iso(x); }
   E.dernierGagne = function (id) { return E.resultats.filter(function (r) { return r.t === id && r.s > r.r; }).sort(function (a, b) { return b.d.localeCompare(a.d); })[0]; };
   E.choixDuHaut = function (t) {
-    if (E.haut.mode && E.haut.mode !== 'auto') return E.haut.mode;                      /* 0. le choix fait à la main dans l'administration */
     var H = E.haut, d = parisien(t), c = H.campagnes.filter(function (x) { return x.debut <= d && d <= x.fin; })[0];
     if (c) return c.visuel;                                                             /* 1. une campagne datée passe devant tout */
+    if (H.mode && H.mode !== 'auto') return H.mode;                                     /* puis le choix fait à la main dans l'administration */
     var j = E.resultats.filter(function (r) { return r.t === H.equipe; }).sort(function (a, b) { return b.d.localeCompare(a.d); })[0];
     if (j && j.s > j.r && d <= plusTard(j.d, H.joursVictoire)) return 'victoire';       /* 2. dans les jours qui suivent une victoire */
     var m = E.aVenir(H.equipe, t)[0];
