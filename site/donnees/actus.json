@@ -23,7 +23,14 @@
   "lien": "Voir tout l'album",
   "galerie": [],
   "formeGalerie": "",
-  "statut": "en ligne"
+  "statut": "en ligne",
+  "sources": [
+   "a.1818262650309946",
+   "1818259536976924",
+   "1818259663643578",
+   "1818259390310272",
+   "1818259346976943"
+  ]
  },
  {
   "id": "d2",
@@ -50,7 +57,10 @@
   "formeGalerie": "",
   "facebook": "https://www.facebook.com/photo/?fbid=1810633624406182",
   "lien": "Voir la publication",
-  "statut": "en ligne"
+  "statut": "en ligne",
+  "sources": [
+   "1810633624406182"
+  ]
  },
  {
   "id": "sport-sante",
@@ -76,7 +86,10 @@
   "formeGalerie": "",
   "facebook": "https://www.facebook.com/photo/?fbid=1809648231171388",
   "lien": "Voir la publication",
-  "statut": "en ligne"
+  "statut": "en ligne",
+  "sources": [
+   "1809648231171388"
+  ]
  },
  {
   "id": "ag",
@@ -101,7 +114,8 @@
   "formeGalerie": "",
   "facebook": "https://www.facebook.com/ESSMAssociationOfficiel/posts/pfbid0W9UtsXeRHWcJrwF6ksN8UwHwUiADyU7HDYzVa9zpjibrBQkwUNmYEMwvrJ4BAMAal",
   "lien": "Voir la publication",
-  "statut": "en ligne"
+  "statut": "en ligne",
+  "sources": []
  },
  {
   "id": "derby",
@@ -129,7 +143,10 @@
   "formeGalerie": "",
   "facebook": "https://www.facebook.com/photo/?fbid=1806363394833205",
   "lien": "Voir la publication",
-  "statut": "en ligne"
+  "statut": "en ligne",
+  "sources": [
+   "1806363394833205"
+  ]
  },
  {
   "id": "noel",
@@ -155,7 +172,10 @@
   "formeGalerie": "",
   "facebook": "https://www.facebook.com/photo/?fbid=1804373045032240",
   "lien": "Voir la publication",
-  "statut": "en ligne"
+  "statut": "en ligne",
+  "sources": [
+   "1804373045032240"
+  ]
  },
  {
   "id": "u15-photos",
@@ -194,7 +214,10 @@
   "formeGalerie": "3 / 2",
   "facebook": "https://www.facebook.com/photo/?fbid=1803262171809994",
   "lien": "Voir tout l'album",
-  "statut": "en ligne"
+  "statut": "en ligne",
+  "sources": [
+   "1803262171809994"
+  ]
  },
  {
   "id": "affiche-derby",
@@ -221,7 +244,10 @@
   "formeGalerie": "",
   "facebook": "https://www.facebook.com/photo/?fbid=1802272061909005",
   "lien": "Voir la publication",
-  "statut": "en ligne"
+  "statut": "en ligne",
+  "sources": [
+   "1802272061909005"
+  ]
  },
  {
   "id": "tatinghem",
@@ -260,7 +286,10 @@
   "formeGalerie": "3 / 2",
   "facebook": "https://www.facebook.com/photo/?fbid=1801933561942855",
   "lien": "Voir tout l'album",
-  "statut": "en ligne"
+  "statut": "en ligne",
+  "sources": [
+   "1801933561942855"
+  ]
  },
  {
   "id": "programme",
@@ -290,7 +319,10 @@
   "formeGalerie": "4 / 5",
   "facebook": "https://www.facebook.com/photo/?fbid=1800754238727454",
   "lien": "Voir la publication",
-  "statut": "en ligne"
+  "statut": "en ligne",
+  "sources": [
+   "1800754238727454"
+  ]
  },
  {
   "id": "soiree-photos",
@@ -329,6 +361,9 @@
   "formeGalerie": "3 / 2",
   "facebook": "https://www.facebook.com/photo/?fbid=1799728175496727",
   "lien": "Voir la publication",
-  "statut": "en ligne"
+  "statut": "en ligne",
+  "sources": [
+   "1799728175496727"
+  ]
  }
 ]
