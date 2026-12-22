@@ -1,5 +1,31 @@
 [
  {
+  "id": "noel-photos",
+  "date": "2026-12-22",
+  "cat": "club",
+  "tags": [
+   "Vie du club",
+   "Photos"
+  ],
+  "titre": "Soirée de Noël : l'album photo",
+  "chapo": "94 photos de la soirée du 19 décembre à la salle Carpentier, à retrouver sur la page Facebook du club.",
+  "paragraphes": [
+   "Merci à tous ceux qui sont passés voir le Père Noël samedi soir : licenciés, bénévoles, partenaires et familles.",
+   "Le programme de la soirée est dans [l'annonce du club](actu-noel.html)."
+  ],
+  "image": {
+   "alt": "Huit participants posent devant le sapin et le panneau des partenaires du club",
+   "cadrage": "50% 40%",
+   "forme": "3 / 2",
+   "fichier": "actu-noel-photos.webp"
+  },
+  "facebook": "https://www.facebook.com/ESSMAssociationOfficiel/posts/pfbid021Kan3fWVSeWFkf5eXpu3GvxFDidzn4kayzjDPDHuWyH1XydS6ZsLoYXQG9dxznoMl",
+  "lien": "Voir tout l'album",
+  "galerie": [],
+  "formeGalerie": "",
+  "statut": "en ligne"
+ },
+ {
   "id": "d2",
   "date": "2026-12-16",
   "cat": "seniors",
