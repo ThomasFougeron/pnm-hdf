@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Pied de page</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./site.css">
+<script src="./donnees.js"></script>
+<script src="./outils.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&display=swap">
+<style>
+@font-face{font-family:"Big Shoulders Display";font-weight:800;font-display:swap;src:url(polices/big-shoulders-800.woff2) format("woff2")}
+@font-face{font-family:"Big Shoulders Display";font-weight:900;font-display:swap;src:url(polices/big-shoulders-900.woff2) format("woff2")}
+body{margin:0;background:#0A120E}
+</style>
+</helmet>
+<footer style="position: relative; overflow: hidden; background: #00321E; color: #F4F6F2; font-family: Barlow, 'Helvetica Neue', Arial, sans-serif; font-size: 16px; line-height: 1.5; padding-top: 72px">
+<div class="wrap" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(250px, 100%), 1fr)); gap: 40px">
+<div><a href="Main.dc.html" style="display: flex; gap: 18px; align-items: center"><img src="img/logo-essm.webp" alt="" style="height: 128px; width: auto"><span class="d" style="font-size: 26px; line-height: 1.05">Étoile Sportive Saint-Michel<br><span style="color: #FF9A3D">Depuis 1920</span></span></a></div>
+<div><h3 style="font-size: 22px; margin-bottom: 10px">Nous trouver</h3><p>Salle Georges-Carpentier<br>56 bd du Maréchal-Lyautey<br>62480 Le Portel</p>
+<h3 style="font-size: 22px; margin: 24px 0 10px">Nous écrire</h3><p style="overflow-wrap: anywhere"><a href="mailto:contact@essm-leportel.fr" style="text-decoration: underline; text-underline-offset: 3px">contact@essm-leportel.fr</a><br><a href="https://www.facebook.com/ESSMAssociationOfficiel" target="_blank" rel="noopener" style="display: inline-block; padding: 8px 0; text-decoration: underline; text-underline-offset: 3px">La page Facebook du club</a></p></div>
+<div><h3 style="font-size: 22px; margin-bottom: 4px"><a href="Equipes.dc.html">Les équipes</a></h3><div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px">
+<a href="Equipe-pnm.dc.html" style="padding: 6px 0">Pré-Nationale</a>
+<a href="Equipe-rm2.dc.html" style="padding: 6px 0">Régionale 2</a>
+<a href="Equipe-dm2.dc.html" style="padding: 6px 0">Départementale 2</a>
+<a href="Equipe-u18.dc.html" style="padding: 6px 0">U18 Région</a>
+<a href="Equipe-u18d.dc.html" style="padding: 6px 0">U18 Département</a>
+<a href="Equipe-u15f.dc.html" style="padding: 6px 0">U15 France</a>
+<a href="Equipe-u15.dc.html" style="padding: 6px 0">U15 Région</a>
+<a href="Equipe-u13.dc.html" style="padding: 6px 0">U13 Région</a>
+<a href="Equipe-u13d.dc.html" style="padding: 6px 0">U13 Département</a>
+<a href="Equipe-u11.dc.html" style="padding: 6px 0">U11</a>
+<a href="Equipe-u9.dc.html" style="padding: 6px 0">U9</a>
+<a href="SportSante.dc.html" style="padding: 6px 0">Sport Santé</a>
+</div></div>
+<div class="fs"><h3 style="font-size: 22px; margin-bottom: 4px">Le site</h3><div style="display: grid">
+<a href="Main.dc.html" style="padding: 6px 0">Accueil</a>
+<a href="Calendrier.dc.html" style="padding: 6px 0">Calendrier</a>
+<a href="Resultats.dc.html" style="padding: 6px 0">Résultats et classements</a>
+<a href="PreNationale.dc.html" style="padding: 6px 0">Course à la montée</a>
+<a href="Actualites.dc.html" style="padding: 6px 0">Actualités</a>
+</div></div>
+</div>
+<img src="img/club-cote.webp" alt="Le front de mer du Portel, dessin au trait" style="display: block; width: 100%; height: auto; margin-top: 40px; opacity: .6">
+<div style="background: #0A120E"><div class="wrap" style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; padding-top: 18px; padding-bottom: 18px; font-size: 14px; color: #C9D5CD"><span>© 2026 ESSM Le Portel</span><span style="display: flex; gap: 20px"><a href="Main.dc.html" style="color: #C9D5CD">Mentions légales</a><a href="Main.dc.html" style="color: #C9D5CD">Données personnelles</a></span></div></div>
+</footer>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 1440, "height": 640}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

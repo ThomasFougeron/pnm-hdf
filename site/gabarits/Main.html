@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>ESSM Le Portel – Accueil</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./site.css">
+<script src="./donnees.js"></script>
+<script src="./outils.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&display=swap">
+<style>
+@font-face{font-family:"Big Shoulders Display";font-weight:800;font-display:swap;src:url(polices/big-shoulders-800.woff2) format("woff2")}
+@font-face{font-family:"Big Shoulders Display";font-weight:900;font-display:swap;src:url(polices/big-shoulders-900.woff2) format("woff2")}
+body{margin:0;background:#0A120E}
+</style>
+</helmet>
+<div style="background: #0A120E; color: #F4F6F2; font-family: Barlow, 'Helvetica Neue', Arial, sans-serif; font-size: 16px; line-height: 1.5; overflow: clip">
+
+<sc-for list="{{ bandeau }}" as="x" hint-placeholder-count="1"><div style="background: #004A2D; padding: 6px 24px; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 16px">
+<span class="d" style="font-size: 19px; font-weight: 800; text-align: center">{{ x.texte }}</span>
+<a class="d" href="{{ x.lien }}" style="display: inline-flex; align-items: center; min-height: 32px; padding: 0 12px; background: #F4F6F2; color: #0A120E; font-size: 17px">{{ x.bouton }}</a>
+</div></sc-for>
+
+<div style="position: sticky; top: 0; z-index: 20"><dc-import name="Entete" actif="accueil" hint-size="100%,104px"></dc-import></div>
+
+<dc-import name="Haut" visuel="{{ visuel }}" hint-size="100%,960px"></dc-import>
+
+<section class="wrap" style="position: relative; padding-top: 88px">
+<span id="matchs" style="position: absolute; left: 0; top: -40px"></span>
+<div style="display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px">
+<h2 style="font-size: clamp(39px, 4.6vw, 66px); line-height: 1">Prochains matchs</h2>
+<div class="chips fil serre" role="group" aria-label="Choisir une équipe">
+<sc-for list="{{ teams }}" as="t" hint-placeholder-count="11">
+<button type="button" class="chip d" onClick="{{ t.pick }}" aria-pressed="{{ t.on }}">{{ t.label }}</button>
+</sc-for>
+</div>
+</div>
+<div class="sc defile" ref="{{ setScroller }}" tabindex="0" aria-label="Liste des prochains matchs" style="margin-top: 32px">
+<sc-for list="{{ matches }}" as="m" hint-placeholder-count="5">
+<article style="flex: 0 0 min(312px, 82vw); box-sizing: border-box; scroll-snap-align: start; background: #14231B; padding: 24px 20px; display: flex; flex-direction: column; align-items: center; text-align: center">
+<p style="margin: 0; font-size: 15px"><strong style="font-weight: 700">{{ m.comp }}</strong> &nbsp;{{ m.when }}</p>
+<div style="display: flex; align-items: center; justify-content: center; gap: 18px; height: 116px">
+<sc-if value="{{ m.home }}" hint-placeholder-val="{{ false }}"><img src="img/logo-essm.webp" alt="" style="height: 86px; width: auto"></sc-if>
+<sc-if value="{{ m.away }}" hint-placeholder-val="{{ true }}"><sc-if value="{{ m.logo }}" hint-placeholder-val="{{ false }}"><img class="lg g" src="{{ m.logo }}" alt=""></sc-if><sc-if value="{{ m.sigle }}" hint-placeholder-val="{{ true }}"><span class="d lg si g">{{ m.sigle }}</span></sc-if></sc-if>
+<span class="d" style="font-size: 26px">vs</span>
+<sc-if value="{{ m.away }}" hint-placeholder-val="{{ true }}"><img src="img/logo-essm.webp" alt="" style="height: 86px; width: auto"></sc-if>
+<sc-if value="{{ m.home }}" hint-placeholder-val="{{ false }}"><sc-if value="{{ m.logo }}" hint-placeholder-val="{{ false }}"><img class="lg g" src="{{ m.logo }}" alt=""></sc-if><sc-if value="{{ m.sigle }}" hint-placeholder-val="{{ true }}"><span class="d lg si g">{{ m.sigle }}</span></sc-if></sc-if>
+</div>
+<h3 style="font-size: 27px; line-height: 1.08; min-height: 88px; text-wrap: balance">{{ m.first }}<br>{{ m.second }}</h3>
+<p style="margin: 4px 0 20px; font-size: 14px; color: #C9D5CD"><strong style="color: {{ m.tagColor }}; font-weight: 700">{{ m.tag }}</strong><br>{{ m.place }}</p>
+<div style="display: flex; gap: 8px; margin-top: auto">
+<a class="btn d" href="{{ m.map }}" target="_blank" rel="noopener">Itinéraire</a>
+<a class="btn o d" href="{{ m.cal }}" target="_blank" rel="noopener">Agenda</a>
+</div>
+</article>
+</sc-for>
+</div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; margin-top: 24px">
+<a class="btn o d" href="Calendrier.dc.html">Les matchs de toutes les équipes</a>
+<div style="display: flex; gap: 12px">
+<button type="button" aria-label="Matchs précédents" onClick="{{ prev }}" style="width: 48px; height: 48px; border-radius: 50%; border: 1.5px solid #F4F6F2; background: transparent; color: #F4F6F2; display: grid; place-items: center; cursor: pointer"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 12H4M10 6l-6 6 6 6"/></svg></button>
+<button type="button" aria-label="Matchs suivants" onClick="{{ next }}" style="width: 48px; height: 48px; border-radius: 50%; border: 1.5px solid #F4F6F2; background: transparent; color: #F4F6F2; display: grid; place-items: center; cursor: pointer"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12h16M14 6l6 6-6 6"/></svg></button>
+</div>
+</div>
+</section>
+
+<section class="wrap" style="position: relative; padding-top: clamp(60px, 8.3vw, 120px)">
+<div style="display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 16px">
+<div><h2 style="font-size: clamp(39px, 4.6vw, 66px); line-height: 1">Derniers résultats</h2><p style="margin-top: 8px; font-size: 18px; color: #C9D5CD">{{ weekend }}</p></div>
+<a class="btn d" href="Resultats.dc.html">Résultats et classements</a></div>
+<div class="sc defile" tabindex="0" aria-label="Liste des derniers résultats" style="margin-top: 28px"><sc-for list="{{ resultats }}" as="r" hint-placeholder-count="5"><div style="flex: 0 0 min(330px, 82vw); scroll-snap-align: start; display: grid">
+<a class="{{ r.cls }}" href="{{ r.page }}">
+<span style="display: flex; justify-content: space-between; gap: 12px; align-items: baseline"><span class="d" style="font-size: 22px; line-height: 1.1">{{ r.comp }}</span><span style="font-size: 15px; font-weight: 700; color: {{ r.coul }}">{{ r.res }}</span></span>
+<span class="rel" style="opacity: {{ r.o1 }}"><sc-if value="{{ r.l1 }}" hint-placeholder-val="{{ false }}"><img class="lg" src="{{ r.l1 }}" alt=""></sc-if><sc-if value="{{ r.i1 }}" hint-placeholder-val="{{ true }}"><span class="d lg si">{{ r.i1 }}</span></sc-if><span style="font-weight: {{ r.g1 }}">{{ r.n1 }}</span><span class="d" style="font-size: 34px; line-height: 1">{{ r.s1 }}</span></span>
+<span class="rel" style="opacity: {{ r.o2 }}"><sc-if value="{{ r.l2 }}" hint-placeholder-val="{{ false }}"><img class="lg" src="{{ r.l2 }}" alt=""></sc-if><sc-if value="{{ r.i2 }}" hint-placeholder-val="{{ true }}"><span class="d lg si">{{ r.i2 }}</span></sc-if><span style="font-weight: {{ r.g2 }}">{{ r.n2 }}</span><span class="d" style="font-size: 34px; line-height: 1">{{ r.s2 }}</span></span>
+<span style="font-size: 14px; color: #C9D5CD">{{ r.date }}</span></a>
+</div></sc-for></div>
+</section>
+
+<section class="wrap" style="position: relative; padding-top: clamp(60px, 8.3vw, 120px)">
+<span id="equipes" style="position: absolute; left: 0; top: calc(clamp(60px, 8.3vw, 120px) - 128px)"></span>
+<div style="display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 16px; margin-bottom: 36px"><h2 style="font-size: clamp(39px, 4.6vw, 66px); line-height: 1">Du Baby à la <span style="white-space: nowrap">Pré-Nationale</span></h2><a class="btn d" href="Equipes.dc.html">Toutes les équipes</a></div>
+<div class="pw">
+<a class="b" href="Equipe-pnm.dc.html" style="background: #14231B; color: #FFFFFF"><img src="img/club-vict.webp" alt="Deux joueurs de l'ESSM défendent au contre face à Ostrohove" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 20%"><span style="position: absolute; inset: 45% -1px -2px; background: linear-gradient(to top, #04170E 12%, rgba(4,23,14,0))"></span><span class="d" style="position: relative; font-size: clamp(44px, 4vw, 58px); line-height: .95">Pré-Nationale</span><span style="position: relative; font-size: 15px; font-weight: 600; color: #FFFFFF">Seniors 1, poule haute</span></a>
+<a class="" href="Equipe-rm2.dc.html" style="background: #004A2D; color: #FFFFFF"><svg class="ic" aria-hidden="true" viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="3" style="position: absolute; right: 14px; top: 14px"><circle cx="60" cy="60" r="54"/><path d="M6 60c36-14 72-14 108 0M60 6c-14 36-14 72 0 108M24 20c22 22 24 56 4 84M96 20c-22 22-24 56-4 84"/></svg><span class="d" style="position: relative; font-size: clamp(26px, 2.25vw, 33px); line-height: .95">Régionale 2</span><span style="position: relative; font-size: 15px; font-weight: 600; color: #FFFFFF">Championnat régional</span></a>
+<a class="" href="Equipe-u15f.dc.html" style="background: #F4F6F2; color: #004A2D"><svg class="ic" aria-hidden="true" viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="3" style="position: absolute; right: 12px; top: 12px"><path d="M14 6h92v62H14zM42 28h36v26H42zM36 68h48M40 68l8 40M80 68l-8 40M52 68l4 40M68 68l-4 40M42 82h36M46 96h28"/></svg><span class="d" style="position: relative; font-size: clamp(26px, 2.25vw, 33px); line-height: .95">U15 France</span><span style="position: relative; font-size: 15px; font-weight: 600; color: #004A2D">Championnat Élite</span></a>
+<a class="" href="Equipe-u18.dc.html" style="background: #004A2D; color: #FFFFFF"><img src="img/club-cote.webp" alt="" style="position: absolute; left: 0; top: 6px; width: 100%; height: 66%; object-fit: cover; object-position: 45% 0; opacity: .85; -webkit-mask-image: linear-gradient(#000 50%, transparent 92%); mask-image: linear-gradient(#000 50%, transparent 92%)"><span class="d" style="position: relative; font-size: clamp(26px, 2.25vw, 33px); line-height: .95">U18 Région</span><span style="position: relative; font-size: 15px; font-weight: 600; color: #FFFFFF">Régionale</span></a>
+<a class="" href="Equipe-u18d.dc.html" style="background: #E06B04; color: #FFFFFF"><span class="d" style="position: relative; font-size: clamp(26px, 2.25vw, 33px); line-height: .95">U18 Département</span><span style="position: relative; font-size: 15px; font-weight: 600; color: #0A120E">Départementale</span></a>
+<a class="b" href="Equipe-dm2.dc.html" style="background: #E06B04; color: #FFFFFF"><span aria-hidden="true" class="d" style="position: absolute; left: 0; right: 0; top: -6px; text-align: center; font-size: clamp(92px, 8.1vw, 116px); line-height: 1; color: #FFFFFF; opacity: .28">Guerrier</span><img src="img/joueur-10.webp" alt="Le numéro 10 de l'équipe de Départementale 2, maillot vert, mains sur les hanches" style="position: absolute; left: 4%; bottom: 0; width: 92%; height: auto"><span style="position: absolute; inset: 55% -1px -2px; background: linear-gradient(to top, #04170E 8%, rgba(4,23,14,0))"></span><span class="d" style="position: relative; font-size: clamp(40px, 3.3vw, 48px); line-height: .95">Départementale 2</span><span style="position: relative; font-size: 15px; font-weight: 600; color: #FFFFFF">Seniors 3</span></a>
+<a class="" href="Equipe-u15.dc.html" style="background: #F4F6F2; color: #004A2D"><span class="d" style="position: relative; font-size: clamp(26px, 2.25vw, 33px); line-height: .95">U15 Région</span><span style="position: relative; font-size: 15px; font-weight: 600; color: #004A2D">Régionale</span></a>
+<a class="" href="Equipe-u13.dc.html" style="background: #004A2D; color: #FFFFFF"><img src="img/club-vague.webp" alt="" style="position: absolute; left: 0; top: 0; width: 100%; height: 76%; object-fit: cover; object-position: 50% 25%; opacity: .8; -webkit-mask-image: linear-gradient(#000 50%, transparent 92%); mask-image: linear-gradient(#000 50%, transparent 92%)"><span class="d" style="position: relative; font-size: clamp(26px, 2.25vw, 33px); line-height: .95">U13 Région</span><span style="position: relative; font-size: 15px; font-weight: 600; color: #FFFFFF">Régionale</span></a>
+<a class="" href="Equipe-u13d.dc.html" style="background: #E06B04; color: #FFFFFF"><span class="d" style="position: relative; font-size: clamp(26px, 2.25vw, 33px); line-height: .95">U13 Département</span><span style="position: relative; font-size: 15px; font-weight: 600; color: #0A120E">Départementale</span></a>
+<a class="" href="Equipe-u11.dc.html" style="background: #F4F6F2; color: #004A2D"><span class="d" style="position: relative; font-size: clamp(26px, 2.25vw, 33px); line-height: .95">U11</span><span style="position: relative; font-size: 15px; font-weight: 600; color: #004A2D">Départementale</span></a>
+<a class="" href="Equipe-u9.dc.html" style="background: #004A2D; color: #FFFFFF"><svg class="ic" aria-hidden="true" viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="3" style="position: absolute; right: 14px; top: 14px"><circle cx="60" cy="60" r="54"/><path d="M6 60c36-14 72-14 108 0M60 6c-14 36-14 72 0 108M24 20c22 22 24 56 4 84M96 20c-22 22-24 56-4 84"/></svg><span class="d" style="position: relative; font-size: clamp(26px, 2.25vw, 33px); line-height: .95">U9</span><span style="position: relative; font-size: 15px; font-weight: 600; color: #FFFFFF">Plateaux</span></a>
+<a href="Equipes.dc.html" style="background: #E06B04; color: #FFFFFF"><img src="img/club-phare.webp" alt="" style="position: absolute; right: -8px; top: 8px; height: 112%; width: auto; opacity: .75"><span class="d" style="position: relative; font-size: clamp(26px, 2.25vw, 33px); line-height: .95">Baby</span><span style="position: relative; font-size: 15px; font-weight: 600; color: #0A120E">Nés depuis 2020</span></a>
+</div>
+</section>
+
+<section class="wrap" style="position: relative; padding-top: clamp(60px, 8.3vw, 120px)">
+<span id="actus" style="position: absolute; left: 0; top: calc(clamp(60px, 8.3vw, 120px) - 128px)"></span>
+<div style="display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 16px; margin-bottom: 36px">
+<h2 style="font-size: clamp(39px, 4.6vw, 66px); line-height: 1">Nos actualités</h2>
+<a class="btn d" href="Actualites.dc.html">Tout voir</a>
+</div>
+<div class="n2"><sc-for list="{{ grandes }}" as="a" hint-placeholder-count="2">
+<a href="{{ a.page }}" style="position: relative; display: flex; flex-direction: column; justify-content: flex-end; min-height: clamp(360px, 36vw, 520px); padding: 28px; box-sizing: border-box; overflow: hidden; background: #14231B">
+<img src="{{ a.img }}" alt="{{ a.alt }}" style="position: absolute; left: 0; top: 0; width: 100%; height: calc(100% - 6px); object-fit: cover; object-position: {{ a.pos }}">
+<span style="position: absolute; inset: 28% -1px -2px; background: linear-gradient(to top, #0A120E 20%, rgba(10,18,14,.78) 48%, rgba(10,18,14,0))"></span>
+<span style="position: relative; display: flex; gap: 6px"><span class="d tag">{{ a.tag }}</span></span>
+<h3 style="position: relative; font-size: clamp(32px, 2.8vw, 40px); line-height: 1.02; margin: 14px 0 8px">{{ a.titre }}</h3>
+<span style="position: relative; font-size: 15px">{{ a.long }}</span></a>
+</sc-for></div>
+<div class="n3" style="margin-top: 24px"><sc-for list="{{ moyennes }}" as="a" hint-placeholder-count="2">
+<a class="nc" href="{{ a.page }}" style="background: #14231B">
+<img src="{{ a.img }}" alt="{{ a.alt }}" style="object-fit: cover; object-position: {{ a.pos }}">
+<span style="display: flex; flex-direction: column; align-items: flex-start; padding: clamp(18px, 1.7vw, 24px); flex: 1; min-width: 0">
+<span class="d tag">{{ a.tag }}</span>
+<h3 style="font-size: clamp(26px, 2.1vw, 30px); line-height: 1.05; margin: 16px 0 10px; text-wrap: balance">{{ a.titre }}</h3>
+<span class="nd" style="color: #C9D5CD">{{ a.chapo }}</span>
+<span style="font-size: 15px; margin-top: auto; padding-top: 18px">{{ a.long }}</span></span></a>
+</sc-for>
+<div style="display: flex; flex-direction: column; justify-content: space-between; gap: 18px"><sc-for list="{{ petites }}" as="a" hint-placeholder-count="6">
+<a class="ac" href="{{ a.page }}"><img src="{{ a.img }}" alt="" style="object-position: {{ a.pos }}"><span style="min-width: 0"><span style="display: block; font-size: 14px; color: #C9D5CD">{{ a.jour }}, {{ a.tag }}</span><strong style="display: block; font-weight: 600; line-height: 1.3">{{ a.titre }}</strong></span></a>
+</sc-for></div>
+</div>
+</section>
+
+<section style="position: relative; margin-top: clamp(72px, 8.3vw, 120px); background: #004A2D; padding: clamp(56px, 6vw, 88px) 0">
+<span id="classement" style="position: absolute; left: 0; top: -103px"></span>
+<div class="wrap cl">
+<div>
+<h2 style="font-size: clamp(39px, 4.6vw, 66px); line-height: .95">Objectif Nationale&nbsp;3</h2>
+<p style="margin: 20px 0 28px; font-size: 18px; max-width: 34ch">Premiers de la poule D, les seniors 1 jouent la poule haute jusqu'au 22 mai. {{ resteHaute }}</p>
+<a class="btn d" href="PreNationale.dc.html">Suivre la course à la montée</a>
+</div>
+<div style="overflow-x: auto">
+<table class="t m3 tv" style="width: 100%; font-size: clamp(15px, 1.2vw, 17px); text-align: left">
+<thead><tr>
+<th scope="col" style="width: 8%; padding: 10px clamp(4px, .85vw, 12px); font-size: 14px; font-weight: 600; color: #CFE3D7">#</th><th scope="col" style="width: 50%; padding: 10px clamp(4px, .85vw, 12px); font-size: 14px; font-weight: 600; color: #CFE3D7">Équipe</th><th scope="col" style="width: 10%; padding: 10px clamp(4px, .85vw, 12px); font-size: 14px; font-weight: 600; color: #CFE3D7; text-align: right">Pts</th><th scope="col" style="width: 8%; padding: 10px clamp(4px, .85vw, 12px); font-size: 14px; font-weight: 600; color: #CFE3D7; text-align: right">J</th><th scope="col" style="width: 12%; padding: 10px clamp(4px, .85vw, 12px); font-size: 14px; font-weight: 600; color: #CFE3D7; text-align: right">V-D</th><th scope="col" style="width: 12%; padding: 10px clamp(4px, .85vw, 12px); font-size: 14px; font-weight: 600; color: #CFE3D7; text-align: right">Diff.</th>
+</tr></thead>
+<tbody><sc-for list="{{ haute }}" as="r" hint-placeholder-count="8"><tr class="{{ r.cl }}"><td>{{ r.pos }}</td><th scope="row"><span class="lm"><sc-if value="{{ r.l }}" hint-placeholder-val="{{ false }}"><img class="lg" src="{{ r.l }}" alt=""></sc-if><sc-if value="{{ r.i }}" hint-placeholder-val="{{ true }}"><span class="d lg si">{{ r.i }}</span></sc-if><span style="min-width: 0">{{ r.nom }}</span></span></th><td class="r" style="font-weight: 700">{{ r.pts }}</td><td class="r">{{ r.j }}</td><td class="r">{{ r.vd }}</td><td class="r">{{ r.diff }}</td></tr></sc-for></tbody>
+</table>
+<p style="margin: 14px 12px 0; font-size: 14px; color: #CFE3D7">{{ noteHaute }} Pointillés : places de montée.</p>
+</div>
+</div>
+</section>
+
+<section style="position: relative; overflow: hidden; padding: clamp(80px, 8.3vw, 120px) 24px; text-align: center">
+<span id="rejoindre" style="position: absolute; left: 0; top: calc(clamp(80px, 8.3vw, 120px) - 128px)"></span>
+<img src="img/club-vague.webp" alt="" style="position: absolute; left: 50%; top: 50%; width: 1100px; max-width: none; transform: translate(-50%, -50%); opacity: .16; -webkit-mask-image: radial-gradient(closest-side, #000 45%, transparent 100%); mask-image: radial-gradient(closest-side, #000 45%, transparent 100%)">
+<div style="position: relative">
+<p class="d" style="font-size: clamp(58px, 11vw, 168px); line-height: .9">Vert et blanc</p>
+<p class="d" style="font-size: clamp(46px, 6vw, 92px); line-height: 1; margin-top: .16em; letter-spacing: .02em; color: transparent; -webkit-text-stroke: 1.6px #F4F6F2"><span style="white-space: nowrap">à l'âme</span> <span style="white-space: nowrap">et au grand cœur</span></p>
+<p style="margin: 28px auto 28px; max-width: 46ch; font-size: 18px">Joueur, parent, bénévole, supporter : il y a de la place pour toi. Écris-nous, on te dit quand venir essayer.</p>
+<div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 12px">
+<a class="btn d" href="mailto:contact@essm-leportel.fr?subject=Rejoindre%20l%27ESSM">Nous rejoindre</a>
+<a class="btn o d" href="mailto:partenaires@essm-leportel.fr?subject=Devenir%20partenaire">Devenir partenaire</a>
+</div>
+</div>
+</section>
+
+<section class="wrap" style="position: relative; padding-bottom: 112px">
+<span id="partenaires" style="position: absolute; left: 0; top: -128px"></span>
+<h2 style="font-size: clamp(39px, 4.6vw, 66px); line-height: 1; margin-bottom: 36px">Ils jouent avec nous</h2>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, calc(50% - 8px)), 1fr)); gap: 16px">
+<div data-picture-slot="contain" style="width: 100%; height: clamp(72px, 8.3vw, 120px); background: #14231B; color: #C9D5CD; display: grid; place-items: center; text-align: center; font-weight: 600">Brasserie Michel</div>
+<div data-picture-slot="contain" style="width: 100%; height: clamp(72px, 8.3vw, 120px); background: #14231B; color: #C9D5CD; display: grid; place-items: center; text-align: center; font-weight: 600">STDM Côte d'Opale</div>
+<div data-picture-slot="contain" style="width: 100%; height: clamp(72px, 8.3vw, 120px); background: #14231B; color: #C9D5CD; display: grid; place-items: center; text-align: center; font-weight: 600">Burger King</div>
+<div data-picture-slot="contain" style="width: 100%; height: clamp(72px, 8.3vw, 120px); background: #14231B; color: #C9D5CD; display: grid; place-items: center; text-align: center; font-weight: 600">B&amp;B Hotels Boulogne</div>
+<div data-picture-slot="contain" style="width: 100%; height: clamp(72px, 8.3vw, 120px); background: #14231B; color: #C9D5CD; display: grid; place-items: center; text-align: center; font-weight: 600">Oxygear</div>
+<div data-picture-slot="contain" style="width: 100%; height: clamp(72px, 8.3vw, 120px); background: #14231B; color: #C9D5CD; display: grid; place-items: center; text-align: center; font-weight: 600">Mowi</div>
+<div data-picture-slot="contain" style="width: 100%; height: clamp(72px, 8.3vw, 120px); background: #14231B; color: #C9D5CD; display: grid; place-items: center; text-align: center; font-weight: 600">Archipelle</div>
+<div data-picture-slot="contain" style="width: 100%; height: clamp(72px, 8.3vw, 120px); background: #14231B; color: #C9D5CD; display: grid; place-items: center; text-align: center; font-weight: 600">Ets Bette</div>
+</div>
+</section>
+
+<dc-import name="Pied" hint-size="100%,560px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"haut":{"editor":"enum","options":["auto","equipe","match","victoire","tribune","sport-sante"],"default":"auto","tsType":"string"},"$preview":{"width":1440,"height":6240}}'>
+class Component extends DCLogic {
+  state = { team: 'pnm', now: Date.now() };
+  componentDidMount() {
+    this.timer = setInterval(() => this.setState({ now: Date.now() }), 60000);
+  }
+  componentWillUnmount() { clearInterval(this.timer); }
+  slide(dir) {
+    const el = this.scroller;
+    if (!el) return;
+    const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    el.scrollBy({ left: dir * 328, behavior: calm ? 'auto' : 'smooth' });
+  }
+  pick(id) { return () => { this.setState({ team: id }); if (this.scroller) this.scroller.scrollLeft = 0; }; }
+  renderVals() {
+    const E = window.ESSM, s = this.state;
+    const base = { setScroller: (el) => { this.scroller = el; }, prev: () => this.slide(-1), next: () => this.slide(1), visuel: this.props.haut ?? 'auto' };
+    if (!E || !E.pret) return { ...base, bandeau: [], teams: [], matches: [], resultats: [], haute: [], grandes: [], moyennes: [], petites: [] };
+    const actu = (a) => ({ ...a, tag: a.tags[0], });
+    const w = E.weekends()[0], act = E.actus.map((a) => ({ ...actu(a), jour: a.long.replace(/ \d{4}$/, '') }));
+    return {
+      ...base,
+      bandeau: E.bandeauDuMoment(s.now, E.hautDePage(s.now, base.visuel).id),
+      teams: E.equipes.map((e) => ({ label: e.nom, on: e.id === s.team, pick: this.pick(e.id) })),
+      matches: E.aVenir(s.team, s.now).slice(0, 8).map(E.carte),
+      weekend: 'Week-end du ' + E.dateLongue(w.d).split(' ').slice(1).join(' ') + ' : ' + w.l.filter((r) => r.s > r.r).length + ' victoires en ' + w.l.length + ' matchs', resultats: w.l.map(E.carteRes),
+      noteHaute: (E.pnm.haute.cal.some((m) => m[7]) ? 'Classement' : 'Classement de départ') + ", d'après la FFBB au " + E.releve + '.',
+      resteHaute: E.resteHaute(),
+      haute: E.pnm.haute.cl.map((r, i) => { const c = E.pnm.clubs[r[0]], d = r[5] - r[6]; return { pos: i + 1, nom: c.nom, l: c.l || '', i: c.l ? '' : c.i, pts: r[1], j: r[2], vd: r[3] + '-' + r[4], diff: (d > 0 ? '+' : d < 0 ? '\u2212' : '') + Math.abs(d), cl: r[0] === E.pnm.essm ? 'moi' : '' }; }),
+      grandes: act.slice(0, 2), moyennes: act.slice(2, 4), petites: act.slice(4)
+    };
+  }
+}
+</script>
+</body>
+</html>

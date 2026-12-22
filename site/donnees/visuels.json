@@ -1,0 +1,91 @@
+{
+ "photos": {
+  "trio": {
+   "nom": "Les trois joueurs",
+   "img": "une-trio.webp",
+   "alt": "Montage de trois joueurs de l'ESSM : le numéro 6 en dribble, le numéro 10 et le numéro 9 bras ouverts",
+   "h": 1,
+   "hm": 0.66
+  },
+  "bras": {
+   "nom": "Le n° 9 bras ouverts",
+   "img": "une-bras.webp",
+   "alt": "Le numéro 9 de l'ESSM bras ouverts, maillot Le Portel",
+   "h": 1,
+   "hm": 0.92
+  },
+  "dix": {
+   "nom": "Le n° 10 en défense",
+   "img": "une-dix.webp",
+   "alt": "Le numéro 10 de l'ESSM en position de défense",
+   "h": 0.985,
+   "hm": 0.92
+  },
+  "six": {
+   "nom": "Le n° 6 en dribble",
+   "img": "une-six.webp",
+   "alt": "Le numéro 6 de l'ESSM dribble, ballon en main droite",
+   "h": 0.965,
+   "hm": 0.9
+  },
+  "course": {
+   "nom": "Le n° 9 balle en main",
+   "img": "une-course.webp",
+   "alt": "Le numéro 9 de l'ESSM remonte le terrain en dribble",
+   "h": 0.965,
+   "hm": 0.94
+  },
+  "tir": {
+   "nom": "Le n° 10 au tir",
+   "img": "une-tir.webp",
+   "alt": "Le numéro 10 de l'ESSM au tir devant un défenseur",
+   "h": 0.975,
+   "hm": 0.94
+  },
+  "poing": {
+   "nom": "De dos, poing levé",
+   "img": "une-poing.webp",
+   "alt": "Deux joueurs de l'ESSM de dos, poing levé vers le terrain",
+   "h": 0.96,
+   "hm": 0.8
+  },
+  "joie": {
+   "nom": "La joie d'après-match",
+   "img": "une-joie.webp",
+   "alt": "Un joueur de l'ESSM fait tourner une écharpe orange au milieu des supporters",
+   "h": 1,
+   "hm": 1
+  }
+ },
+ "visuels": {
+  "match": {},
+  "victoire": {
+   "img": "img/joueur-7.webp",
+   "img2": "img/joueur-7-poings.webp",
+   "alt": "Le numéro 7 de l'ESSM hurle sa joie, poings serrés, maillot noir Le Portel",
+   "bouton": "La course à la montée",
+   "lien": "PreNationale.dc.html"
+  },
+  "tribune": {
+   "l1": "La marée",
+   "l2": "verte et blanche",
+   "img": "img/une-tribune.webp",
+   "alt": "La tribune portelaise debout, écharpes vertes et blanches, à Saint-Martin-lez-Tatinghem",
+   "h": 1,
+   "hm": 0.82,
+   "bouton": "Le calendrier",
+   "lien": "Calendrier.dc.html"
+  },
+  "sport-sante": {
+   "l1": "Sport",
+   "l2": "Santé",
+   "img": "img/une-sante.webp",
+   "alt": "Baskets jaunes, gourde Sport Santé, tapis roulé et serviette",
+   "h": 0.9,
+   "hm": 0.74,
+   "sous": "Le vendredi de 14h30 à 15h30, salle Georges-Carpentier, à partir du 8 janvier. 5 € les 7 séances.",
+   "bouton": "S'inscrire",
+   "lien": "SportSante.dc.html"
+  }
+ }
+}

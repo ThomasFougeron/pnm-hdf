@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Haut de l'accueil</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./site.css">
+<script src="./donnees.js"></script>
+<script src="./outils.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&display=swap">
+<style>
+@font-face{font-family:"Big Shoulders Display";font-weight:800;font-display:swap;src:url(polices/big-shoulders-800.woff2) format("woff2")}
+@font-face{font-family:"Big Shoulders Display";font-weight:900;font-display:swap;src:url(polices/big-shoulders-900.woff2) format("woff2")}
+body{margin:0;background:#0A120E}
+</style>
+</helmet>
+<div style="background: #0A120E; color: #F4F6F2; font-family: Barlow, 'Helvetica Neue', Arial, sans-serif; font-size: 16px; line-height: 1.5; overflow: clip">
+<section id="haut" style="position: relative; overflow: hidden; background: radial-gradient(ellipse 60% 70% at 50% 42%, #0B5636 0%, #06301D 45%, #0A120E 100%); padding-bottom: 104px">
+<div aria-hidden="true" class="d" style="position: absolute; left: 0; right: 0; top: 10px; text-align: center; font-size: 27vw; line-height: .9; color: #F4F6F2; opacity: .07; white-space: nowrap">Le Portel</div>
+<div style="position: relative; padding-top: 12px">
+<img src="img/club-cote.webp" alt="" style="position: absolute; left: 0; bottom: 5%; width: 100%; height: auto; opacity: .34; -webkit-mask-image: linear-gradient(#000 45%, transparent 96%); mask-image: linear-gradient(#000 45%, transparent 96%)">
+<img src="img/club-phare.webp" alt="" style="position: absolute; left: 5%; bottom: 5%; height: 88%; width: auto; opacity: .62; -webkit-mask-image: linear-gradient(#000 88%, transparent 100%); mask-image: linear-gradient(#000 88%, transparent 100%)">
+<img class="vk" src="img/club-viking.webp" alt="" style="position: absolute; right: 0; bottom: 5%; height: 74%; width: auto; opacity: .5; -webkit-mask-image: linear-gradient(#000 70%, transparent 98%); mask-image: linear-gradient(#000 70%, transparent 98%)">
+<div class="sce">
+<sc-if value="{{ u.img }}" hint-placeholder-val="{{ false }}"><img class="suj" src="{{ u.img }}" alt="{{ u.alt }}" style="z-index: 1; --h: {{ u.h }}; --hm: {{ u.hm }}"></sc-if>
+<sc-if value="{{ u.img2 }}" hint-placeholder-val="{{ false }}"><img class="suj" src="{{ u.img2 }}" alt="" style="z-index: 3; --h: {{ u.h }}; --hm: {{ u.hm }}"></sc-if>
+<sc-if value="{{ u.duel }}" hint-placeholder-val="{{ false }}"><div class="duo"><sc-for list="{{ u.duel }}" as="e" hint-placeholder-count="2">
+<sc-if value="{{ e.vs }}" hint-placeholder-val="{{ false }}"><span class="d" style="font-size: clamp(38px, 6vw, 96px); line-height: 1">vs</span></sc-if>
+<sc-if value="{{ e.nous }}" hint-placeholder-val="{{ false }}"><img class="lo" src="{{ e.logo }}" alt="{{ e.alt }}"></sc-if>
+<sc-if value="{{ e.eux }}" hint-placeholder-val="{{ false }}"><span class="ca d"><sc-if value="{{ e.logo }}" hint-placeholder-val="{{ false }}"><img src="{{ e.logo }}" alt="{{ e.alt }}"></sc-if><sc-if value="{{ e.sigle }}" hint-placeholder-val="{{ false }}">{{ e.sigle }}</sc-if></span></sc-if>
+</sc-for></div></sc-if>
+</div>
+</div>
+<h1 class="ti" style="position: relative; z-index: 2; margin-top: -.3em; text-align: center; line-height: .92; letter-spacing: -.005em; white-space: nowrap; --k: {{ u.k }}; --km: {{ u.km }}">{{ u.l1 }} <br>{{ u.l2 }}</h1>
+<sc-if value="{{ u.sous }}" hint-placeholder-val="{{ false }}"><div style="position: relative; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 14px 24px; padding: 18px 24px 0; text-align: center"><p style="font-size: clamp(18px, 1.5vw, 21px); font-weight: 600; text-wrap: balance">{{ u.sous }}</p>
+<sc-if value="{{ u.bouton }}" hint-placeholder-val="{{ false }}"><a class="btn d" href="{{ u.lien }}">{{ u.bouton }}</a></sc-if></div></sc-if>
+</section>
+<div style="position: relative; z-index: 5; padding: 0 24px; margin-top: -64px">
+<sc-for list="{{ prochain }}" as="m" hint-placeholder-count="1">
+<a href="Equipe-pnm.dc.html" class="nm" style="position: relative; overflow: hidden; max-width: 1040px; margin: 0 auto; box-sizing: border-box; padding: 24px 32px; background: #E06B04; color: #FFFFFF">
+<img src="img/club-vague.webp" alt="" style="position: absolute; right: 60px; bottom: -120px; width: 480px; opacity: .2">
+<span class="d" style="position: relative; font-size: 30px; line-height: 1.12">Pré-Nationale<br>{{ m.when }}</span>
+<span style="position: relative; display: flex; align-items: center; justify-content: center; gap: 20px">
+<sc-if value="{{ m.home }}" hint-placeholder-val="{{ false }}"><img src="img/logo-essm.webp" alt="ESSM Le Portel" style="height: 100px; width: auto"></sc-if>
+<sc-if value="{{ m.away }}" hint-placeholder-val="{{ true }}"><sc-if value="{{ m.logo }}" hint-placeholder-val="{{ false }}"><img class="lg g" src="{{ m.logo }}" alt=""></sc-if><sc-if value="{{ m.sigle }}" hint-placeholder-val="{{ true }}"><span class="d lg si g">{{ m.sigle }}</span></sc-if></sc-if>
+<span class="d" style="font-size: 30px">vs</span>
+<sc-if value="{{ m.away }}" hint-placeholder-val="{{ true }}"><img src="img/logo-essm.webp" alt="ESSM Le Portel" style="height: 100px; width: auto"></sc-if>
+<sc-if value="{{ m.home }}" hint-placeholder-val="{{ false }}"><sc-if value="{{ m.logo }}" hint-placeholder-val="{{ false }}"><img class="lg g" src="{{ m.logo }}" alt=""></sc-if><sc-if value="{{ m.sigle }}" hint-placeholder-val="{{ true }}"><span class="d lg si g">{{ m.sigle }}</span></sc-if></sc-if>
+</span>
+<span class="d" style="position: relative; font-size: 34px; text-align: center; white-space: nowrap; font-variant-numeric: tabular-nums">{{ countdown }}</span>
+<span class="ar" aria-hidden="true" style="position: relative; width: 56px; height: 56px; box-sizing: border-box; border: 1.5px solid #FFFFFF; border-radius: 50%; display: grid; place-items: center"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12h16M14 6l6 6-6 6"/></svg></span>
+</a>
+</sc-for>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"visuel": {"editor": "enum", "options": ["auto", "equipe", "match", "victoire", "tribune", "sport-sante"], "default": "auto", "tsType": "string"}, "$preview": {"width": 1440, "height": 960}}'>
+class Component extends DCLogic {
+  state = { now: Date.now() };
+  componentDidMount() { this.timer = setInterval(() => this.setState({ now: Date.now() }), 1000); }
+  componentWillUnmount() { clearInterval(this.timer); }
+  renderVals() {
+    const E = window.ESSM, t = this.state.now;
+    if (!E || !E.pret) return { u: { l1: 'Contre vents', l2: 'et marées', k: 1, km: 1 }, prochain: [], countdown: '' };
+    const p = E.aVenir('pnm', t)[0];
+    return { u: E.hautDePage(t, this.props.visuel ?? 'auto'), prochain: p ? [E.carte(p)] : [], countdown: p ? E.rebours(E.debut(p), t) : '' };
+  }
+}
+</script>
+</body>
+</html>

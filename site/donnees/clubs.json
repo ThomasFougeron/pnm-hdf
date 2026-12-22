@@ -1,0 +1,307 @@
+{
+ "A PAUL BERT OUTREAU": {
+  "nom": "A. Paul Bert Outreau",
+  "sigle": "APBO",
+  "logo": "logo-a-paul-bert-outreau.webp"
+ },
+ "ABC  DOURGES": {
+  "nom": "ABC Dourges",
+  "sigle": "ABCD",
+  "logo": "logo-abc-dourges.webp"
+ },
+ "AL  COQUELLES BASKET": {
+  "nom": "AL Coquelles",
+  "sigle": "ALC",
+  "logo": "logo-al-coquelles.webp"
+ },
+ "AMICALE BUCAILLE BOULOGNE": {
+  "nom": "Amicale Bucaille Boulogne",
+  "sigle": "ABB",
+  "logo": "logo-amicale-bucaille-boulogne.webp"
+ },
+ "AMICALE CONDETTE": {
+  "nom": "Amicale Condette",
+  "sigle": "AC",
+  "logo": "logo-amicale-condette.webp"
+ },
+ "AMICALE DRAPEAU LE PORTEL": {
+  "nom": "Amicale Drapeau Le Portel",
+  "sigle": "ADLP",
+  "logo": "logo-amicale-drapeau-leportel.webp"
+ },
+ "AMICALE LAIQUE DE DESVRES": {
+  "nom": "Amicale Laïque de Desvres",
+  "sigle": "ALD",
+  "logo": "logo-amicale-laique-de-desvres.webp"
+ },
+ "AS AUDRUICQ BASKET": {
+  "nom": "AS Audruicq",
+  "sigle": "ASA",
+  "logo": "logo-as-audruicq.webp"
+ },
+ "AS CUCQ BASKET": {
+  "nom": "AS Cucq",
+  "sigle": "ASC",
+  "logo": "logo-as-cucq.webp"
+ },
+ "AS HESDIGNEUL-HESDIN L'ABBE": {
+  "nom": "AS Hesdigneul-Hesdin l'Abbé",
+  "sigle": "ASHH",
+  "logo": "logo-as-hesdigneul-hesdin-l-abbe.webp"
+ },
+ "ASC DENAIN VOLTAIRE PORTE DU HAINAUT": {
+  "nom": "ASC Denain Voltaire",
+  "sigle": "ASCD",
+  "logo": "logo-asc-denain-voltaire.webp"
+ },
+ "ASPTT BOULOGNE SUR MER": {
+  "nom": "ASPTT Boulogne",
+  "sigle": "PTT",
+  "logo": "logo-asptt-boulogne.webp"
+ },
+ "ASSOCIATION OLYMPIQUE DE SAINT-MARTIN-LEZ-TATINGHEM BASKET-BALL (A.O.S.M. BASKET)": {
+  "nom": "AO Saint-Martin-lez-Tatinghem",
+  "sigle": "AOSM",
+  "logo": "logo-ao-saint-martin-lez-tatinghem.webp"
+ },
+ "ASSOCIATION SPORTIVE DU VIEUX-LILLE BASKET": {
+  "nom": "AS Vieux-Lille",
+  "sigle": "ASVL",
+  "logo": "logo-as-vieux-lille.webp"
+ },
+ "BASKET AMBLETEUSE MARQUISE": {
+  "nom": "Basket Ambleteuse Marquise",
+  "sigle": "BAM",
+  "logo": "logo-basket-ambleteuse-marquise.webp"
+ },
+ "BASKET CHEMINOTS BETHUNOIS": {
+  "nom": "Cheminots Béthunois",
+  "sigle": "BCB",
+  "logo": "logo-cheminots-bethunois.webp"
+ },
+ "BASKET CLUB ARDRES": {
+  "nom": "BC Ardres",
+  "sigle": "BCA",
+  "logo": "logo-bc-ardres.webp"
+ },
+ "BASKET CLUB DE MARCK": {
+  "nom": "BC Marck",
+  "sigle": "BCM",
+  "logo": "logo-bc-marck.webp"
+ },
+ "BASKET CLUB LIEVINOIS": {
+  "nom": "BC Liévin",
+  "sigle": "BCL",
+  "logo": "logo-bc-lievin.webp"
+ },
+ "BC LESQUIN": {
+  "nom": "BC Lesquin",
+  "sigle": "BCL",
+  "logo": "logo-bc-lesquin.webp"
+ },
+ "BC SAINT LEONARD": {
+  "nom": "BC Saint-Léonard",
+  "sigle": "BCSL",
+  "logo": "logo-bc-saint-leonard.webp"
+ },
+ "BC ST MARTIN LES BOULOGNE": {
+  "nom": "BC Saint-Martin-lès-Boulogne",
+  "sigle": "BCSM",
+  "logo": "logo-bc-saint-martin-les-boulogne.webp"
+ },
+ "BC ST NICOLAS ARRAS": {
+  "nom": "BC Saint-Nicolas Arras",
+  "sigle": "BCSN",
+  "logo": "logo-bc-saint-nicolas-arras.webp"
+ },
+ "BERCK/RANG DU FLIERS": {
+  "nom": "Berck/Rang-du-Fliers",
+  "sigle": "BRF",
+  "logo": "logo-berck-rang-du-fliers.webp"
+ },
+ "CALAIS BASKET": {
+  "nom": "Calais Basket",
+  "sigle": "CB",
+  "logo": "logo-calais-basket.webp"
+ },
+ "COMINOISE L L": {
+  "nom": "Cominoise LL",
+  "sigle": "CLL",
+  "logo": "logo-cominoise-ll.webp"
+ },
+ "DAINVILLE BASKET CLUB": {
+  "nom": "Dainville BC",
+  "sigle": "DBC",
+  "logo": "logo-dainville-bc.webp"
+ },
+ "EOBC WIMILLE WIMEREUX": {
+  "nom": "EOBC Wimille Wimereux",
+  "sigle": "EOBC",
+  "logo": "logo-eobc-wimille-wimereux.webp"
+ },
+ "ES HENIN BEAUMONT BB": {
+  "nom": "ES Hénin-Beaumont",
+  "sigle": "ESHB",
+  "logo": "logo-es-henin-beaumont.webp"
+ },
+ "ESSM LE PORTEL": {
+  "nom": "ESSM Le Portel",
+  "sigle": "ESSM",
+  "logo": "logo-essm.webp"
+ },
+ "ETOILE SPORTIVE ISBERGUES": {
+  "nom": "ES Isbergues",
+  "sigle": "ESI",
+  "logo": "logo-es-isbergues.webp"
+ },
+ "FOYER LAIQUE ECAULT": {
+  "nom": "Foyer Laïque Écault",
+  "sigle": "FLE",
+  "logo": "logo-foyer-laique-ecault.webp"
+ },
+ "GRAVELINES GRAND FORT BCM": {
+  "nom": "BCM Gravelines",
+  "sigle": "BCM",
+  "logo": "logo-bcm-gravelines.webp"
+ },
+ "IE - CTC BOULOGNE SUR MER BASKET": {
+  "nom": "CTC Boulogne-sur-Mer",
+  "sigle": "CTCB",
+  "logo": "logo-ctc-boulogne-sur-mer.webp"
+ },
+ "IE - CTC CENTRE ESSONNE": {
+  "nom": "CTC Centre Essonne",
+  "sigle": "CTCE",
+  "logo": "logo-ctc-centre-essonne.webp"
+ },
+ "IE - CTC PARIS BASKET AVENIR - LA DOMREMY BASKET 13": {
+  "nom": "CTC Paris Basket Avenir",
+  "sigle": "CTCP",
+  "logo": "logo-ctc-paris-basket-avenir.webp"
+ },
+ "JSF NANTERRE": {
+  "nom": "JSF Nanterre",
+  "sigle": "JSF",
+  "logo": "logo-jsf-nanterre.webp"
+ },
+ "LAMBERSART J F": {
+  "nom": "Lambersart JF",
+  "sigle": "LJF",
+  "logo": "logo-lambersart-jf.webp"
+ },
+ "LEVALLOIS SPORTING CLUB BASKET": {
+  "nom": "Levallois Sporting Club",
+  "sigle": "LSC",
+  "logo": "logo-levallois-sporting-club.webp"
+ },
+ "LILLE METROPOLE BASKET CLUBS": {
+  "nom": "Lille Métropole Basket",
+  "sigle": "LMB",
+  "logo": "logo-lille-metropole-basket.webp"
+ },
+ "LONGUENESSE BC": {
+  "nom": "Longuenesse BC",
+  "sigle": "LBC",
+  "logo": "logo-longuenesse-bc.webp"
+ },
+ "MARNE-LA-VALLEE BASKET VAL MAUBUEE": {
+  "nom": "Marne-la-Vallée BVM",
+  "sigle": "MLV",
+  "logo": "logo-marne-la-vallee-bvm.webp"
+ },
+ "NEUVILLE EN FERRAIN PP": {
+  "nom": "Neuville-en-Ferrain PP",
+  "sigle": "NFPP",
+  "logo": "logo-neuville-en-ferrain-pp.webp"
+ },
+ "NOGENT BBC": {
+  "nom": "Nogent BBC",
+  "sigle": "NBBC",
+  "logo": "logo-nogent-bbc.webp"
+ },
+ "OLYMPIQUE GRANDE SYNTHE BASKET": {
+  "nom": "O. Grande-Synthe",
+  "sigle": "OGS",
+  "logo": "logo-o-grande-synthe.webp"
+ },
+ "ORCHESIEN B C": {
+  "nom": "Orchésien BC",
+  "sigle": "OBC",
+  "logo": "logo-orchesien-bc.webp"
+ },
+ "OSTROHOVE BASKET CLUB": {
+  "nom": "Ostrohove BC",
+  "sigle": "OBC",
+  "logo": "logo-ostrohove-bc.webp"
+ },
+ "POISSY BASKET ASSOCIATION": {
+  "nom": "Poissy BA",
+  "sigle": "PBA",
+  "logo": "logo-poissy-ba.webp"
+ },
+ "RINXENT HYDREQUENT BC": {
+  "nom": "Rinxent Hydrequent BC",
+  "sigle": "RHBC",
+  "logo": "logo-rinxent-hydrequent-bc.webp"
+ },
+ "RONCQ U S": {
+  "nom": "US Roncq",
+  "sigle": "USR",
+  "logo": "logo-us-roncq.webp"
+ },
+ "SAINT CHARLES CHARENTON SAINT MAURICE": {
+  "nom": "Saint-Charles Charenton",
+  "sigle": "SCSM",
+  "logo": "logo-saint-charles-charenton.webp"
+ },
+ "SAMER BASKET CLUB": {
+  "nom": "Samer BC",
+  "sigle": "SBC",
+  "logo": "logo-samer-bc.webp"
+ },
+ "SO MARITIME BOULOGNE": {
+  "nom": "SOM Boulogne",
+  "sigle": "SOMB",
+  "logo": "logo-ctc-boulogne-sur-mer.webp"
+ },
+ "SQBB - JSC": {
+  "nom": "SQBB-JSC",
+  "sigle": "SQBB",
+  "logo": "logo-sqbb-jsc.webp"
+ },
+ "TOURCOING I C": {
+  "nom": "Tourcoing IC",
+  "sigle": "TIC",
+  "logo": "logo-tourcoing-ic.webp"
+ },
+ "TOURCOING J G": {
+  "nom": "Tourcoing JG",
+  "sigle": "TJG",
+  "logo": "logo-tourcoing-jg.webp"
+ },
+ "US CREPY EN VALOIS": {
+  "nom": "US Crépy-en-Valois",
+  "sigle": "USCV",
+  "logo": "logo-us-crepy-en-valois.webp"
+ },
+ "USO BRUAY LABUISSIERE": {
+  "nom": "USO Bruay-la-Buissière",
+  "sigle": "USOB",
+  "logo": "logo-uso-bruay-la-buissiere.webp"
+ },
+ "WAMBRECHIES J": {
+  "nom": "Wambrechies J",
+  "sigle": "WJ",
+  "logo": "logo-wambrechies-j.webp"
+ },
+ "WASQUEHAL FLASH B": {
+  "nom": "Wasquehal Flash B",
+  "sigle": "WFB",
+  "logo": "logo-wasquehal-flash-b.webp"
+ },
+ "WATTRELOS BC": {
+  "nom": "Wattrelos BC",
+  "sigle": "WBC",
+  "logo": "logo-wattrelos-bc.webp"
+ }
+}

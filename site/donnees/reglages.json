@@ -1,0 +1,38 @@
+{
+ "haut": {
+  "mode": "auto",
+  "photo": "trio",
+  "l1": "Contre vents",
+  "l2": "et marées",
+  "joursVictoire": 3,
+  "joursMatch": 5,
+  "campagnes": [
+   {
+    "visuel": "sport-sante",
+    "debut": "2026-12-28",
+    "fin": "2027-01-03"
+   }
+  ]
+ },
+ "bandeau": [
+  {
+   "texte": "Sport Santé : première séance le vendredi 8 janvier, salle Carpentier",
+   "bouton": "S'inscrire",
+   "lien": "SportSante.dc.html",
+   "debut": "2026-12-15",
+   "fin": "2027-01-08",
+   "visuel": "sport-sante"
+  }
+ ],
+ "sante": {
+  "inscription": {
+   "adresse": "mss@msp-alprech.fr",
+   "formulaire": ""
+  }
+ },
+ "site": {
+  "racine": "https://www.essm-leportel.fr/nouveau/",
+  "dossier": "nouveau",
+  "indexer": false
+ }
+}

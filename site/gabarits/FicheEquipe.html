@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Fiche équipe</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./site.css">
+<script src="./donnees.js"></script>
+<script src="./outils.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&display=swap">
+<style>
+@font-face{font-family:"Big Shoulders Display";font-weight:800;font-display:swap;src:url(polices/big-shoulders-800.woff2) format("woff2")}
+@font-face{font-family:"Big Shoulders Display";font-weight:900;font-display:swap;src:url(polices/big-shoulders-900.woff2) format("woff2")}
+body{margin:0;background:#0A120E}
+</style>
+</helmet>
+<div style="background: #0A120E; color: #F4F6F2; font-family: Barlow, 'Helvetica Neue', Arial, sans-serif; font-size: 16px; line-height: 1.5; overflow: clip">
+<section class="hi" style="padding-bottom: 104px">
+<div aria-hidden="true" class="d" style="position: absolute; left: 0; right: 0; top: 6px; font-size: 27vw; line-height: .9; text-align: center; opacity: .06; white-space: nowrap">Le Portel</div>
+<sc-if value="{{ dessin }}" hint-placeholder-val="{{ false }}"><img src="{{ art }}" alt="" style="position: absolute; right: 0; bottom: 0; height: 100%; width: 62%; object-fit: contain; object-position: 100% 100%; opacity: .42; -webkit-mask-image: linear-gradient(#000 60%, transparent 98%); mask-image: linear-gradient(#000 60%, transparent 98%)"></sc-if>
+<div class="wrap" style="position: relative; min-height: clamp(380px, 38vw, 540px); display: flex; flex-direction: column; justify-content: flex-end">
+<sc-if value="{{ pnm }}" hint-placeholder-val="{{ false }}"><img src="img/joueur-7.webp" alt="Le numéro 7 de l'ESSM hurle sa joie, poings serrés" class="ph" style="position: absolute; right: 2%; bottom: -40px; width: clamp(230px, 31vw, 430px); height: auto"></sc-if>
+<sc-if value="{{ dm2 }}" hint-placeholder-val="{{ false }}"><img src="img/joueur-10.webp" alt="Le numéro 10 de l'équipe de Départementale 2, maillot vert" class="ph" style="position: absolute; right: -20px; bottom: -10px; width: clamp(250px, 34vw, 470px); height: auto; -webkit-mask-image: linear-gradient(#000 72%, transparent 99%); mask-image: linear-gradient(#000 72%, transparent 99%)"></sc-if>
+<a class="d" href="Equipes.dc.html" style="position: relative; font-size: 21px; font-weight: 800; padding: 10px 0; align-self: flex-start">Les équipes</a>
+<h1 class="fe" style="position: relative; text-wrap: balance; max-width: 9em; text-shadow: 0 2px 24px rgba(4,23,14,.55)">{{ nom }}</h1>
+<p style="position: relative; font-size: 20px; font-weight: 600; margin-top: 14px; padding-bottom: 8px">{{ sous }}<br><span style="font-weight: 500; color: #C9D5CD">{{ bilan }}</span></p>
+</div>
+</section>
+<div style="position: relative; z-index: 5; padding: 0 24px; margin-top: -64px">
+<sc-for list="{{ prochain }}" as="m" hint-placeholder-count="1">
+<div class="nm" style="position: relative; overflow: hidden; max-width: 1280px; margin: 0 auto; box-sizing: border-box; padding: 24px 32px; background: #E06B04; color: #FFFFFF">
+<span class="d" style="font-size: 30px; line-height: 1.12">Prochain match<br>{{ m.when }}</span>
+<span style="display: flex; align-items: center; justify-content: center; gap: 20px">
+<sc-if value="{{ m.home }}" hint-placeholder-val="{{ false }}"><img src="img/logo-essm.webp" alt="" style="height: 96px; width: auto"></sc-if>
+<sc-if value="{{ m.away }}" hint-placeholder-val="{{ true }}"><sc-if value="{{ m.logo }}" hint-placeholder-val="{{ false }}"><img class="lg g" src="{{ m.logo }}" alt=""></sc-if><sc-if value="{{ m.sigle }}" hint-placeholder-val="{{ true }}"><span class="d lg si g">{{ m.sigle }}</span></sc-if></sc-if>
+<span class="d" style="font-size: 30px">vs</span>
+<sc-if value="{{ m.away }}" hint-placeholder-val="{{ true }}"><img src="img/logo-essm.webp" alt="" style="height: 96px; width: auto"></sc-if>
+<sc-if value="{{ m.home }}" hint-placeholder-val="{{ false }}"><sc-if value="{{ m.logo }}" hint-placeholder-val="{{ false }}"><img class="lg g" src="{{ m.logo }}" alt=""></sc-if><sc-if value="{{ m.sigle }}" hint-placeholder-val="{{ true }}"><span class="d lg si g">{{ m.sigle }}</span></sc-if></sc-if>
+</span>
+<span><span class="d" style="display: block; font-size: 26px; line-height: 1.1">{{ m.adv }}</span><span style="color: #0A120E; font-weight: 600">{{ m.place }}</span></span>
+<span style="display: flex; gap: 8px"><a class="btn d" href="{{ m.map }}" target="_blank" rel="noopener">Itinéraire</a><a class="btn d" href="{{ m.cal }}" target="_blank" rel="noopener">Agenda</a></span>
+</div>
+</sc-for>
+</div>
+<section class="wrap" style="padding-top: 80px">
+<h2 style="font-size: clamp(39px, 4.6vw, 66px); line-height: 1; margin-bottom: 28px">Matchs à venir</h2>
+<div style="display: grid; gap: 4px">
+<sc-for list="{{ matchs }}" as="m" hint-placeholder-count="10">
+<div class="{{ m.clsEq }}">
+<span class="c1 d" style="font-size: 23px; line-height: 1.1">{{ m.date }} <span style="color: #FF9A3D">{{ m.heure }}</span></span>
+<sc-if value="{{ m.ex }}" hint-placeholder-val="{{ false }}"><span style="color: #C9D5CD">Exempt, pas de match ce week-end</span></sc-if>
+<sc-if value="{{ m.joue }}" hint-placeholder-val="{{ true }}"><span class="lm"><sc-if value="{{ m.logo }}" hint-placeholder-val="{{ false }}"><img class="lg" src="{{ m.logo }}" alt=""></sc-if><sc-if value="{{ m.sigle }}" hint-placeholder-val="{{ true }}"><span class="d lg si">{{ m.sigle }}</span></sc-if><span style="font-size: 18px; font-weight: 600"><span style="color: {{ m.c1 }}">{{ m.first }}</span> – <span style="color: {{ m.c2 }}">{{ m.second }}</span><span style="display: block; font-size: 15px; font-weight: 400; line-height: 1.35; color: #C9D5CD; margin-top: 2px">{{ m.salle }}<sc-if value="{{ m.inv }}" hint-placeholder-val="{{ false }}"><span style="display: block; color: #FF9A3D">{{ m.note }}</span></sc-if></span></span></span></sc-if>
+<sc-if value="{{ m.joue }}" hint-placeholder-val="{{ true }}"><span class="c1" style="font-size: 15px; font-weight: 700; color: {{ m.tagColor }}">{{ m.tag }}</span></sc-if>
+<sc-if value="{{ m.joue }}" hint-placeholder-val="{{ true }}"><span class="c2 act" style="display: flex; gap: 8px"><a class="rond" href="{{ m.map }}" target="_blank" rel="noopener" aria-label="{{ m.mapLabel }}"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.800 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.500"/></svg></a><a class="rond" href="{{ m.cal }}" target="_blank" rel="noopener" aria-label="{{ m.calLabel }}"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16v14H4zM4 10.500h16M8 3v5M16 3v5M12 13v5M9.500 15.500h5"/></svg></a></span></sc-if>
+</div>
+</sc-for>
+</div>
+</section>
+<section class="wrap" style="padding-top: 80px">
+<div style="display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 16px; margin-bottom: 28px"><h2 style="font-size: clamp(39px, 4.6vw, 66px); line-height: 1">Résultats et classement</h2>
+<sc-if value="{{ pnm }}" hint-placeholder-val="{{ false }}"><a class="btn d" href="PreNationale.dc.html">La course à la montée</a></sc-if></div>
+<dc-import name="Classement" equipe="{{ id }}" hint-size="100%,700px"></dc-import>
+</section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"equipe": {"editor": "enum", "options": ["pnm", "rm2", "dm2", "u18", "u18d", "u15f", "u15", "u13", "u13d", "u11", "u9"], "default": "pnm", "tsType": "string"}, "$preview": {"width": 1440, "height": 2000}}'>
+class Component extends DCLogic {
+  componentDidMount() {
+    if (!(window.ESSM && window.ESSM.pret)) this.attente = setInterval(() => { if (window.ESSM && window.ESSM.pret) { clearInterval(this.attente); this.forceUpdate(); } }, 80);
+  }
+  componentWillUnmount() { clearInterval(this.attente); }
+  renderVals() {
+    const E = window.ESSM;
+    if (!E || !E.pret) return { id: this.props.equipe ?? 'pnm', prochain: [], matchs: [] };
+    const id = this.props.equipe ?? 'pnm', e = E.equipe(id), t = Date.now();
+    const tous = E.matchs.filter((m) => m.t === id), joues = tous.filter((m) => !m.ex), dom = joues.filter((m) => m.dom).length;
+    const R = E.resultats.filter((x) => x.t === id), v = R.filter((x) => x.s > x.r).length;
+    const art = { rm2: 'viking', u18: 'cote', u18d: 'vague', u15f: 'viking', u15: 'phare', u13: 'vague', u13d: 'cote', u11: 'phare', u9: 'vague' }[id];
+    const URL = {"viking": "img/club-viking.webp", "cote": "img/club-cote.webp", "vague": "img/club-vague.webp", "phare": "img/club-phare.webp"};
+    return {
+      id, nom: e.nom, sous: e.sous + (id === 'pnm' ? ', poule haute' : ', ' + e.niveau.toLowerCase()),
+      bilan: v + (v > 1 ? ' victoires' : ' victoire') + ' en ' + R.length + ' matchs depuis septembre, et encore ' + joues.length + ' à jouer dont ' + dom + ' à domicile',
+      pnm: id === 'pnm', dm2: id === 'dm2', dessin: !!art, art: URL[art || 'cote'],
+      prochain: E.aVenir(id, t).slice(0, 1).map((m) => ({ ...E.carte(m), adv: m.adv })),
+      matchs: tous.map(E.carte)
+    };
+  }
+}
+</script>
+</body>
+</html>

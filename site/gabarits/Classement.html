@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Résultats et classement d'une équipe</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./site.css">
+<script src="./donnees.js"></script>
+<script src="./outils.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&display=swap">
+<style>
+@font-face{font-family:"Big Shoulders Display";font-weight:800;font-display:swap;src:url(polices/big-shoulders-800.woff2) format("woff2")}
+@font-face{font-family:"Big Shoulders Display";font-weight:900;font-display:swap;src:url(polices/big-shoulders-900.woff2) format("woff2")}
+body{margin:0;background:#0A120E}
+</style>
+</helmet>
+<div style="color: #F4F6F2; font-family: Barlow, 'Helvetica Neue', Arial, sans-serif; font-size: 16px; line-height: 1.5; min-width: 0">
+<sc-if value="{{ plusieurs }}" hint-placeholder-val="{{ false }}"><div class="chips fil" role="group" aria-label="Phase du championnat" style="margin-bottom: 28px"><sc-for list="{{ phases }}" as="c" hint-placeholder-count="3"><button type="button" class="chip d" aria-pressed="{{ c.on }}" onClick="{{ c.f }}">{{ c.l }}</button></sc-for></div></sc-if>
+<div class="cq">
+<div style="min-width: 0">
+<h3 style="font-size: 34px; line-height: 1.1">Classement</h3>
+<p style="color: #C9D5CD; margin: 4px 0 14px">{{ sousTitre }}</p>
+<table class="t"><thead><tr><th scope="col" class="" style="width: 7%">#</th><th scope="col" class="" style="width: 49%">Équipe</th><th scope="col" class="r" style="width: 9%">Pts</th><th scope="col" class="r" style="width: 8%">J</th><th scope="col" class="r" style="width: 8%">V</th><th scope="col" class="r" style="width: 8%">D</th><th scope="col" class="r mo" style="width: 11%">Diff.</th></tr></thead>
+<tbody><sc-for list="{{ lignes }}" as="r" hint-placeholder-count="6"><tr class="{{ r.cl }}"><td>{{ r.pos }}</td><th scope="row"><span class="lm"><sc-if value="{{ r.l }}" hint-placeholder-val="{{ false }}"><img class="lg" src="{{ r.l }}" alt=""></sc-if><sc-if value="{{ r.i }}" hint-placeholder-val="{{ true }}"><span class="d lg si">{{ r.i }}</span></sc-if><span style="min-width: 0">{{ r.nom }}</span></span></th><td class="r" style="font-weight: 700">{{ r.pts }}</td><td class="r">{{ r.j }}</td><td class="r">{{ r.v }}</td><td class="r">{{ r.d }}</td><td class="r mo">{{ r.diff }}</td></tr></sc-for></tbody></table>
+<sc-if value="{{ note }}" hint-placeholder-val="{{ false }}"><p style="margin-top: 14px; font-size: 15px; color: #C9D5CD">{{ note }}</p></sc-if>
+</div>
+<div style="min-width: 0">
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px"><h3 style="font-size: 34px; line-height: 1.1">{{ titreMatchs }}</h3>
+<div style="display: flex; gap: 6px" role="group" aria-label="Matchs affichés"><button type="button" class="chip d" aria-pressed="{{ vueNous }}" onClick="{{ voirNous }}">ESSM</button><button type="button" class="chip d" aria-pressed="{{ vuePoule }}" onClick="{{ voirPoule }}">Toute la poule</button></div></div>
+<sc-if value="{{ vuePoule }}" hint-placeholder-val="{{ false }}"><div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px"><button type="button" class="rond" aria-label="Journée précédente" onClick="{{ precedente }}" disabled="{{ debut }}"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 12H4M10 6l-6 6 6 6"/></svg></button><span class="d" style="font-size: 26px; line-height: 1.1; text-align: center">{{ journee }}</span><button type="button" class="rond" aria-label="Journée suivante" onClick="{{ suivante }}" disabled="{{ bout }}"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12h16M14 6l6 6-6 6"/></svg></button></div></sc-if>
+<div style="display: grid; gap: 4px">
+<sc-if value="{{ vueNous }}" hint-placeholder-val="{{ true }}"><sc-for list="{{ nous }}" as="m" hint-placeholder-count="8"><div class="ro"><span style="font-size: 14px; line-height: 1.25; color: #C9D5CD">{{ m.date }}</span><sc-if value="{{ m.l }}" hint-placeholder-val="{{ false }}"><img class="lg" src="{{ m.l }}" alt=""></sc-if><sc-if value="{{ m.i }}" hint-placeholder-val="{{ true }}"><span class="d lg si">{{ m.i }}</span></sc-if><span style="min-width: 0; line-height: 1.25"><span style="display: block; font-weight: 600">{{ m.nom }}</span><span style="font-size: 14px; color: #C9D5CD">{{ m.lieu }}</span></span><span style="text-align: right; line-height: 1.15"><span class="d" style="display: block; font-size: 26px; white-space: nowrap">{{ m.score }}</span><span style="font-size: 14px; font-weight: 700; color: {{ m.coul }}">{{ m.res }}</span></span></div></sc-for></sc-if>
+<sc-if value="{{ vuePoule }}" hint-placeholder-val="{{ false }}"><sc-for list="{{ poule }}" as="m" hint-placeholder-count="3"><div class="{{ m.cls }}"><span class="rel"><sc-if value="{{ m.l1 }}" hint-placeholder-val="{{ false }}"><img class="lg" src="{{ m.l1 }}" alt=""></sc-if><sc-if value="{{ m.i1 }}" hint-placeholder-val="{{ true }}"><span class="d lg si">{{ m.i1 }}</span></sc-if><span style="font-weight: {{ m.g1 }}">{{ m.n1 }}</span><span class="d" style="font-size: 26px; line-height: 1">{{ m.s1 }}</span></span><span class="rel"><sc-if value="{{ m.l2 }}" hint-placeholder-val="{{ false }}"><img class="lg" src="{{ m.l2 }}" alt=""></sc-if><sc-if value="{{ m.i2 }}" hint-placeholder-val="{{ true }}"><span class="d lg si">{{ m.i2 }}</span></sc-if><span style="font-weight: {{ m.g2 }}">{{ m.n2 }}</span><span class="d" style="font-size: 26px; line-height: 1">{{ m.s2 }}</span></span><span style="font-size: 14px; color: #C9D5CD">{{ m.date }}</span></div></sc-for></sc-if>
+</div>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"equipe": {"editor": "enum", "options": ["pnm", "rm2", "dm2", "u18", "u18d", "u15f", "u15", "u13", "u13d", "u11", "u9"], "default": "pnm", "tsType": "string"}, "$preview": {"width": 1440, "height": 800}}'>
+class Component extends DCLogic {
+  state = { de: '', p: null, vue: 'nous', j: null };
+  componentDidMount() {
+    if (!(window.ESSM && window.ESSM.pret)) this.attente = setInterval(() => { if (window.ESSM && window.ESSM.pret) { clearInterval(this.attente); this.forceUpdate(); } }, 80);
+  }
+  componentWillUnmount() { clearInterval(this.attente); }
+  renderVals() {
+    const E = window.ESSM;
+    if (!E || !E.pret) return { phases: [], lignes: [], nous: [], poule: [], vueNous: true };
+    const t = this.props.equipe ?? 'pnm', s = this.state.de === t ? this.state : { p: null, vue: this.state.vue, j: null };
+    const L = E.poulesDe(t), P = L.find((p) => p.i === s.p) || E.poule(t), i0 = P.i;
+    const set = (o) => () => this.setState({ de: t, p: i0, vue: s.vue, j: s.j, ...o });
+    const nom = (k) => k < 0 ? 'Exempt' : E.clubs[P.eq[k][0]].n + (P.eq[k][1] ? ' ' + P.eq[k][1] : ''), moi = (k) => k >= 0 && !!P.eq[k][2];
+    const logo = (k) => k < 0 ? '' : E.clubs[P.eq[k][0]].l, sig = (k) => k < 0 ? '–' : logo(k) ? '' : E.clubs[P.eq[k][0]].i;
+    const sg = (n) => (n > 0 ? '+' : n < 0 ? '\u2212' : '') + Math.abs(n), joues = P.ms.filter((m) => m[5] !== null);
+    const vide = !P.cl.length || !joues.length, cl = P.cl.length ? P.cl : P.eq.map((e, k) => [k, 0, 0, 0, 0, 0, 0, 0, 0]).sort((a, b) => nom(a[0]).localeCompare(nom(b[0]), 'fr'));
+    const notre = P.ms.filter((m) => moi(m[3]) || moi(m[4])), faits = notre.filter((m) => m[5] !== null), liste = faits.length ? faits.slice().reverse() : notre.filter((m) => m[3] >= 0 && m[4] >= 0);
+    const js = [...new Set(P.ms.map((m) => m[0]))].sort((a, b) => a - b), dern = joues.length ? joues.reduce((a, m) => m[1] > a[1] ? m : a)[0] : js[0], j = s.j ?? dern, k = js.indexOf(j);
+    const debut = P.ms.map((m) => m[1]).sort()[0];
+    return {
+      plusieurs: L.length > 1, phases: L.map((p) => ({ l: p.quand + ' : ' + p.nom, on: p.i === i0, f: set({ p: p.i, j: null }) })),
+      sousTitre: (L.length > 1 ? '' : P.nom + ', ') + (P.fin ? 'phase terminée' : vide ? 'avant le premier match' : 'en cours').replace(/^./, (c) => L.length > 1 ? c.toUpperCase() : c),
+      lignes: cl.map((r, n) => ({ pos: vide ? '–' : n + 1, nom: nom(r[0]), l: logo(r[0]), i: sig(r[0]), pts: r[1], j: r[2], v: r[3], d: r[4], diff: sg(r[6] - r[7]), cl: moi(r[0]) ? 'moi' : '' })),
+      note: vide ? 'Le classement démarre avec la première journée, le ' + E.dateLongue(debut).toLowerCase() + '.' : P.nom === 'Poule haute' ? "Chaque équipe garde ses deux matchs contre l'autre qualifié de sa première poule." : cl.some((r) => r[8]) ? 'Un match perdu par pénalité ne rapporte aucun point.' : '',
+      titreMatchs: faits.length || s.vue === 'poule' ? 'Résultats' : 'À venir',
+      vueNous: s.vue === 'nous', vuePoule: s.vue === 'poule', voirNous: set({ vue: 'nous' }), voirPoule: set({ vue: 'poule' }),
+      journee: 'Journée ' + j, debut: k <= 0, bout: k >= js.length - 1, precedente: set({ j: js[Math.max(0, k - 1)] }), suivante: set({ j: js[Math.min(js.length - 1, k + 1)] }),
+      nous: liste.map((m) => { const d = moi(m[3]), a = d ? m[4] : m[3], x = d ? m[5] : m[6], y = d ? m[6] : m[5], ok = m[5] !== null, pen = ok && x === 0 && y === 0;
+        return { date: E.dateCourte(m[1]), nom: nom(a), l: logo(a), i: sig(a), lieu: d ? 'à domicile' : "à l'extérieur", score: ok ? x + '-' + y : E.heure(m[2]), res: !ok ? '' : pen ? 'Pénalité' : x > y ? 'Victoire' : 'Défaite', coul: x > y ? '#FF9A3D' : '#C9D5CD' }; }),
+      poule: P.ms.filter((m) => m[0] === j).map((m) => { const ok = m[5] !== null, ex = m[3] < 0 || m[4] < 0; return { cls: moi(m[3]) || moi(m[4]) ? 're v' : 're', n1: nom(m[3]), n2: nom(m[4]), l1: logo(m[3]), l2: logo(m[4]), i1: sig(m[3]), i2: sig(m[4]), s1: ok ? m[5] : '', s2: ok ? m[6] : '', g1: ok && m[5] > m[6] ? 700 : 500, g2: ok && m[6] > m[5] ? 700 : 500, date: E.dateCourte(m[1]) + (ok || ex ? '' : ' à ' + E.heure(m[2])) + (ok && !m[5] && !m[6] ? ', pénalité' : '') }; })
+    };
+  }
+}
+</script>
+</body>
+</html>

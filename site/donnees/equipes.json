@@ -1,0 +1,120 @@
+{
+ "equipes": [
+  {
+   "id": "pnm",
+   "nom": "Pré-Nationale",
+   "sous": "Seniors 1",
+   "niveau": "Poule haute, phase 2",
+   "court": "Pré-Nat.",
+   "groupe": "Seniors",
+   "coach": "Corentin Quéhen"
+  },
+  {
+   "id": "rm2",
+   "nom": "Régionale 2",
+   "sous": "Seniors 2",
+   "niveau": "Championnat régional",
+   "court": "Régionale 2",
+   "groupe": "Seniors",
+   "coach": "Teddy Adjanouga"
+  },
+  {
+   "id": "dm2",
+   "nom": "Départementale 2",
+   "sous": "Seniors 3",
+   "niveau": "Championnat départemental",
+   "court": "Départ. 2",
+   "groupe": "Seniors",
+   "coach": ""
+  },
+  {
+   "id": "u18",
+   "nom": "U18 Région",
+   "sous": "Nés en 2009, 2010 et 2011",
+   "niveau": "Régionale",
+   "court": "U18 Région",
+   "groupe": "Jeunes",
+   "coach": ""
+  },
+  {
+   "id": "u18d",
+   "nom": "U18 Département",
+   "sous": "Nés en 2009, 2010 et 2011",
+   "niveau": "Départementale",
+   "court": "U18 Dép.",
+   "groupe": "Jeunes",
+   "coach": ""
+  },
+  {
+   "id": "u15f",
+   "nom": "U15 France",
+   "sous": "Nés en 2012 et 2013",
+   "niveau": "Championnat Élite",
+   "court": "U15 France",
+   "groupe": "Jeunes",
+   "coach": "Valentin Renard"
+  },
+  {
+   "id": "u15",
+   "nom": "U15 Région",
+   "sous": "Nés en 2012 et 2013",
+   "niveau": "Régionale",
+   "court": "U15 Région",
+   "groupe": "Jeunes",
+   "coach": ""
+  },
+  {
+   "id": "u13",
+   "nom": "U13 Région",
+   "sous": "Nés en 2014 et 2015",
+   "niveau": "Régionale",
+   "court": "U13 Région",
+   "groupe": "Jeunes",
+   "coach": ""
+  },
+  {
+   "id": "u13d",
+   "nom": "U13 Département",
+   "sous": "Nés en 2014 et 2015",
+   "niveau": "Départementale",
+   "court": "U13 Dép.",
+   "groupe": "Jeunes",
+   "coach": ""
+  },
+  {
+   "id": "u11",
+   "nom": "U11",
+   "sous": "Nés en 2016 et 2017",
+   "niveau": "Départementale",
+   "court": "U11",
+   "groupe": "École de basket",
+   "coach": ""
+  },
+  {
+   "id": "u9",
+   "nom": "U9",
+   "sous": "Nés en 2018 et 2019",
+   "niveau": "Plateaux",
+   "court": "U9",
+   "groupe": "École de basket",
+   "coach": ""
+  }
+ ],
+ "competitions": {
+  "nmu15-elite": "u15f",
+  "pnm": "pnm",
+  "rm2": "rm2",
+  "rmu18": "u18",
+  "irmu18-2": "u18",
+  "rmu15": "u15",
+  "irmu15-2": "u15",
+  "rmu13": "u13",
+  "rmu13-2": "u13",
+  "dm2": "dm2",
+  "dmu18": "u18d",
+  "dmu13": "u13d",
+  "dxu11": "u11",
+  "dxu11-4": "u11",
+  "dxu9-4": "u9"
+ }
+}

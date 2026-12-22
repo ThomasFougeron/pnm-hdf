@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>ESSM Le Portel – Calendrier de toutes les équipes</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./site.css">
+<script src="./donnees.js"></script>
+<script src="./outils.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&display=swap">
+<style>
+@font-face{font-family:"Big Shoulders Display";font-weight:800;font-display:swap;src:url(polices/big-shoulders-800.woff2) format("woff2")}
+@font-face{font-family:"Big Shoulders Display";font-weight:900;font-display:swap;src:url(polices/big-shoulders-900.woff2) format("woff2")}
+body{margin:0;background:#0A120E}
+</style>
+</helmet>
+<div style="background: #0A120E; color: #F4F6F2; font-family: Barlow, 'Helvetica Neue', Arial, sans-serif; font-size: 16px; line-height: 1.5; overflow: clip">
+<div style="position: sticky; top: 0; z-index: 20"><dc-import name="Entete" actif="cal" hint-size="100%,104px"></dc-import></div>
+<section class="hi">
+<img src="img/club-cote.webp" alt="" style="position: absolute; left: 0; bottom: -10px; width: 100%; height: auto; opacity: .3; -webkit-mask-image: linear-gradient(90deg, transparent, #000 60%); mask-image: linear-gradient(90deg, transparent, #000 60%)">
+<div class="wrap" style="position: relative; display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 32px; padding-top: 72px; padding-bottom: 56px">
+<div><h1>Calendrier</h1><p style="font-size: 20px; max-width: 46ch; margin-top: 14px">Toutes les rencontres de janvier à mai 2027, week-end par week-end, de la Pré-Nationale jusqu'aux U9.</p></div>
+<div style="background: #E06B04; color: #FFFFFF; padding: 20px 28px; min-width: 260px"><span style="font-weight: 600; color: #0A120E">Prochain week-end</span><span class="d" style="display: block; font-size: 40px; line-height: 1.1">{{ proWe }}</span><span style="font-weight: 600; color: #0A120E">{{ proNb }}</span></div>
+</div>
+</section>
+<section class="wrap" style="padding-top: 40px; padding-bottom: 28px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px">
+<div style="min-width: 0; max-width: 100%"><div style="font-size: 14px; font-weight: 600; color: #C9D5CD; margin-bottom: 8px">Équipes, plusieurs choix possibles</div><div class="chips fil" role="group" aria-label="Équipes, plusieurs choix possibles">
+<sc-for list="{{ fEquipes }}" as="c" hint-placeholder-count="5"><button type="button" class="chip d" aria-pressed="{{ c.on }}" onClick="{{ c.f }}">{{ c.l }}</button></sc-for></div></div>
+<div style="display: flex; flex-wrap: wrap; gap: 20px 40px">
+<div style="min-width: 0; max-width: 100%"><div style="font-size: 14px; font-weight: 600; color: #C9D5CD; margin-bottom: 8px">Mois</div><div class="chips fil" role="group" aria-label="Mois">
+<sc-for list="{{ fMois }}" as="c" hint-placeholder-count="5"><button type="button" class="chip d" aria-pressed="{{ c.on }}" onClick="{{ c.f }}">{{ c.l }}</button></sc-for></div></div>
+<div style="min-width: 0; max-width: 100%"><div style="font-size: 14px; font-weight: 600; color: #C9D5CD; margin-bottom: 8px">Lieu</div><div class="chips fil" role="group" aria-label="Lieu">
+<sc-for list="{{ fLieu }}" as="c" hint-placeholder-count="5"><button type="button" class="chip d" aria-pressed="{{ c.on }}" onClick="{{ c.f }}">{{ c.l }}</button></sc-for></div></div>
+<div style="min-width: 0; max-width: 100%"><div style="font-size: 14px; font-weight: 600; color: #C9D5CD; margin-bottom: 8px">Dans chaque journée</div><div class="chips fil" role="group" aria-label="Dans chaque journée">
+<sc-for list="{{ fTri }}" as="c" hint-placeholder-count="5"><button type="button" class="chip d" aria-pressed="{{ c.on }}" onClick="{{ c.f }}">{{ c.l }}</button></sc-for></div></div>
+</div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; min-height: 44px"><p aria-live="polite" style="font-size: 17px; font-weight: 600">{{ resume }}</p>
+<sc-if value="{{ filtre }}" hint-placeholder-val="{{ false }}"><button type="button" class="btn o d" onClick="{{ effacer }}">Effacer les filtres</button></sc-if></div>
+</section>
+<section class="wrap" aria-label="Matchs" style="padding-bottom: 88px">
+<sc-for list="{{ weekends }}" as="w" hint-placeholder-count="4">
+<div class="we">
+<div><h2 style="font-size: clamp(64px, 6.4vw, 92px); line-height: .86">{{ w.jours }}</h2><span class="d" style="font-size: 34px; line-height: 1.1">{{ w.mois }}</span>
+<p style="margin-top: 12px; color: #C9D5CD">{{ w.nb }}</p>
+<sc-if value="{{ w.pro }}" hint-placeholder-val="{{ false }}"><span class="d tag" style="display: inline-block; margin-top: 12px; background: #E06B04">Prochain week-end</span></sc-if></div>
+<div style="display: grid; gap: 28px">
+<sc-for list="{{ w.journees }}" as="j" hint-placeholder-count="2">
+<div style="display: grid; gap: 4px"><h3 style="font-size: 26px; margin-bottom: 8px">{{ j.nom }}</h3>
+<sc-for list="{{ j.matchs }}" as="m" hint-placeholder-count="5">
+<div class="{{ m.cls }}">
+<a class="c1" href="{{ m.page }}" style="line-height: 1.15"><span class="d" style="display: block; font-size: 22px">{{ m.comp }}</span><span style="font-size: 14px; color: #C9D5CD">{{ m.niveau }}</span></a>
+<sc-if value="{{ m.ex }}" hint-placeholder-val="{{ false }}"><span style="color: #C9D5CD">Exempt, pas de match ce week-end</span></sc-if>
+<sc-if value="{{ m.joue }}" hint-placeholder-val="{{ true }}"><span class="c2 d" style="font-size: 26px; white-space: nowrap">{{ m.heure }}</span></sc-if>
+<sc-if value="{{ m.joue }}" hint-placeholder-val="{{ true }}"><span class="lm"><sc-if value="{{ m.logo }}" hint-placeholder-val="{{ false }}"><img class="lg" src="{{ m.logo }}" alt=""></sc-if><sc-if value="{{ m.sigle }}" hint-placeholder-val="{{ true }}"><span class="d lg si">{{ m.sigle }}</span></sc-if><span style="font-size: 18px; font-weight: 600; line-height: 1.3"><span style="color: {{ m.c1 }}">{{ m.court1 }}</span> – <span style="color: {{ m.c2 }}">{{ m.court2 }}</span><span style="display: block; font-size: 15px; font-weight: 400; line-height: 1.35; color: #C9D5CD; margin-top: 2px">{{ m.salle }}<sc-if value="{{ m.inv }}" hint-placeholder-val="{{ false }}"><span style="display: block; color: #FF9A3D">{{ m.note }}</span></sc-if></span></span></span></sc-if>
+<sc-if value="{{ m.joue }}" hint-placeholder-val="{{ true }}"><span class="c1" style="font-size: 15px; font-weight: 700; color: {{ m.tagColor }}">{{ m.tag }}</span></sc-if>
+<sc-if value="{{ m.joue }}" hint-placeholder-val="{{ true }}"><span class="c2 act" style="display: flex; gap: 8px"><a class="rond" href="{{ m.map }}" target="_blank" rel="noopener" aria-label="{{ m.mapLabel }}"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.800 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.500"/></svg></a><a class="rond" href="{{ m.cal }}" target="_blank" rel="noopener" aria-label="{{ m.calLabel }}"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16v14H4zM4 10.500h16M8 3v5M16 3v5M12 13v5M9.500 15.500h5"/></svg></a></span></sc-if>
+</div>
+</sc-for></div>
+</sc-for>
+</div>
+</div>
+</sc-for>
+<sc-if value="{{ vide }}" hint-placeholder-val="{{ false }}"><p style="padding: 48px 0; font-size: 20px; border-top: 1px solid #2B4437">Aucun match pour ce choix. Essayez un autre mois ou une autre équipe.</p></sc-if>
+<sc-if value="{{ reste }}" hint-placeholder-val="{{ true }}"><div style="display: flex; justify-content: center; border-top: 1px solid #2B4437; padding-top: 40px"><button type="button" class="btn d" onClick="{{ toutVoir }}" style="font-size: 22px; min-height: 52px; border-radius: 26px; padding: 0 26px">{{ suite }}</button></div></sc-if>
+<p style="margin-top: 40px; font-size: 14px; color: #C9D5CD">Source : FFBB, relevé du {{ releve }}. <a href="Resultats.dc.html" style="text-decoration: underline">Les matchs déjà joués sont dans les résultats</a>.</p>
+</section>
+<dc-import name="Pied" hint-size="100%,560px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 1440, "height": 5200}}'>
+class Component extends DCLogic {
+  state = { equipes: [], mois: '', lieu: '', tri: 'cat', tout: false };
+  componentDidMount() {
+    if (!(window.ESSM && window.ESSM.pret)) this.attente = setInterval(() => { if (window.ESSM && window.ESSM.pret) { clearInterval(this.attente); this.forceUpdate(); } }, 80);
+  }
+  componentWillUnmount() { clearInterval(this.attente); }
+  renderVals() {
+    const E = window.ESSM;
+    if (!E || !E.pret) return { fEquipes: [], fMois: [], fLieu: [], fTri: [], weekends: [] };
+    const s = this.state, set = (o) => () => this.setState(o), auj = new Date().toISOString().slice(0, 10);
+    const ordre = E.equipes.map((e) => e.id), M = E.matchs.map((m) => ({ ...m, we: E.samedi(m.d) }));
+    const pro = M.map((m) => m.we).filter((w) => E.lendemain(w) >= auj).sort()[0];
+    const nom = (w) => { const a = E.jour(w), b = E.jour(E.lendemain(w)), ma = E.mois[a.getUTCMonth()], mb = E.mois[b.getUTCMonth()]; return ma === mb ? [a.getUTCDate() + '-' + b.getUTCDate(), mb] : [a.getUTCDate() + '-' + b.getUTCDate(), ma + ' / ' + mb]; };
+    const compte = (l) => { const n = l.filter((m) => !m.ex), d = n.filter((m) => m.dom).length; return [n.length, d]; };
+    const pl = (n, d) => n === 0 ? 'Aucun match' : n + (n > 1 ? ' matchs' : ' match') + (d === 0 ? (n > 1 ? ', tous' : ',') + ' à l\'extérieur' : d === n ? (n > 1 ? ', tous' : ',') + ' à domicile' : ', dont ' + d + ' à domicile');
+    const filtre = !!(s.equipes.length || s.mois || s.lieu);
+    let sel = M.filter((m) => (!s.equipes.length || s.equipes.includes(m.t)) && (!s.mois || m.we.slice(5, 7) === s.mois) && (!s.lieu || (!m.ex && String(m.dom) === s.lieu)));
+    const we = [...new Set(sel.map((m) => m.we))].sort(), avenir = we.filter((w) => E.lendemain(w) >= auj);
+    const court = !filtre && !s.tout, vus = court ? avenir.slice(0, window.matchMedia('(max-width: 640px)').matches ? 2 : 4) : we;
+    const h = (m) => m.ex ? '99' : m.h, cmp = s.tri === 'heure' ? (a, b) => h(a).localeCompare(h(b)) || ordre.indexOf(a.t) - ordre.indexOf(b.t) : (a, b) => ordre.indexOf(a.t) - ordre.indexOf(b.t) || h(a).localeCompare(h(b));
+    const [n, d] = compte(sel), np = compte(M.filter((m) => m.we === pro));
+    const J = ['Dimanche', 'Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi'];
+    return {
+      releve: E.releve, proWe: pro ? nom(pro).join(' ') : 'À venir', proNb: pro ? pl(np[0], np[1]) : '',
+      fEquipes: [{ l: 'Toutes', on: !s.equipes.length, f: set({ equipes: [] }) }, ...E.equipes.map((e) => ({ l: e.nom, on: s.equipes.includes(e.id), f: set({ equipes: s.equipes.includes(e.id) ? s.equipes.filter((x) => x !== e.id) : [...s.equipes, e.id] }) }))],
+      fMois: [['', 'Tous'], ['01', 'Janvier'], ['02', 'Février'], ['03', 'Mars'], ['04', 'Avril'], ['05', 'Mai']].map(([v, l]) => ({ l, on: s.mois === v, f: set({ mois: v }) })),
+      fLieu: [['', 'Tous'], ['1', 'Domicile'], ['0', 'Extérieur']].map(([v, l]) => ({ l, on: s.lieu === v, f: set({ lieu: v }) })),
+      fTri: [['cat', 'Par équipe'], ['heure', 'Par heure']].map(([v, l]) => ({ l, on: s.tri === v, f: set({ tri: v }) })),
+      filtre, effacer: set({ equipes: [], mois: '', lieu: '' }), vide: !we.length,
+      resume: (filtre ? '' : 'Toute la saison : ') + pl(n, d) + '.',
+      reste: court && we.length > vus.length, suite: 'Voir les ' + (we.length - vus.length) + ' week-ends suivants', toutVoir: set({ tout: true }),
+      weekends: vus.map((w) => {
+        const g = sel.filter((m) => m.we === w), c = compte(g), nn = nom(w);
+        return { jours: nn[0], mois: nn[1], nb: pl(c[0], c[1]), pro: w === pro, journees: [...new Set(g.map((m) => m.d))].sort().map((dt) => ({ nom: J[E.jour(dt).getUTCDay()], matchs: g.filter((m) => m.d === dt).sort(cmp).map(E.carte) })) };
+      })
+    };
+  }
+}
+</script>
+</body>
+</html>

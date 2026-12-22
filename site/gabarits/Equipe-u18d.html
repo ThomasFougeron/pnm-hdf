@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>ESSM Le Portel – U18 Département</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./site.css">
+<script src="./donnees.js"></script>
+<script src="./outils.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&display=swap">
+<style>
+@font-face{font-family:"Big Shoulders Display";font-weight:800;font-display:swap;src:url(polices/big-shoulders-800.woff2) format("woff2")}
+@font-face{font-family:"Big Shoulders Display";font-weight:900;font-display:swap;src:url(polices/big-shoulders-900.woff2) format("woff2")}
+body{margin:0;background:#0A120E}
+</style>
+</helmet>
+<div style="background: #0A120E; color: #F4F6F2; font-family: Barlow, 'Helvetica Neue', Arial, sans-serif; font-size: 16px; line-height: 1.5; overflow: clip">
+<div style="position: sticky; top: 0; z-index: 20"><dc-import name="Entete" actif="equ" hint-size="100%,104px"></dc-import></div>
+<dc-import name="FicheEquipe" equipe="u18d" hint-size="100%,1700px"></dc-import>
+<section class="wrap" style="padding-top: 80px; padding-bottom: 96px">
+<h2 style="font-size: clamp(39px, 4.6vw, 66px); line-height: 1; margin-bottom: 28px">L'équipe</h2>
+<div class="fi">
+<div data-picture-slot style="width: 100%; aspect-ratio: 16 / 10; background: #14231B; color: #C9D5CD; display: grid; place-items: center; font-weight: 600">Photo de l'équipe U18 Département</div>
+<div style="display: flex; flex-direction: column; justify-content: space-between; gap: 28px">
+<div><h3 style="font-size: 26px; color: #FF9A3D">Coach</h3><p style="font-size: 20px; margin-top: 4px">[Nom du coach]</p></div>
+<div><h3 style="font-size: 26px; color: #FF9A3D">Entraînements</h3><p style="font-size: 20px; margin-top: 4px">[Jours et horaires]<br>Salle Georges-Carpentier</p></div>
+<div><h3 style="font-size: 26px; color: #FF9A3D">Venir essayer</h3><p style="font-size: 20px; margin: 4px 0 16px">Écris-nous avec le prénom et l&#39;année de naissance de ton enfant, on te dit quand passer.</p><a class="btn d" href="mailto:contact@essm-leportel.fr?subject=U18%20Département">Écrire au club</a></div>
+</div>
+</div>
+</section>
+<dc-import name="Pied" hint-size="100%,560px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 1440, "height": 3000}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

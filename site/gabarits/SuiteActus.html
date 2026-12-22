@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>À lire aussi</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./site.css">
+<script src="./donnees.js"></script>
+<script src="./outils.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&display=swap">
+<style>
+@font-face{font-family:"Big Shoulders Display";font-weight:800;font-display:swap;src:url(polices/big-shoulders-800.woff2) format("woff2")}
+@font-face{font-family:"Big Shoulders Display";font-weight:900;font-display:swap;src:url(polices/big-shoulders-900.woff2) format("woff2")}
+body{margin:0;background:#0A120E}
+</style>
+</helmet>
+<section class="wrap" style="background: #0A120E; color: #F4F6F2; font-family: Barlow, 'Helvetica Neue', Arial, sans-serif; font-size: 16px; line-height: 1.5; padding-top: 72px; padding-bottom: clamp(72px, 8vw, 112px)">
+<div style="display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 16px; margin-bottom: 32px">
+<h2 style="font-size: clamp(39px, 4vw, 56px); line-height: 1">À lire aussi</h2>
+<a class="btn d" href="Actualites.dc.html">Toutes les actus</a></div>
+<div class="n3"><sc-for list="{{ actus }}" as="a" hint-placeholder-count="0">
+<a class="nc" href="{{ a.page }}" style="background: #14231B">
+<img src="{{ a.img }}" alt="{{ a.alt }}" style="object-fit: cover; object-position: {{ a.pos }}">
+<span style="display: flex; flex-direction: column; align-items: flex-start; padding: clamp(18px, 1.7vw, 24px); flex: 1; min-width: 0">
+<span class="d tag">{{ a.tag }}</span>
+<h3 style="font-size: clamp(26px, 2.1vw, 30px); line-height: 1.05; margin: 16px 0 10px; text-wrap: balance">{{ a.titre }}</h3>
+<span class="nd" style="color: #C9D5CD">{{ a.chapo }}</span>
+<span style="font-size: 15px; margin-top: auto; padding-top: 18px">{{ a.long }}</span></span></a>
+</sc-for></div>
+</section>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"sauf": {"editor": "enum", "options": ["d2", "sport-sante", "ag", "derby", "noel", "u15-photos", "affiche-derby", "tatinghem", "programme", "soiree-photos"], "default": "derby", "tsType": "string"}, "$preview": {"width": 1440, "height": 720}}'>
+class Component extends DCLogic {
+  componentDidMount() {
+    if (!(window.ESSM && window.ESSM.pret)) this.attente = setInterval(() => { if (window.ESSM && window.ESSM.pret) { clearInterval(this.attente); this.forceUpdate(); } }, 80);
+  }
+  componentWillUnmount() { clearInterval(this.attente); }
+  renderVals() {
+    const E = window.ESSM;
+    if (!E || !E.pret) return { actus: [] };
+    const actu = (a) => ({ ...a, tag: a.tags[0], });
+    const ici = E.actus.find((a) => a.id === this.props.sauf) || E.actus[0];
+    const autres = E.actus.filter((a) => a.id !== ici.id);
+    const proches = autres.filter((a) => a.cat === ici.cat).concat(autres.filter((a) => a.cat !== ici.cat));
+    return { actus: proches.slice(0, 3).map(actu) };
+  }
+}
+</script>
+</body>
+</html>

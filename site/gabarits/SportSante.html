@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>ESSM Le Portel – Sport Santé</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./site.css">
+<script src="./donnees.js"></script>
+<script src="./outils.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&display=swap">
+<style>
+@font-face{font-family:"Big Shoulders Display";font-weight:800;font-display:swap;src:url(polices/big-shoulders-800.woff2) format("woff2")}
+@font-face{font-family:"Big Shoulders Display";font-weight:900;font-display:swap;src:url(polices/big-shoulders-900.woff2) format("woff2")}
+body{margin:0;background:#0A120E}
+</style>
+</helmet>
+<div style="background: #0A120E; color: #F4F6F2; font-family: Barlow, 'Helvetica Neue', Arial, sans-serif; font-size: 16px; line-height: 1.5; overflow: clip">
+<div style="position: sticky; top: 0; z-index: 20"><dc-import name="Entete" actif="equ" hint-size="100%,104px"></dc-import></div>
+<section class="hi">
+<div class="wrap" style="position: relative; min-height: clamp(300px, 34vw, 480px); padding-top: 56px; padding-bottom: 56px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: center">
+<img src="img/une-sante.webp" alt="Baskets jaunes, gourde Sport Santé, tapis roulé et serviette" class="ph" style="position: absolute; right: -30px; bottom: -14px; width: clamp(300px, 46vw, 700px); height: auto">
+<h1 style="position: relative">Sport<br>Santé</h1><p style="font-size: 20px; max-width: 34ch; margin-top: 18px">Une heure par semaine pour bouger, prendre soin de soi et passer un bon moment. Pas besoin d'être un grand sportif.</p>
+<a class="btn d" href="#inscription" style="margin-top: 24px; align-self: flex-start">S'inscrire</a></div>
+</section>
+<section class="wrap" style="padding-top: 32px">
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(250px, 100%), 1fr)); gap: 4px">
+<div style="background: #14231B; padding: 26px 24px"><h2 style="font-size: 22px; font-weight: 800; color: #FF9A3D">Quand</h2><p class="d" style="font-size: 34px; line-height: 1.05; margin: 10px 0 8px">Le vendredi<br>14h30 à 15h30</p><p style="color: #C9D5CD">À partir du 8 janvier 2027.</p></div>
+<div style="background: #14231B; padding: 26px 24px"><h2 style="font-size: 22px; font-weight: 800; color: #FF9A3D">Où</h2><p class="d" style="font-size: 34px; line-height: 1.05; margin: 10px 0 8px">Salle Georges-<wbr>Carpentier</p><p style="color: #C9D5CD">56 bd du Maréchal-Lyautey.</p></div>
+<div style="background: #14231B; padding: 26px 24px"><h2 style="font-size: 22px; font-weight: 800; color: #FF9A3D">Pour qui</h2><p class="d" style="font-size: 34px; line-height: 1.05; margin: 10px 0 8px">Tous les adultes</p><p style="color: #C9D5CD">Femmes et hommes, sportifs ou pas.</p></div>
+<div style="background: #14231B; padding: 26px 24px"><h2 style="font-size: 22px; font-weight: 800; color: #FF9A3D">Combien</h2><p class="d" style="font-size: 34px; line-height: 1.05; margin: 10px 0 8px">5 € les 7 séances</p><p style="color: #C9D5CD">Inscription obligatoire.</p></div>
+</div>
+</section>
+<section id="inscription" class="wrap" style="padding-top: clamp(56px, 6vw, 88px); padding-bottom: clamp(72px, 8vw, 112px)">
+<div class="cq">
+<div style="background: #F4F6F2; color: #0A120E; padding: clamp(24px, 3.4vw, 48px)">
+<h2 style="font-size: clamp(39px, 4.6vw, 66px); line-height: 1">S'inscrire</h2>
+<sc-if value="{{ parMail }}" hint-placeholder-val="{{ true }}"><p style="font-size: 18px; margin: 14px 0 22px; max-width: 52ch">Les inscriptions arrivent à la Maison Sport Santé Alprech. Un nom et un téléphone suffisent, inutile de parler de ta santé dans le message.</p>
+<div style="display: flex; flex-wrap: wrap; gap: 12px"><a class="btn d" href="mailto:mss@msp-alprech.fr?subject=Inscription%20Sport%20Sant%C3%A9&amp;body=Bonjour%2C%0A%0AJe%20souhaite%20m%27inscrire%20aux%20s%C3%A9ances%20Sport%20Sant%C3%A9%20du%20vendredi%2C%20de%2014h30%20%C3%A0%2015h30%2C%20salle%20Georges-Carpentier.%0A%0ANom%20et%20pr%C3%A9nom%20%3A%0AT%C3%A9l%C3%A9phone%20%3A%0A%0AMerci" style="background: #004A2D; border-color: #004A2D; color: #FFFFFF">Écrire pour m'inscrire</a><button type="button" class="btn d" onClick="{{ copier }}" style="background: transparent; border-color: #0A120E; color: #0A120E">{{ libelle }}</button></div>
+<p style="margin-top: 18px; font-size: 18px; font-weight: 600; overflow-wrap: anywhere">{{ adresse }}</p></sc-if>
+<sc-if value="{{ enLigne }}" hint-placeholder-val="{{ false }}"><p style="font-size: 18px; margin: 14px 0 22px; max-width: 52ch">L'inscription et le règlement se font en ligne, en deux minutes.</p>
+<a class="btn d" href="{{ formulaire }}" target="_blank" rel="noopener" style="background: #004A2D; border-color: #004A2D; color: #FFFFFF">M'inscrire en ligne</a></sc-if>
+</div>
+<div><h2 style="font-size: clamp(32px, 3.2vw, 44px); line-height: 1.02">Avec la Maison Sport Santé Alprech</h2>
+<p style="font-size: 18px; margin: 16px 0 24px; color: #C9D5CD">L'ESSM ouvre la salle et le club, la Maison Sport Santé Alprech reçoit les inscriptions.</p>
+<div style="display: flex; flex-wrap: wrap; gap: 12px"><a class="btn o d" href="https://www.google.com/maps/search/?api=1&amp;query=Salle%20Georges-Carpentier%2C%20Le%20Portel" target="_blank" rel="noopener">Itinéraire</a><a class="btn o d" href="Actu-sport-sante.dc.html">L'annonce du club</a></div></div>
+</div>
+</section>
+<dc-import name="Pied" hint-size="100%,560px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 1440, "height": 2200}}'>
+class Component extends DCLogic {
+  state = { copie: false };
+  componentDidMount() {
+    if (!(window.ESSM && window.ESSM.pret)) this.attente = setInterval(() => { if (window.ESSM && window.ESSM.pret) { clearInterval(this.attente); this.forceUpdate(); } }, 80);
+  }
+  componentWillUnmount() { clearInterval(this.attente); }
+  renderVals() {
+    const E = window.ESSM, i = (E && E.sante && E.sante.inscription) || { adresse: '', formulaire: '' };
+    return {
+      adresse: i.adresse, formulaire: i.formulaire, enLigne: !!i.formulaire, parMail: !i.formulaire,
+      libelle: this.state.copie ? 'Adresse copiée' : "Copier l'adresse",
+      copier: () => { try { navigator.clipboard.writeText(i.adresse).then(() => this.setState({ copie: true }), () => {}); } catch (e) {} }
+    };
+  }
+}
+</script>
+</body>
+</html>

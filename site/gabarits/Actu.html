@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>@@TITRE_PAGE@@</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./site.css">
+<script src="./donnees.js"></script>
+<script src="./outils.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&display=swap">
+<style>
+@font-face{font-family:"Big Shoulders Display";font-weight:800;font-display:swap;src:url(polices/big-shoulders-800.woff2) format("woff2")}
+@font-face{font-family:"Big Shoulders Display";font-weight:900;font-display:swap;src:url(polices/big-shoulders-900.woff2) format("woff2")}
+body{margin:0;background:#0A120E}
+</style>
+</helmet>
+<div style="background: #0A120E; color: #F4F6F2; font-family: Barlow, 'Helvetica Neue', Arial, sans-serif; font-size: 16px; line-height: 1.5; overflow: clip">
+<div style="position: sticky; top: 0; z-index: 20"><dc-import name="Entete" actif="act" hint-size="100%,104px"></dc-import></div>
+<article>
+<div class="wrap" style="padding-top: 40px">
+<a class="d" href="Actualites.dc.html" style="display: inline-block; font-size: 21px; font-weight: 800; padding: 10px 0">Actualités</a>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(440px, 100%), 1fr)); gap: 32px 56px; align-items: center; margin-top: 12px">
+<div><span style="display: flex; flex-wrap: wrap; gap: 6px">@@TAGS@@</span>
+<h1 style="font-size: clamp(46px, 5.6vw, 84px); line-height: .96; margin: 18px 0 18px; text-wrap: balance">@@TITRE@@</h1>
+<p style="font-size: 17px; color: #C9D5CD">@@LONG@@</p></div>
+@@COUVERTURE@@
+</div>
+<div class="art" style="margin: 56px auto 0">
+<p style="font-size: 24px; line-height: 1.45; font-weight: 600">@@CHAPO@@</p>
+@@TEXTE@@
+</div>
+@@GALERIE@@<div style="max-width: @@LARGEUR@@px; margin: 32px auto 0"><a class="btn o d" href="@@FACEBOOK@@" target="_blank" rel="noopener">@@LIEN@@ sur Facebook</a></div>
+</div>
+</article>
+<div style="border-top: 1px solid #2B4437; margin-top: 64px"><dc-import name="SuiteActus" sauf="@@ID@@" hint-size="100%,720px"></dc-import></div>
+<dc-import name="Pied" hint-size="100%,560px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 1440, "height": 2700}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

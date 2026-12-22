@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>ESSM Le Portel – Classement de Pré-Nationale</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./site.css">
+<script src="./donnees.js"></script>
+<script src="./outils.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&display=swap">
+<style>
+@font-face{font-family:"Big Shoulders Display";font-weight:800;font-display:swap;src:url(polices/big-shoulders-800.woff2) format("woff2")}
+@font-face{font-family:"Big Shoulders Display";font-weight:900;font-display:swap;src:url(polices/big-shoulders-900.woff2) format("woff2")}
+body{margin:0;background:#0A120E}
+</style>
+</helmet>
+<div style="background: #0A120E; color: #F4F6F2; font-family: Barlow, 'Helvetica Neue', Arial, sans-serif; font-size: 16px; line-height: 1.5; overflow: clip">
+<div style="position: sticky; top: 0; z-index: 20"><dc-import name="Entete" actif="res" hint-size="100%,104px"></dc-import></div>
+<section class="hi">
+<img src="img/club-viking.webp" alt="" class="vf" style="position: absolute; right: 0; bottom: -6%; height: 104%; width: auto; opacity: .34">
+<div class="wrap" style="position: relative; padding-top: 72px; padding-bottom: 56px">
+<h1>Pré-Nationale</h1>
+<p style="font-size: 20px; max-width: 52ch; margin-top: 14px">Ligue des Hauts-de-France, saison 2026-2027. L'ESSM a fini première de sa poule et joue maintenant la poule haute, avec trois places à prendre en Nationale 3.</p>
+<div style="display: flex; flex-wrap: wrap; gap: 28px 64px; margin-top: 40px">
+<div><span class="d" style="display: block; font-size: 72px; line-height: 1; text-transform: none">{{ rang }}</span><span style="font-weight: 600">{{ rangTexte }}</span></div>
+<div><span class="d" style="display: block; font-size: 72px; line-height: 1">{{ chance }}</span><span style="font-weight: 600">de chances de monter</span></div>
+<div><span class="d" style="display: block; font-size: 72px; line-height: 1">{{ restants }}</span><span style="font-weight: 600">matchs à jouer</span></div>
+</div>
+</div>
+</section>
+<nav aria-label="Dans cette page" class="wrap" style="padding-top: 28px"><div class="chips fil"><a class="chip d" href="#poule-haute">Poule haute</a><a class="chip d" href="#montee">Course à la montée</a><a class="chip d" href="#journees">Calendrier</a><a class="chip d" href="#phase-1">Première phase</a><a class="chip d" href="Resultats.dc.html">Les autres équipes</a></div></nav>
+
+<section class="wrap" style="position: relative; padding-top: 72px"><span id="poule-haute" style="position: absolute; top: -56px"></span>
+<h2 style="font-size: clamp(39px, 4.6vw, 66px); line-height: 1">La poule haute</h2>
+<p style="max-width: 70ch; margin: 14px 0 28px; color: #C9D5CD">Les deux premiers de chaque poule. Chaque équipe garde ses deux matchs contre l'autre qualifié de sa poule, puis en joue douze du 9 janvier au 22 mai. Les trois premiers montent.</p>
+<table class="t m3"><thead><tr><th scope="col" class="" style="width: 5%">#</th><th scope="col" class="" style="width: 37%">Équipe</th><th scope="col" class="r" style="width: 7%">Pts</th><th scope="col" class="r" style="width: 6%">J</th><th scope="col" class="r" style="width: 8%">V-D</th><th scope="col" class="r mo" style="width: 12%">Pour-Contre</th><th scope="col" class="r" style="width: 8%">Diff.</th><th scope="col" class="mo" style="width: 17%">Saison 2025-26</th></tr></thead>
+<tbody><sc-for list="{{ haute }}" as="r" hint-placeholder-count="8"><tr class="{{ r.cl }}"><td>{{ r.pos }}</td><th scope="row"><span class="lm"><sc-if value="{{ r.l }}" hint-placeholder-val="{{ false }}"><img class="lg" src="{{ r.l }}" alt=""></sc-if><sc-if value="{{ r.i }}" hint-placeholder-val="{{ true }}"><span class="d lg si">{{ r.i }}</span></sc-if><span style="min-width: 0; line-height: 1.3">{{ r.nom }}<br><small style="font-weight: 500; font-size: 14px; color: #C9D5CD">{{ r.orig }}</small></span></span></th><td class="r" style="font-weight: 700">{{ r.pts }}</td><td class="r">{{ r.j }}</td><td class="r">{{ r.vd }}</td><td class="r mo">{{ r.pc }}</td><td class="r">{{ r.diff }}</td><td class="mo">{{ r.avant }}</td></tr></sc-for></tbody></table>
+<p style="margin-top: 14px; font-size: 14px; color: #C9D5CD">Pointillés : places de montée. 2 points la victoire, 1 point la défaite. {{ noteHaute }}</p>
+<h3 style="font-size: 34px; margin: 48px 0 18px">Les matchs conservés</h3>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(270px, 100%), 1fr)); gap: 12px">
+<sc-for list="{{ conserves }}" as="m" hint-placeholder-count="8"><div style="background: {{ m.fond }}; padding: 14px 18px"><span style="font-size: 14px; color: #C9D5CD">{{ m.quand }}</span>
+<span class="rel" style="margin-top: 8px; font-weight: {{ m.g1 }}"><sc-if value="{{ m.l1 }}" hint-placeholder-val="{{ false }}"><img class="lg" src="{{ m.l1 }}" alt=""></sc-if><sc-if value="{{ m.i1 }}" hint-placeholder-val="{{ true }}"><span class="d lg si">{{ m.i1 }}</span></sc-if><span>{{ m.n1 }}</span><span class="d" style="font-size: 28px; line-height: 1.2">{{ m.s1 }}</span></span>
+<span class="rel" style="margin-top: 8px; font-weight: {{ m.g2 }}"><sc-if value="{{ m.l2 }}" hint-placeholder-val="{{ false }}"><img class="lg" src="{{ m.l2 }}" alt=""></sc-if><sc-if value="{{ m.i2 }}" hint-placeholder-val="{{ true }}"><span class="d lg si">{{ m.i2 }}</span></sc-if><span>{{ m.n2 }}</span><span class="d" style="font-size: 28px; line-height: 1.2">{{ m.s2 }}</span></span></div></sc-for>
+</div>
+</section>
+
+<section style="position: relative; background: #0F1B15; margin-top: 88px; padding: 72px 0"><span id="montee" style="position: absolute; top: -103px"></span>
+<div class="wrap">
+<h2 style="font-size: clamp(39px, 4.6vw, 66px); line-height: 1">La course à la montée</h2>
+<p style="max-width: 70ch; margin: 14px 0 40px; color: #C9D5CD">Une estimation, pas une prédiction : on simule 20 000 fins de saison à partir des résultats et de la saison dernière, et on compte combien de fois chaque club finit dans les trois premiers.</p>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(460px, 100%), 1fr)); gap: 48px 72px">
+<div><h3 style="font-size: 30px; margin-bottom: 18px">Chances de monter, au {{ dateChances }}</h3>
+<sc-for list="{{ course }}" as="c" hint-placeholder-count="8"><div style="display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: 14px; align-items: center; min-height: 40px"><span style="font-size: 15px; line-height: 1.2; font-weight: {{ c.gras }}">{{ c.nom }}</span><span style="display: flex; align-items: center; gap: 10px"><span style="flex: none; width: {{ c.larg }}; height: 20px; background: {{ c.coul }}; border-radius: 0 4px 4px 0"></span><span style="font-weight: {{ c.gras }}; font-variant-numeric: tabular-nums; white-space: nowrap">{{ c.val }}</span></span></div></sc-for>
+</div>
+<div><h3 style="font-size: 30px; margin-bottom: 18px">Les chances de l'ESSM, journée par journée</h3>
+<div style="position: relative; height: 280px; margin: 0 26px 0 48px">
+<sc-for list="{{ grille }}" as="g" hint-placeholder-count="4"><span style="position: absolute; left: 0; right: 0; top: {{ g.y }}; border-top: 1px solid #2B4437"></span></sc-for>
+<sc-for list="{{ grille }}" as="g" hint-placeholder-count="4"><span style="position: absolute; left: -48px; width: 40px; text-align: right; top: {{ g.y }}; margin-top: -10px; font-size: 14px; line-height: 20px; color: #C9D5CD">{{ g.l }}</span></sc-for>
+<sc-if value="{{ pret }}" hint-placeholder-val="{{ false }}"><svg aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none" style="position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible"><path d="{{ aire }}" fill="#E06B04" fill-opacity=".1"/><path d="{{ trait }}" fill="none" stroke="#E06B04" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg></sc-if>
+<sc-for list="{{ points }}" as="p" hint-placeholder-count="8"><button type="button" class="pt" aria-label="{{ p.aria }}" style="left: {{ p.x }}; top: {{ p.y }}"><i></i><b>{{ p.bulle }}</b></button></sc-for>
+<span style="position: absolute; right: -26px; top: {{ finY }}; margin-top: 10px; font-weight: 700; font-size: 18px">{{ chance }}</span>
+</div>
+<div style="position: relative; height: 26px; margin: 10px 26px 0 48px; font-size: 14px; color: #C9D5CD"><sc-for list="{{ points }}" as="p" hint-placeholder-count="8"><span style="position: absolute; left: {{ p.x }}; transform: translateX(-50%)">{{ p.j }}</span></sc-for></div>
+</div>
+</div>
+</div>
+</section>
+
+<section class="wrap" style="position: relative; padding-top: 72px"><span id="journees" style="position: absolute; top: -56px"></span>
+<h2 style="font-size: clamp(39px, 4.6vw, 66px); line-height: 1; margin-bottom: 24px">Le calendrier de la poule haute</h2>
+<div style="display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; margin-bottom: 28px"><div style="min-width: 0; max-width: 100%"><div style="font-size: 14px; font-weight: 600; color: #C9D5CD; margin-bottom: 8px">Journée</div><div class="chips fil" role="group" aria-label="Journée">
+<sc-for list="{{ fJournee }}" as="c" hint-placeholder-count="5"><button type="button" class="chip d" aria-pressed="{{ c.on }}" onClick="{{ c.f }}">{{ c.l }}</button></sc-for></div></div><div style="min-width: 0; max-width: 100%"><div style="font-size: 14px; font-weight: 600; color: #C9D5CD; margin-bottom: 8px">Équipe</div><div class="chips fil" role="group" aria-label="Équipe">
+<sc-for list="{{ fClub }}" as="c" hint-placeholder-count="5"><button type="button" class="chip d" aria-pressed="{{ c.on }}" onClick="{{ c.f }}">{{ c.l }}</button></sc-for></div></div></div>
+<sc-for list="{{ calendrier }}" as="j" hint-placeholder-count="1"><div style="display: grid; gap: 4px; margin-bottom: 28px"><h3 style="font-size: 28px; margin-bottom: 8px">{{ j.nom }} <span style="color: #C9D5CD">{{ j.date }}</span></h3>
+<sc-for list="{{ j.matchs }}" as="m" hint-placeholder-count="4"><div class="{{ m.cls }}"><span class="lm" style="justify-content: flex-end; text-align: right; font-weight: {{ m.g1 }}"><span style="min-width: 0">{{ m.n1 }}</span><sc-if value="{{ m.l1 }}" hint-placeholder-val="{{ false }}"><img class="lg" src="{{ m.l1 }}" alt=""></sc-if><sc-if value="{{ m.i1 }}" hint-placeholder-val="{{ true }}"><span class="d lg si">{{ m.i1 }}</span></sc-if></span><span class="d" style="font-size: 26px; text-align: center; white-space: nowrap">{{ m.milieu }}</span><span class="lm" style="font-weight: {{ m.g2 }}"><sc-if value="{{ m.l2 }}" hint-placeholder-val="{{ false }}"><img class="lg" src="{{ m.l2 }}" alt=""></sc-if><sc-if value="{{ m.i2 }}" hint-placeholder-val="{{ true }}"><span class="d lg si">{{ m.i2 }}</span></sc-if><span style="min-width: 0">{{ m.n2 }}</span></span><span class="sa" style="font-size: 15px; color: #C9D5CD">{{ m.salle }}</span></div></sc-for></div></sc-for>
+</section>
+
+<section class="wrap" style="position: relative; padding-top: 60px; padding-bottom: 88px"><span id="phase-1" style="position: absolute; top: -68px"></span>
+<div style="display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 20px; margin-bottom: 28px"><h2 style="font-size: clamp(39px, 4.6vw, 66px); line-height: 1">La première phase</h2>
+<div class="chips fil" role="group" aria-label="Poule"><sc-for list="{{ fPoule }}" as="c" hint-placeholder-count="4"><button type="button" class="chip d" aria-pressed="{{ c.on }}" onClick="{{ c.f }}">{{ c.l }}</button></sc-for></div></div>
+<table class="t m2"><thead><tr><th scope="col" class="" style="width: 5%">#</th><th scope="col" class="" style="width: 31%">Équipe</th><th scope="col" class="r" style="width: 7%">Pts</th><th scope="col" class="r" style="width: 6%">J</th><th scope="col" class="r" style="width: 8%">V-D</th><th scope="col" class="r mo" style="width: 12%">Pour-Contre</th><th scope="col" class="r" style="width: 8%">Diff.</th><th scope="col" class="mo" style="width: 10%">5 derniers</th><th scope="col" class="mo" style="width: 13%">Saison 2025-26</th></tr></thead>
+<tbody><sc-for list="{{ poule }}" as="r" hint-placeholder-count="6"><tr class="{{ r.cl }}"><td>{{ r.pos }}</td><th scope="row"><span class="lm"><sc-if value="{{ r.l }}" hint-placeholder-val="{{ false }}"><img class="lg" src="{{ r.l }}" alt=""></sc-if><sc-if value="{{ r.i }}" hint-placeholder-val="{{ true }}"><span class="d lg si">{{ r.i }}</span></sc-if><span style="min-width: 0">{{ r.nom }}</span></span></th><td class="r" style="font-weight: 700">{{ r.pts }}</td><td class="r">{{ r.j }}</td><td class="r">{{ r.vd }}</td><td class="r mo">{{ r.pc }}</td><td class="r">{{ r.diff }}</td><td class="mo" style="font-weight: 700; letter-spacing: .12em; white-space: nowrap">{{ r.forme }}</td><td class="mo">{{ r.avant }}</td></tr></sc-for></tbody></table>
+<p style="margin-top: 14px; font-size: 14px; color: #C9D5CD">Pointillés : qualification pour la poule haute. Forme : le match le plus récent est à gauche.</p>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 16px 28px; margin: 48px 0 18px"><h3 style="font-size: 34px">Résultats</h3><div class="chips fil" role="group" aria-label="Journée de la première phase"><sc-for list="{{ fJ1 }}" as="c" hint-placeholder-count="10"><button type="button" class="chip d" aria-pressed="{{ c.on }}" onClick="{{ c.f }}">{{ c.l }}</button></sc-for></div></div>
+<div class="n3" style="gap: 12px"><sc-for list="{{ resultats }}" as="m" hint-placeholder-count="3"><div style="background: {{ m.fond }}; padding: 14px 18px"><span style="font-size: 14px; color: #C9D5CD">{{ m.quand }}</span>
+<span class="rel" style="margin-top: 8px; font-weight: {{ m.g1 }}"><sc-if value="{{ m.l1 }}" hint-placeholder-val="{{ false }}"><img class="lg" src="{{ m.l1 }}" alt=""></sc-if><sc-if value="{{ m.i1 }}" hint-placeholder-val="{{ true }}"><span class="d lg si">{{ m.i1 }}</span></sc-if><span>{{ m.n1 }}</span><span class="d" style="font-size: 28px; line-height: 1.2">{{ m.s1 }}</span></span>
+<span class="rel" style="margin-top: 8px; font-weight: {{ m.g2 }}"><sc-if value="{{ m.l2 }}" hint-placeholder-val="{{ false }}"><img class="lg" src="{{ m.l2 }}" alt=""></sc-if><sc-if value="{{ m.i2 }}" hint-placeholder-val="{{ true }}"><span class="d lg si">{{ m.i2 }}</span></sc-if><span>{{ m.n2 }}</span><span class="d" style="font-size: 28px; line-height: 1.2">{{ m.s2 }}</span></span></div></sc-for></div>
+<p style="margin-top: 40px; font-size: 14px; color: #C9D5CD">Mis à jour le {{ maj }}. Sources : <a href="https://competitions.ffbb.com/ligues/hdf/competitions/pnm/classement" target="_blank" rel="noopener" style="text-decoration: underline">FFBB</a> pour la saison en cours, Score'n'co pour 2025-26. Le classement FFBB fait foi.</p>
+</section>
+<dc-import name="Pied" hint-size="100%,560px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 1440, "height": 5200}}'>
+class Component extends DCLogic {
+  state = { j: null, club: '', poule: 'D', j1: 10 };
+  componentDidMount() {
+    if (!(window.ESSM && window.ESSM.pret)) this.attente = setInterval(() => { if (window.ESSM && window.ESSM.pret) { clearInterval(this.attente); this.forceUpdate(); } }, 80);
+  }
+  componentWillUnmount() { clearInterval(this.attente); }
+  renderVals() {
+    const E = window.ESSM;
+    if (!E || !E.pret) return { haute: [], conserves: [], course: [], grille: [], points: [], fJournee: [], fClub: [], calendrier: [], fPoule: [], poule: [], fJ1: [], resultats: [] };
+    const s = this.state, P = E.pnm, C = P.clubs, moi = P.essm, set = (o) => () => this.setState(o);
+    const sg = (n) => (n > 0 ? '+' : n < 0 ? '\u2212' : '') + Math.abs(n), fr = (n) => String(n).replace('.', ',') + ' %', ord = (n) => n + (n === 1 ? 'er' : 'e');
+    const avant = (id) => { const c = C[id]; return c.div ? c.div + ', ' + ord(c.rang) + ' sur ' + c.nb + (c.mvt === 'descendu' ? ', descendu' : c.mvt === 'promu' ? ', promu' : '') : ''; };
+    const ligne = (r, i) => ({ pos: i + 1, nom: C[r[0]].nom, l: C[r[0]].l || '', i: C[r[0]].l ? '' : C[r[0]].i, pts: r[1], j: r[2], vd: r[3] + '-' + r[4], pc: r[5] + '-' + r[6], diff: sg(r[5] - r[6]), cl: r[0] === moi ? 'moi' : '', avant: avant(r[0]) });
+    const lg = (a, b) => ({ l1: C[a].l || '', i1: C[a].l ? '' : C[a].i, l2: C[b].l || '', i2: C[b].l ? '' : C[b].i });
+    const score = (quand, a, s1, s2, b) => ({ quand, n1: C[a].nom, n2: C[b].nom, ...lg(a, b), s1, s2, g1: s1 > s2 ? 700 : 400, g2: s2 > s1 ? 700 : 400, fond: a === moi || b === moi ? '#0B4029' : '#14231B' });
+    const H = P.haute, pos = H.cl.findIndex((r) => r[0] === moi), now = P.chances.maintenant, max = Math.max(...Object.values(now));
+    const h = P.chances.histo, X = (i) => i / (h.length - 1) * 100, haut = Math.max(...h.map((x) => x[2])) > 58 ? 100 : 60, Y = (v) => 100 - v / haut * 100;
+    const pts = h.map((x, i) => X(i).toFixed(2) + ' ' + Y(x[2]).toFixed(2));
+    const auj = new Date().toISOString().slice(0, 10), pj = (H.cal.find((m) => !m[7] && m[1] >= auj) || H.cal[0])[0];
+    const j = s.j === null ? (s.club ? 0 : pj) : s.j, js = [...new Set(H.cal.map((m) => m[0]))].concat([1, 8]).filter((x, i, a) => a.indexOf(x) === i).sort((a, b) => a - b);
+    const paires = {}; H.joues.forEach((m) => { const k = [m[3], m[6]].sort().join(); (paires[k] = paires[k] || []).push(m); });
+    const conserve = (n) => Object.values(paires).map((l) => l.sort((a, b) => a[2].localeCompare(b[2]))[n === 1 ? 0 : 1]);
+    const aux = (a, b) => !s.club || a === s.club || b === s.club;
+    const cal = js.filter((x) => !j || x === j).map((x) => {
+      const deja = x === 1 || x === 8;
+      const l = deja ? conserve(x).filter((m) => aux(m[3], m[6])).map((m) => ({ a: m[3], b: m[6], milieu: m[4] + ' - ' + m[5], salle: E.dateCourte(m[2]) + ', première phase' }))
+        : H.cal.filter((m) => m[0] === x && aux(m[3], m[4])).map((m) => ({ a: m[3], b: m[4], milieu: m[7] ? m[8] + ' - ' + m[9] : E.heure(m[2]), salle: m[5] }));
+      const d = deja ? null : H.cal.find((m) => m[0] === x);
+      return { nom: 'Journée ' + x, date: d ? E.dateLongue(d[1]).toLowerCase() : 'matchs conservés', matchs: l.map((m) => ({ ...m, ...lg(m.a, m.b), n1: C[m.a].nom, n2: C[m.b].nom, g1: m.a === moi ? 700 : 500, g2: m.b === moi ? 700 : 500, cls: 'li pn' + (m.a === moi || m.b === moi ? ' dom' : '') })) };
+    }).filter((x) => x.matchs.length);
+    const pl = P.poules[s.poule];
+    const forme = (id) => pl.ms.filter((m) => m[2] === id || m[5] === id).sort((a, b) => b[1].localeCompare(a[1])).slice(0, 5).map((m) => ((m[2] === id) === (m[3] > m[4]) ? 'V' : 'D')).join('');
+    return {
+      pret: true, rangTexte: H.cal.some((m) => m[7]) ? 'de la poule haute' : 'au départ de la poule haute', noteHaute: H.cal.some((m) => m[7]) ? '' : "À égalité de points, l'ordre de départ est indicatif.", dateChances: E.dateLongue(h[h.length - 1][0]).split(' ').slice(1).join(' '), rang: ord(pos + 1), chance: fr(now[moi]), restants: String(H.cal.filter((m) => !m[7] && (m[3] === moi || m[4] === moi)).length), maj: P.maj,
+      haute: H.cl.map((r, i) => ({ ...ligne(r, i), orig: ord(r[8]) + ' de la poule ' + r[7] })),
+      conserves: H.joues.map((m) => score('Poule ' + m[0] + ', ' + E.dateCourte(m[2]), m[3], m[4], m[5], m[6])),
+      course: Object.entries(now).sort((a, b) => b[1] - a[1]).map(([id, v]) => ({ nom: C[id].nom.replace(/ \(.*\)/, ''), val: fr(v), larg: 'calc((100% - 66px) * ' + (v / max).toFixed(3) + ')', coul: id === moi ? '#E06B04' : '#6E8F80', gras: id === moi ? 700 : 500 })),
+      grille: (haut === 60 ? [0, 20, 40, 60] : [0, 25, 50, 75, 100]).map((v) => ({ l: v + ' %', y: Y(v) + '%' })),
+      trait: 'M' + pts.join('L'), aire: 'M0 100L' + pts.join('L') + 'L100 100Z', finY: Y(h[h.length - 1][2]) + '%',
+      points: h.map((x, i) => ({ x: X(i) + '%', y: Y(x[2]) + '%', j: h.length < 9 || (h.length - 1 - i) % 2 === 0 ? 'J' + x[1] : '', bulle: (x[3] ? 'Poule haute, J' : 'J') + x[1] + ' : ' + fr(x[2]), aria: (x[3] ? 'Poule haute, journée ' : 'Journée ') + x[1] + ' : ' + fr(x[2]) })),
+      fJournee: [{ l: 'Toutes', on: j === 0, f: set({ j: 0 }) }, ...js.map((x) => ({ l: 'J' + x, on: j === x, f: set({ j: x }) }))],
+      fClub: [{ l: 'Toutes', on: !s.club, f: set({ club: '' }) }, ...H.cl.map((r) => ({ l: C[r[0]].nom.replace(/ \(.*\)/, ''), on: s.club === r[0], f: set({ club: r[0], j: 0 }) }))],
+      calendrier: cal,
+      fPoule: ['A', 'B', 'C', 'D'].map((p) => ({ l: 'Poule ' + p, on: s.poule === p, f: set({ poule: p }) })),
+      poule: pl.cl.map((r, i) => ({ ...ligne(r, i), forme: forme(r[0]) })),
+      fJ1: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((x) => ({ l: 'J' + x, on: s.j1 === x, f: set({ j1: x }) })),
+      resultats: pl.ms.filter((m) => m[0] === s.j1).map((m) => score(E.dateCourte(m[1]), m[2], m[3], m[4], m[5]))
+    };
+  }
+}
+</script>
+</body>
+</html>

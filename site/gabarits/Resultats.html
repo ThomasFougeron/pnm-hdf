@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>ESSM Le Portel – Résultats et classements</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./site.css">
+<script src="./donnees.js"></script>
+<script src="./outils.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&display=swap">
+<style>
+@font-face{font-family:"Big Shoulders Display";font-weight:800;font-display:swap;src:url(polices/big-shoulders-800.woff2) format("woff2")}
+@font-face{font-family:"Big Shoulders Display";font-weight:900;font-display:swap;src:url(polices/big-shoulders-900.woff2) format("woff2")}
+body{margin:0;background:#0A120E}
+</style>
+</helmet>
+<div style="background: #0A120E; color: #F4F6F2; font-family: Barlow, 'Helvetica Neue', Arial, sans-serif; font-size: 16px; line-height: 1.5; overflow: clip">
+<div style="position: sticky; top: 0; z-index: 20"><dc-import name="Entete" actif="res" hint-size="100%,104px"></dc-import></div>
+<section class="hi">
+<img src="img/club-viking.webp" alt="" class="vf" style="position: absolute; right: 27%; bottom: -34%; height: 134%; width: auto; opacity: .3; -webkit-mask-image: linear-gradient(90deg, #000 72%, transparent); mask-image: linear-gradient(90deg, #000 72%, transparent)">
+<div class="wrap" style="position: relative; display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 32px; padding-top: 72px; padding-bottom: 56px">
+<div><h1>Résultats</h1><p style="font-size: 20px; max-width: 46ch; margin-top: 14px">Les scores et le classement de toutes nos équipes, de la Pré-Nationale aux U9.</p></div>
+<div style="background: #E06B04; color: #FFFFFF; padding: 20px 28px; min-width: 260px"><span style="font-weight: 600; color: #0A120E">Depuis septembre</span><span class="d" style="display: block; font-size: 40px; line-height: 1.1">{{ saisonV }}</span><span style="font-weight: 600; color: #0A120E">{{ saisonM }}</span></div>
+</div>
+</section>
+<section class="wrap" style="padding-top: 72px">
+<div style="display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 20px; margin-bottom: 28px"><div><h2 style="font-size: clamp(39px, 4.6vw, 66px); line-height: 1">{{ weNom }}</h2><p style="margin-top: 8px; font-size: 18px; color: #C9D5CD">{{ weBilan }}</p></div>
+<div style="display: flex; gap: 12px"><button type="button" class="rond" aria-label="Week-end précédent" onClick="{{ avant }}" disabled="{{ debut }}"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 12H4M10 6l-6 6 6 6"/></svg></button><button type="button" class="rond" aria-label="Week-end suivant" onClick="{{ apres }}" disabled="{{ bout }}"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12h16M14 6l6 6-6 6"/></svg></button></div></div>
+<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); gap: 12px"><sc-for list="{{ resultats }}" as="r" hint-placeholder-count="9">
+<a class="{{ r.cls }}" href="{{ r.page }}">
+<span style="display: flex; justify-content: space-between; gap: 12px; align-items: baseline"><span class="d" style="font-size: 22px; line-height: 1.1">{{ r.comp }}</span><span style="font-size: 15px; font-weight: 700; color: {{ r.coul }}">{{ r.res }}</span></span>
+<span class="rel" style="opacity: {{ r.o1 }}"><sc-if value="{{ r.l1 }}" hint-placeholder-val="{{ false }}"><img class="lg" src="{{ r.l1 }}" alt=""></sc-if><sc-if value="{{ r.i1 }}" hint-placeholder-val="{{ true }}"><span class="d lg si">{{ r.i1 }}</span></sc-if><span style="font-weight: {{ r.g1 }}">{{ r.n1 }}</span><span class="d" style="font-size: 34px; line-height: 1">{{ r.s1 }}</span></span>
+<span class="rel" style="opacity: {{ r.o2 }}"><sc-if value="{{ r.l2 }}" hint-placeholder-val="{{ false }}"><img class="lg" src="{{ r.l2 }}" alt=""></sc-if><sc-if value="{{ r.i2 }}" hint-placeholder-val="{{ true }}"><span class="d lg si">{{ r.i2 }}</span></sc-if><span style="font-weight: {{ r.g2 }}">{{ r.n2 }}</span><span class="d" style="font-size: 34px; line-height: 1">{{ r.s2 }}</span></span>
+<span style="font-size: 14px; color: #C9D5CD">{{ r.date }}</span></a>
+</sc-for></div>
+</section>
+<section style="background: #0F1B15; margin-top: 88px; padding: 72px 0 88px">
+<div class="wrap">
+<h2 style="font-size: clamp(39px, 4.6vw, 66px); line-height: 1">Équipe par équipe</h2>
+<p style="margin: 10px 0 24px; font-size: 18px; color: #C9D5CD">Choisis une équipe pour voir son classement et ses résultats.</p>
+<div class="rg" role="group" aria-label="Choisir une équipe"><sc-for list="{{ rangs }}" as="e" hint-placeholder-count="11"><button type="button" class="ra" aria-pressed="{{ e.on }}" onClick="{{ e.f }}"><span class="d" style="font-size: 20px; line-height: 1.1">{{ e.nom }}</span><span class="d" style="font-size: 44px; line-height: 1; text-transform: none">{{ e.rang }}</span><span style="font-size: 14px; line-height: 1.3">{{ e.detail }}</span></button></sc-for></div>
+<div style="display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 16px; margin: 56px 0 24px"><h2 style="font-size: clamp(36px, 3.6vw, 52px); line-height: 1">{{ nomEquipe }}</h2><div style="display: flex; flex-wrap: wrap; gap: 12px"><sc-if value="{{ montee }}" hint-placeholder-val="{{ true }}"><a class="btn d" href="PreNationale.dc.html">La course à la montée</a></sc-if><a class="btn o d" href="{{ pageEquipe }}">La page de l'équipe</a></div></div>
+<dc-import name="Classement" equipe="{{ equipe }}" hint-size="100%,700px"></dc-import>
+<p style="margin-top: 48px; font-size: 14px; color: #C9D5CD">Source : <a href="https://competitions.ffbb.com/ligues/hdf/comites/0062/clubs/hdf0062008" target="_blank" rel="noopener" style="text-decoration: underline">FFBB</a>, relevé du {{ releve }}. Le classement FFBB fait foi.</p>
+</div>
+</section>
+<dc-import name="Pied" hint-size="100%,560px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 1440, "height": 3600}}'>
+class Component extends DCLogic {
+  state = { equipe: 'pnm', we: 0 };
+  componentDidMount() {
+    if (!(window.ESSM && window.ESSM.pret)) this.attente = setInterval(() => { if (window.ESSM && window.ESSM.pret) { clearInterval(this.attente); this.forceUpdate(); } }, 80);
+  }
+  componentWillUnmount() { clearInterval(this.attente); }
+  renderVals() {
+    const E = window.ESSM;
+    if (!E || !E.pret) return { resultats: [], rangs: [], equipe: 'pnm' };
+    const s = this.state, W = E.weekends(), n = Math.min(s.we, W.length - 1), w = W[n], v = w.l.filter((r) => r.s > r.r).length, R = E.resultats, tv = R.filter((r) => r.s > r.r).length;
+    const pl = (x, m) => x + ' ' + m + (x > 1 ? 's' : ''), e = E.equipe(s.equipe);
+    return {
+      saisonV: pl(tv, 'victoire'), saisonM: 'en ' + R.length + ' matchs, toutes équipes', releve: E.releve,
+      weNom: 'Week-end du ' + E.dateLongue(w.d).split(' ').slice(1).join(' '), weBilan: pl(w.l.length, 'match') + ' : ' + pl(v, 'victoire') + ', ' + pl(w.l.length - v, 'défaite'),
+      avant: () => this.setState({ we: Math.min(W.length - 1, n + 1) }), apres: () => this.setState({ we: Math.max(0, n - 1) }), debut: n >= W.length - 1, bout: n <= 0,
+      resultats: w.l.map(E.carteRes),
+      rangs: E.equipes.map((x) => { const p = E.poule(x.id), k = p.cl.findIndex((c) => p.eq[c[0]][2]); return { nom: x.nom, on: x.id === s.equipe, f: () => this.setState({ equipe: x.id }), rang: (k + 1) + (k ? 'e' : 're'), detail: 'sur ' + p.cl.length + ', ' + p.nom.replace(/^Poule /, 'poule ') + (p.fin ? ' (finie)' : '') }; }),
+      equipe: s.equipe, nomEquipe: e.nom, pageEquipe: e.page, montee: s.equipe === 'pnm'
+    };
+  }
+}
+</script>
+</body>
+</html>
