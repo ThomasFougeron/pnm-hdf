@@ -3,7 +3,7 @@
 
 Une plage = {"jours": [6], "de": "10:00", "a": "20:00", "toutes": 60}   jours : 0 dimanche … 6 samedi ; « toutes » en minutes, 0 = une seule fois à l'heure « de ».
   python3 site/outils/planning.py du scores <etat.json>          code 0 si un passage est dû maintenant, 3 sinon (relevé local du Mac mini)
-  python3 site/outils/planning.py permis '<plages en JSON>'      dit OUI ou NON pour l'heure en cours (tâches Claude, à l'heure près)
+  python3 site/outils/planning.py permis '<plages en JSON>'      dit OUI si un passage était prévu depuis moins de 45 minutes, NON sinon (tâches Claude)
 """
 import json, os, re, sys
 from datetime import datetime, timedelta
@@ -54,4 +54,6 @@ if __name__ == '__main__':
         o = du(json.load(open(FICHIER, encoding='utf-8')), sys.argv[2], m, date_iso(e['dernier']) if e.get('dernier') else None)
         sys.exit(0 if o else 3)
     if sys.argv[1] == 'permis':
-        print('OUI' if m.hour in {x // 60 for x in passages(json.loads(sys.argv[2]), (m.weekday() + 1) % 7)} else 'NON')
+        # une tâche Claude démarre avec quelques minutes de retard : on accepte 45 minutes, même en passant minuit
+        pl = json.loads(sys.argv[2]); n = m.hour * 60 + m.minute; j = (m.weekday() + 1) % 7
+        print('OUI' if any(-2 <= n - x <= 45 for x in passages(pl, j)) or any(n + 1440 - x <= 45 for x in passages(pl, (j - 1) % 7)) else 'NON')
