@@ -10,7 +10,9 @@ L'administration permet des plages différentes selon le jour ; la tâche planif
 
 ## Ensuite, le dossier du Mac mini (tâches planifiées)
 
-`get_device_info` (lecture seule) : le dossier qui finit par `essm-sortie` est-il dans `connectedFolders` ? Note-le dans la base : `db_write` op `set`, path `etat/depot-<tache>`, data `{"vu": true|false, "le": "<ISO UTC>", "detail": ""}`, avec `ifVersion` si le document existe déjà ; n'écris que si `vu` a changé ou si le document date de plus d'un jour. N'écris aucun fichier d'essai. Quand un vrai dépôt échoue, recopie le message d'erreur exact dans `detail` : c'est lui qui permet de comprendre.
+Les outils `mcp__remote-devices__*` arrivent parfois une ou deux minutes après le début de la session. Fais `ToolSearch select:mcp__remote-devices__get_device_info,mcp__remote-devices__device_commit_files` ; s'ils manquent, `sleep 30` et recommence, jusqu'à 6 fois, avant de conclure qu'ils sont absents. Même règle au moment de publier. Continue le reste du travail entre deux essais.
+
+`get_device_info` (lecture seule) : le dossier qui finit par `essm-sortie` est-il dans `connectedFolders` ? Note-le dans la base : `db_write` op `set`, path `etat/depot-<tache>`, data `{"vu": true|false, "le": "<ISO UTC>", "essais": <nombre de ToolSearch>, "lancement": "programmé|manuel", "detail": ""}`, avec `ifVersion` si le document existe déjà ; écris-le à chaque passage. N'écris aucun fichier d'essai. Quand un vrai dépôt échoue, recopie le message d'erreur exact dans `detail` : c'est lui qui permet de comprendre.
 
 ## Scores : le Mac mini s'en charge
 
