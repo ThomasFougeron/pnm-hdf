@@ -30,7 +30,7 @@ def verifier(P):
         if n not in ('scores', 'actus', 'site') or not isinstance(t.get('plages'), list) or len(t['plages']) > 40: pb.append('planning : tâche ' + str(n)); continue
         for p in t['plages']:
             h = lambda v: isinstance(v, str) and re.match(r'([01]\d|2[0-3]):[0-5]\d$', v); f = int(p.get('toutes') or 0)
-            if not (p.get('jours') and all(j in range(7) for j in p['jours']) and h(p.get('de')) and (f == 0 or (h(p.get('a')) and p['a'] > p['de'] and mini <= f <= 720))): pb.append(f'planning {n} : plage incorrecte {p}')
+            if not (p.get('jours') and all(j in range(7) for j in p['jours']) and h(p.get('de')) and (f == 0 or (h(p.get('a')) and p['a'] > p['de'] and mini <= f <= 720 and (n == 'scores' or f % 60 == 0)))): pb.append(f'planning {n} : plage incorrecte {p}')
     return pb
 
 
