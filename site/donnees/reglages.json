@@ -8,17 +8,6 @@
   "joursMatch": 5,
   "campagnes": [
    {
-    "visuel": "match",
-    "debut": "2026-12-23",
-    "fin": "2027-01-09",
-    "equipe": "u15",
-    "match": {
-     "adv": "ASC Denain Voltaire 2",
-     "d": "2027-01-09",
-     "n": "5710"
-    }
-   },
-   {
     "visuel": "sport-sante",
     "debut": "2026-12-28",
     "fin": "2027-01-03"
