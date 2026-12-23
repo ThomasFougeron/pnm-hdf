@@ -10,7 +10,7 @@ Juste après le clone, `db_get etat/lancement-<tache>` :
 - `le` date de moins de 15 minutes, ou le message contient « Lancement manuel » : quelqu'un vient de cliquer dans l'administration et attend. C'est un lancement manuel, continue sans regarder les plages.
 - Sinon, pour `actus` et `site` : l'administration permet des plages différentes selon le jour, la tâche se réveille donc parfois hors plage. `db_get planning/<tache>`, puis `python3 site/outils/planning.py permis '<le contenu de plages, en JSON>'`. Réponse « NON » : arrête-toi tout de suite, sans rien écrire au journal.
 
-(Constaté le 23/12 : une tâche lancée par le bouton de l'administration n'a pas accès au Mac mini, une tâche partie à l'heure prévue y a accès.)
+(Constaté le 23/12 : une tâche lancée avec un texte ajouté, le champ `text` de `fire_trigger`, démarre sans le Mac mini. Lancée sans texte, à la main ou à l'heure prévue, elle y a accès. Le bouton de l'administration n'envoie donc plus de texte : il écrit seulement `etat/lancement-<tache>` juste avant de lancer.)
 
 ## Ensuite, le dossier du Mac mini (tâches planifiées)
 
