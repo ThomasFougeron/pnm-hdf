@@ -48,46 +48,69 @@
   function parisien(t) { return iso(new Date(t + (fuseau(iso(new Date(t))) === '+02:00' ? 7200000 : 3600000))); }
   function plusTard(s, n) { var x = jour(s); x.setUTCDate(x.getUTCDate() + n); return iso(x); }
   E.dernierGagne = function (id) { return E.resultats.filter(function (r) { return r.t === id && r.s > r.r; }).sort(function (a, b) { return b.d.localeCompare(a.d); })[0]; };
-  E.choixDuHaut = function (t) {
-    var H = E.haut, d = parisien(t), c = H.campagnes.filter(function (x) { return x.debut <= d && d <= x.fin; })[0];
-    if (c) return c.visuel;                                                             /* 1. une campagne datée passe devant tout */
-    if (H.mode && H.mode !== 'auto') return H.mode;                                     /* puis le choix fait à la main dans l'administration */
-    var j = E.resultats.filter(function (r) { return r.t === H.equipe; }).sort(function (a, b) { return b.d.localeCompare(a.d); })[0];
-    if (j && j.s > j.r && d <= plusTard(j.d, H.joursVictoire)) return 'victoire';       /* 2. dans les jours qui suivent une victoire */
-    var m = E.aVenir(H.equipe, t)[0];
-    if (m && d >= plusTard(m.d, -H.joursMatch)) return 'match';                         /* 3. la semaine d'un match */
-    return H.defaut;                                                                    /* 4. le reste du temps */
+  /* les matchs à l'affiche d'une équipe : le prochain ; pour « toutes » : tous ceux du prochain week-end */
+  function aLaffiche(id, t) {
+    var l = E.aVenir(id === 'toutes' ? '' : id, t).sort(function (a, b) { return E.debut(a) - E.debut(b); });
+    return id === 'toutes' && l[0] ? l.filter(function (m) { return E.samedi(m.d) === E.samedi(l[0].d); }).slice(0, 12) : l.slice(0, 1);
+  }
+  /* un match choisi dans l'administration : par son numéro FFBB, sinon par l'adversaire */
+  function choisi(id, x, t) {
+    var l = E.aVenir(id, t);
+    return l.filter(function (m) { return m.n === x.n; }).concat(l.filter(function (m) { return m.adv === x.adv && Math.abs(jour(m.d) - jour(x.d)) < 40 * 864e5; })).slice(0, 1);
+  }
+  function scenes(visuel, equipe, match, t) {
+    if (visuel === 'match') return (match ? choisi(equipe, match, t) : aLaffiche(equipe, t)).map(function (m) { return { id: 'match', m: m }; });
+    if (visuel === 'victoire') { var g = E.dernierGagne(equipe === 'toutes' ? 'pnm' : equipe); return g ? [{ id: 'victoire', g: g }] : []; }
+    return E.haut.visuels[visuel] ? [{ id: visuel }] : [];
+  }
+  /* ce qui s'affiche en haut de l'accueil : une scène, ou plusieurs matchs qui passent à tour de rôle */
+  E.scenesDuHaut = function (t, force) {
+    var H = E.haut, d = parisien(t), l = [], defaut = [{ id: H.defaut }];
+    if (force && force !== 'auto') { l = scenes(force, H.equipe, null, t); return l.length ? l : defaut; }
+    var P = H.campagnes.filter(function (x) { return x.debut <= d && d <= x.fin; }), S = P.map(function (x) { return scenes(x.visuel, x.equipe || H.equipe, x.match, t); });
+    P.forEach(function (x, i) { if (x.visuel === 'match') S[i].forEach(function (y) { if (!l.some(function (z) { return z.m === y.m; })) l.push(y); }); });
+    if (l.length) return l.sort(function (a, b) { return E.debut(a.m) - E.debut(b.m); });   /* 1. les matchs programmés passent devant tout */
+    l = S.filter(function (y) { return y.length; })[0]; if (l) return l;                    /*    puis les autres périodes programmées */
+    if (H.mode && H.mode !== 'auto') { l = scenes(H.mode, H.equipe, null, t); return l.length ? l : defaut; }   /* 2. le choix fait à la main dans l'administration */
+    var eq = H.equipe === 'toutes' ? 'pnm' : H.equipe, j = E.resultats.filter(function (r) { return r.t === eq; }).sort(function (a, b) { return b.d.localeCompare(a.d); })[0];
+    if (j && j.s > j.r && d <= plusTard(j.d, H.joursVictoire)) return [{ id: 'victoire', g: j }];   /* 3. dans les jours qui suivent une victoire */
+    l = scenes('match', H.equipe, null, t);
+    return l.length && d >= plusTard(l[0].m.d, -H.joursMatch) ? l : defaut;                  /* 4. la semaine d'un match, sinon la photo de l'équipe */
   };
-  E.hautDePage = function (t, force) {
-    var H = E.haut, id = force && force !== 'auto' ? force : E.choixDuHaut(t), m = E.aVenir(H.equipe, t)[0], g = E.dernierGagne(H.equipe), nom = E.equipe(H.equipe).nom;
-    if ((id === 'match' && !m) || (id === 'victoire' && !g) || !H.visuels[id]) id = H.defaut;
-    var u = Object.assign({ id: id, sous: '', bouton: '', lien: '', img: '', img2: '', alt: '', h: 1, hm: 1 }, H.visuels[id]);
+  function titre(m) {
+    var s = m.salle || '';
+    if (!m.dom) return ['Cap sur', m.ville];
+    return /Chaudron/.test(s) ? ['Tous au', 'Chaudron'] : ['Tous à', s.replace(/^Salle /, '').replace(/^Georges-/, '') || 'Carpentier'];
+  }
+  E.hautDePage = function (t, force, tour) {
+    var H = E.haut, L0 = E.scenesDuHaut(t, force), sc = L0[(tour || 0) % L0.length], id = sc.id, m = sc.m, g = sc.g;
+    var u = Object.assign({ id: id, total: L0.length, logos: L0.map(function (x) { return x.m ? x.m.logo : ''; }).filter(Boolean), sous: '', bouton: '', lien: '', img: '', img2: '', alt: '', h: 1, hm: 1 }, H.visuels[id]);
     if (id === 'match') {
-      var s = m.salle || '';
-      u.l1 = m.dom ? (/Chaudron/.test(s) ? 'Tous au' : 'Tous à') : 'Cap sur';
-      u.l2 = m.dom ? (/Chaudron/.test(s) ? 'Chaudron' : s.replace(/^Salle /, '').replace(/^Georges-/, '')) : m.ville;
+      var ti = titre(m); u.l1 = ti[0]; u.l2 = ti[1];
       var nous = { logo: LOGO, nous: true, eux: false, alt: 'ESSM Le Portel' }, eux = { logo: m.logo || '', sigle: m.logo ? '' : m.ini, nous: false, eux: true, alt: m.adv };
       u.duel = [m.dom ? nous : eux, m.dom ? eux : nous]; u.duel[1].vs = true;
-      u.jour = E.dateLongue(m.d); u.heure = E.heure(m.h) || 'Horaire à venir'; u.sous = [nom, s.replace(/^S(?=alle )/, 's'), m.dom ? '' : m.ville].filter(Boolean).join(', ').replace(/(\S)-(?=\S)/g, '$1\u2060-\u2060');
+      u.jour = E.dateLongue(m.d); u.heure = E.heure(m.h) || 'Horaire à venir'; u.cat = E.equipe(m.t).nom;
     }
-    if (id === 'victoire') { u.l1 = 'Victoire'; u.l2 = g.s + '\u2060-\u2060' + g.r; u.sous = nom + ', contre ' + g.adv + ', le ' + E.dateLongue(g.d).toLowerCase().split(' ').slice(1).join(' '); }
+    if (id === 'victoire') { u.l1 = 'Victoire'; u.l2 = g.s + '\u2060-\u2060' + g.r; if (g.t !== 'pnm') { u.bouton = "La page de l'équipe"; u.lien = E.equipe(g.t).page; } u.sous = E.equipe(g.t).nom + ', contre ' + g.adv + ', le ' + E.dateLongue(g.d).toLowerCase().split(' ').slice(1).join(' '); }
     if (id === 'tribune') { var p = E.aVenir(H.equipe, t).filter(function (x) { return x.dom; })[0]; if (p) u.sous = 'Prochain match à la maison\u00a0: ' + E.dateLongue(p.d).toLowerCase() + ' à ' + E.heure(p.h) + ', ' + p.salle.replace(/^S/, 's'); }
-    var L = (u.l1 + ' ' + u.l2).replace(/\u2060/g, '').length, l = Math.max(u.l1.length, u.l2.replace(/\u2060/g, '').length);
-    u.k = Math.min(1.2, 22 / L).toFixed(3); u.km = Math.min(1.1, 12 / l).toFixed(3);
+    /* la taille du titre ; la même pour tous les matchs qui se succèdent, sinon la page bougerait à chaque changement */
+    var T = id === 'match' ? L0.map(function (x) { return titre(x.m); }) : [[u.l1, u.l2.replace(/\u2060/g, '')]];
+    u.k = Math.min.apply(null, T.map(function (x) { return Math.min(1.2, 22 / (x[0] + ' ' + x[1]).length); })).toFixed(3);
+    u.km = Math.min.apply(null, T.map(function (x) { return Math.min(1.1, 12 / Math.max(x[0].length, x[1].length)); })).toFixed(3);
     return u;
   };
   /* l'affiche en 3D : pas de 3D si la personne limite les animations, économise ses données ou n'a pas WebGL */
-  E.affiche3d = function (el, suivi) {
+  E.affiche3d = function (el, suivi, choc) {
     var c = navigator.connection, plat = el.nextElementSibling;
     if (!E.fichier3d || !plat || !window.WebGL2RenderingContext || matchMedia('(prefers-reduced-motion: reduce)').matches || (c && c.saveData)) return null;
-    var a = null, fini = false, arret = false, va = function () { if (!fini && !a) { a = E.scene3d(el, plat, suivi); a.pause(arret); } };
+    var a = null, fini = false, arret = false, va = function () { if (!fini && !a) { a = E.scene3d(el, plat, suivi, choc); a.pause(arret); } };
     if (E.scene3d) va();
     else {
       var s = document.getElementById('affiche3d');
       if (!s) { s = document.createElement('script'); s.id = 'affiche3d'; s.src = E.fichier3d; document.head.appendChild(s); }
       s.addEventListener('load', va);
     }
-    return { stop: function () { fini = true; if (a) a.stop(); }, pause: function (v) { arret = v; if (a) a.pause(v); } };
+    return { stop: function () { fini = true; if (a) a.stop(); }, changer: function () { if (a) a.changer(); }, pause: function (v) { arret = v; if (a) a.pause(v); } };
   };
   /* la phrase de l'accueil sur la poule haute */
   E.resteHaute = function () {

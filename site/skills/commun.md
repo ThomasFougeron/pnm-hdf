@@ -19,6 +19,7 @@ Le Mac mini relève la FFBB lui-même (`site/mac-mini/essm-scores.sh`, `site/out
 ## En plus pour la tâche `site`
 
 - `db_list planning` avec `as_file: true`, et ajoute `--planning <fichier>` à la commande `depot.py admin` : c'est ainsi que les plages des scores arrivent au Mac mini.
+- Liste des matchs de l'administration : `python3 site/outils/depot.py matchs` donne le contenu de `etat/matchs`. `db_get etat/matchs` ; si `equipes` ou `matchs` diffèrent, `db_write` op `set` avec ce contenu et `ifVersion`. Rien à noter au journal pour cela.
 - `site/donnees/journal.json` contient ce que le relevé local a publié. Recopie dans la base, en `journal/<AAAAMMJJ-HHMM>-scores`, les lignes plus récentes que la dernière ligne `scores` de la base.
 - La première ligne de `site/donnees/ffbb.txt` date de plus de 2 jours : le relevé local ne tourne plus. Écris-le en « erreur » au journal.
 

@@ -7,6 +7,7 @@
   python3 site/outils/depot.py actu --fiche fiche.json [--image fichier.webp] [--galerie a.webp b.webp]
   python3 site/outils/depot.py connues                                (actualités déjà traitées, à comparer avec Facebook)
   python3 site/outils/depot.py admin --reglages f --campagnes f --bandeaux f --actus f --planning f   (fichiers db_list as_file ; « - » si la collection est vide)
+  python3 site/outils/depot.py matchs                                 (matchs à venir, pour la liste de l'administration)
   python3 site/outils/depot.py archive --message "..." --sortie essm-maj.tgz
 """
 import argparse, io, json, os, re, shutil, subprocess, sys, tarfile
@@ -99,10 +100,10 @@ def admin(a):
     """réglages de la page d'administration -> reglages.json et statuts ; affiche ce qui change et ce qu'il reste à faire"""
     G = {x['id']: x['data'] for x in lignes(a.reglages)}; R = J('reglages.json'); dits = []
     if 'haut' not in G: fin('réglages du haut de page absents')
-    h = {k: G['haut'].get(k, R['haut'][k]) for k in ('mode', 'photo', 'l1', 'l2', 'joursVictoire', 'joursMatch')}
-    h['campagnes'] = sorted(({k: x['data'][k] for k in ('visuel', 'debut', 'fin')} for x in lignes(a.campagnes)), key=lambda c: c['debut'])
+    h = {k: G['haut'].get(k, R['haut'].get(k, 'pnm')) for k in ('mode', 'photo', 'l1', 'l2', 'joursVictoire', 'joursMatch', 'equipe')}
+    h['campagnes'] = sorted(({**{k: x['data'][k] for k in ('visuel', 'debut', 'fin')}, **{k: x['data'][k] for k in ('equipe', 'match') if x['data'].get(k)}} for x in lignes(a.campagnes)), key=lambda c: (c['debut'], c['fin'], c.get('equipe', '')))
     b = sorted(({**{k: x['data'][k] for k in ('texte', 'bouton', 'lien', 'debut', 'fin')}, **({'visuel': 'sport-sante'} if x['data']['lien'] == 'sport-sante.html' else {})} for x in lignes(a.bandeaux)), key=lambda c: c['debut'])
-    if h != {k: R['haut'][k] for k in h}: R['haut'].update(h); dits.append('haut de page')
+    if h != {k: R['haut'].get(k) for k in h}: R['haut'].update(h); dits.append('haut de page')
     if b != R['bandeau']: R['bandeau'] = b; dits.append('bandeau vert')
     W('reglages.json', R)
     if a.planning:
@@ -120,6 +121,12 @@ def admin(a):
         ops.append({'op': 'update', 'path': 'actus/' + x['id'], 'data': {'statut': s, 'souhait': {'__delete__': True}}, 'ifVersion': x['version']})
     W('actus.json', A)
     print(json.dumps({'modifie': dits, 'a_ecrire_dans_la_base_apres_publication': ops, 'actualites_acceptees_a_ajouter': attente}, ensure_ascii=False, indent=1))
+
+
+def matchs(a):
+    """les matchs à venir de toutes les équipes, pour la liste de la page d'administration (document etat/matchs)"""
+    D, _ = donnees.fabriquer()
+    print(json.dumps({'equipes': [{'id': e['id'], 'nom': e['nom']} for e in D['equipes']], 'matchs': [{k: m[k] for k in ('t', 'n', 'd', 'h', 'dom', 'adv')} for m in D['matchs'] if not m.get('ex')]}, ensure_ascii=False, separators=(',', ':')))
 
 
 def archive(a):
@@ -142,7 +149,7 @@ if __name__ == '__main__':
     p = argparse.ArgumentParser(); s = p.add_subparsers(dest='c', required=True)
     x = s.add_parser('scores'); [x.add_argument('--' + n, required=True) for n in ('modifs', 'base', 'fin', 'maj')]
     x = s.add_parser('actu'); x.add_argument('--fiche', required=True); x.add_argument('--image'); x.add_argument('--galerie', nargs='*')
-    s.add_parser('connues'); x = s.add_parser('admin'); [x.add_argument('--' + n, required=True) for n in ('reglages', 'campagnes', 'bandeaux', 'actus')]; x.add_argument('--planning')
+    s.add_parser('connues'); s.add_parser('matchs'); x = s.add_parser('admin'); [x.add_argument('--' + n, required=True) for n in ('reglages', 'campagnes', 'bandeaux', 'actus')]; x.add_argument('--planning')
     x = s.add_parser('releve'); [x.add_argument('--' + n, required=True) for n in ('lignes', 'fin', 'maj')]; x.add_argument('--complet', action='store_true')
     x = s.add_parser('archive'); x.add_argument('--message', required=True); x.add_argument('--sortie', required=True)
-    a = p.parse_args(); {'scores': scores, 'releve': releve_local, 'actu': actu, 'connues': connues, 'admin': admin, 'archive': archive}[a.c](a)
+    a = p.parse_args(); {'scores': scores, 'releve': releve_local, 'actu': actu, 'connues': connues, 'matchs': matchs, 'admin': admin, 'archive': archive}[a.c](a)

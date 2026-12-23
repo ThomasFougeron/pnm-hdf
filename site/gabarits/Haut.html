@@ -33,8 +33,8 @@ body{margin:0;background:#0A120E}
 <sc-if value="{{ e.nous }}" hint-placeholder-val="{{ false }}"><img class="lo" src="{{ e.logo }}" alt="{{ e.alt }}"></sc-if>
 <sc-if value="{{ e.eux }}" hint-placeholder-val="{{ false }}"><span class="ca d"><sc-if value="{{ e.logo }}" hint-placeholder-val="{{ false }}"><img src="{{ e.logo }}" alt="{{ e.alt }}"></sc-if><sc-if value="{{ e.sigle }}" hint-placeholder-val="{{ false }}">{{ e.sigle }}</sc-if></span></sc-if>
 </sc-for></div>
-<p class="qd d"><span>{{ u.jour }}</span><span class="o">{{ u.heure }}</span></p>
-<sc-if value="{{ en3d }}" hint-placeholder-val="{{ false }}"><button class="rond p3" type="button" aria-label="{{ pauseNom }}" onClick="{{ pause }}"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="{{ pauseIcone }}"/></svg></button></sc-if></sc-if>
+<p class="qd d"><span class="o c">{{ u.cat }}</span><i></i><span>{{ u.jour }}</span><span class="o">{{ u.heure }}</span></p>
+<sc-if value="{{ bouton }}" hint-placeholder-val="{{ false }}"><button class="rond p3" type="button" aria-label="{{ pauseNom }}" onClick="{{ pause }}"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="{{ pauseIcone }}"/></svg></button></sc-if></sc-if>
 </div>
 </div>
 <h1 class="ti" style="position: relative; z-index: 2; margin-top: -.3em; text-align: center; line-height: .92; letter-spacing: -.005em; white-space: nowrap; --k: {{ u.k }}; --km: {{ u.km }}">{{ u.l1 }} <br>{{ u.l2 }}</h1>
@@ -62,24 +62,33 @@ body{margin:0;background:#0A120E}
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"visuel": {"editor": "enum", "options": ["auto", "equipe", "match", "victoire", "tribune", "sport-sante"], "default": "auto", "tsType": "string"}, "$preview": {"width": 1440, "height": 960}}'>
 class Component extends DCLogic {
-  state = { now: Date.now(), en3d: false, arret: false };
+  state = { now: Date.now(), en3d: false, arret: false, tour: 0 };
+  secondes = 0;
   /* l'affiche du match passe en 3D quand l'appareil le permet (affiche3d.js) ; sinon les logos restent à plat */
   scene = (el) => {
     if (this.a3) { const a = this.a3; this.a3 = null; a.stop(); }
     const E = window.ESSM; this.el3 = el;
-    if (el && E && E.affiche3d) this.a3 = E.affiche3d(el, (oui) => { if (this.el3 === el) this.setState({ en3d: oui, arret: false }); });
+    if (el && E && E.affiche3d) this.a3 = E.affiche3d(el, (oui) => { if (this.el3 === el) this.setState({ en3d: oui, arret: false }); }, this.suivant);
+  };
+  /* plusieurs matchs à l'affiche : on passe au suivant à chaque choc, ou toutes les 9 secondes quand les logos sont à plat */
+  suivant = () => { if (this.total > 1) this.setState((s) => ({ tour: s.tour + 1 })); };
+  battre = () => {
+    this.setState({ now: Date.now() });
+    if (this.total > 1 && !this.state.en3d && !this.state.arret && ++this.secondes % 9 === 0 && !matchMedia('(prefers-reduced-motion: reduce)').matches) this.suivant();
   };
   pause = () => { const arret = !this.state.arret; if (this.a3) this.a3.pause(arret); this.setState({ arret }); };
-  componentDidMount() { this.timer = setInterval(() => this.setState({ now: Date.now() }), 1000); }
-  componentDidUpdate() { if (this.el3 && this.duel && this.duel !== this.duel3) { const premier = !this.duel3; this.duel3 = this.duel; if (!premier) this.scene(this.el3); } }
+  componentDidMount() { this.battements = true; this.duel3 = this.duel; this.timer = setInterval(this.battre, 1000); }
+  componentDidUpdate() { if (this.duel !== this.duel3) { this.duel3 = this.duel; if (this.duel && this.a3) this.a3.changer(); } }
   componentWillUnmount() { clearInterval(this.timer); }
   renderVals() {
     const E = window.ESSM, t = this.state.now;
     if (!E || !E.pret) return { u: { l1: 'Contre vents', l2: 'et marées', k: 1, km: 1 }, prochain: [], countdown: '' };
     const p = E.aVenir('pnm', t)[0];
-    const u = E.hautDePage(t, this.props.visuel ?? 'auto'), arret = this.state.arret;
+    const u = E.hautDePage(t, this.props.visuel ?? 'auto', this.state.tour), arret = this.state.arret;
     this.duel = u.duel ? u.duel.map((x) => x.alt).join('|') : '';
-    return { u, scene: this.scene, en3d: this.state.en3d && !!u.duel, pause: this.pause, pauseNom: arret ? 'Relancer l\'animation' : 'Arrêter l\'animation', pauseIcone: arret ? 'M7 4l13 8-13 8z' : 'M6 4h4v16H6zM14 4h4v16h-4z', prochain: p ? [E.carte(p)] : [], countdown: p ? E.rebours(E.debut(p), t) : '' };
+    this.total = u.total;
+    if (this.state.en3d && u.total > 1 && this.charges !== u.logos.join()) { this.charges = u.logos.join(); u.logos.forEach((x) => { new Image().src = x; }); }
+    return { u, scene: this.scene, bouton: !!u.duel && (this.state.en3d || (this.battements && u.total > 1)), pause: this.pause, pauseNom: arret ? 'Relancer l\'animation' : 'Arrêter l\'animation', pauseIcone: arret ? 'M7 4l13 8-13 8z' : 'M6 4h4v16H6zM14 4h4v16h-4z', prochain: p ? [E.carte(p)] : [], countdown: p ? E.rebours(E.debut(p), t) : '' };
   }
 }
 </script>

@@ -56,18 +56,21 @@ function studio(rendu){
 }
 
 async function creer(hote,plat,force){
-  const im=plat.querySelector('img.lo'),ca=plat.querySelector('.ca'),mot=plat.querySelector('span.d:not(.ca)');if(!im||!ca||!mot)return null;
+  let im,ca,mot;const lire=()=>{im=plat.querySelector('img.lo');ca=plat.querySelector('.ca');mot=plat.querySelector('span.d:not(.ca)');return im&&ca&&mot};if(!lire())return null;
   const rendu=new WebGLRenderer({alpha:true,antialias:true,powerPreference:'high-performance',failIfMajorPerformanceCaveat:!force});
   try{
-    const adv=ca.querySelector('img'),[nous,eux]=await Promise.all([image(im.src),adv?image(adv.src):null,document.fonts?document.fonts.ready:null]);
+    const embleme=async()=>{const i=ca.querySelector('img');return i?image(i.src):null};let [nous,eux]=await Promise.all([image(im.src),embleme(),document.fonts?document.fonts.ready:null]);
     const scene=new Scene(),monde=new Group(),camera=new PerspectiveCamera(30,1,10,8000);scene.add(monde);scene.environment=studio(rendu);
     const cle=new DirectionalLight('#FFFFFF',1.5);cle.position.set(-.5,.9,1.4);const bord=new DirectionalLight('#FF9A3D',1.6);bord.position.set(1,-.2,-.6);scene.add(cle,bord,new HemisphereLight('#FFFFFF','#5F8272',.95));
     // face de l'ESSM : le logo sur fond blanc pour que ses bords découpés restent nets
     const c1=toile(nous.width*2,nous.height*2),x1=c1.getContext('2d');x1.fillStyle='#FFFFFF';x1.fillRect(0,0,c1.width,c1.height);x1.imageSmoothingQuality='high';x1.drawImage(nous,0,0,c1.width,c1.height);
-    const c2=toile(512,512),x2=c2.getContext('2d'),m=512*parseFloat(getComputedStyle(ca).paddingLeft)/ca.offsetWidth;x2.fillStyle='#FFFFFF';x2.fillRect(0,0,512,512);x2.imageSmoothingQuality='high';let teinte=new Color('#C9D5CD');
+    const c2=toile(512,512),x2=c2.getContext('2d'),t2=texture(c2);x2.imageSmoothingQuality='high';
+    // la face adverse se redessine quand on change de match
+    const habiller=()=>{const m=512*parseFloat(getComputedStyle(ca).paddingLeft)/ca.offsetWidth;let teinte=new Color('#C9D5CD');x2.fillStyle='#FFFFFF';x2.fillRect(0,0,512,512);t2.needsUpdate=true;
     if(eux){const l=512-2*m,z=Math.min(l/eux.width,l/eux.height);x2.drawImage(eux,256-eux.width*z/2,256-eux.height*z/2,eux.width*z,eux.height*z);teinte=couleurDe(eux)}
     else{const s=ca.textContent.trim();x2.fillStyle='#0A120E';x2.textAlign='center';x2.textBaseline='middle';x2.font='italic 900 '+Math.min(190,760/s.length)+'px "Big Shoulders Display",Impact,sans-serif';x2.fillText(s,256,266)}
-    const A=[{e:im,o:plaque(contour(F.logo),F.rapport,.13,.014,texture(c1),new Color('#DCE6E0')),c:new Color(VERT),h:1},{e:ca,o:plaque(arrondi(.12),1,.13,.02,texture(c2),teinte),c:teinte,h:1}];
+    return teinte};const teinte=habiller();
+    const A=[{e:im,o:plaque(contour(F.logo),F.rapport,.13,.014,texture(c1),new Color('#DCE6E0')),c:new Color(VERT),h:1},{e:ca,o:plaque(arrondi(.12),1,.13,.02,t2,teinte),c:teinte,h:1}];
     const gl=halo(),lumiere=(c,o)=>{const s=new Sprite(new SpriteMaterial({map:gl,color:c,opacity:o,transparent:true,depthWrite:false}));return s};
     for(const a of A){a.g=lumiere(a.c.clone().lerp(new Color('#FFFFFF'),.15),0);monde.add(a.g,a.o)}
     const vs=lettres(),bal=ballon(),flash=lumiere('#FFFFFF',0),onde=new Mesh(new RingGeometry(.955,1,96),new MeshBasicMaterial({color:CLAIR,transparent:true,opacity:0,side:DoubleSide,depthWrite:false}));onde.rotation.x=-1.15;monde.add(bal,vs,onde,flash);
@@ -78,7 +81,7 @@ async function creer(hote,plat,force){
     let W=0,H=0,E=1,V=1,R=1,cx=0,cy=0;
     const mesurer=()=>{
       const z=hote.getBoundingClientRect();if(!z.width||!z.height)return;W=z.width;H=z.height;const pl=n=>{const r=n.getBoundingClientRect();return{x:r.left+r.width/2-z.left-W/2,y:H/2-(r.top+r.height/2-z.top),w:r.width,h:r.height}};
-      for(const a of A){a.r=pl(a.e);a.d=a.r.x<0?-1:1}
+      A[0].e=im;A[1].e=ca;for(const a of A){a.r=pl(a.e);a.d=a.r.x<0?-1:1}
       const v=pl(mot),D=Math.max(H*2,900);V=parseFloat(getComputedStyle(mot).fontSize)*.8;cy=v.y;const [g1,g2]=A[0].d<0?A:[A[1],A[0]];cx=(g1.r.x+g1.r.w/2+g2.r.x-g2.r.w/2)/2;R=Math.min(V*1.22,(Math.abs(A[0].r.x-A[1].r.x)-(A[0].r.w+A[1].r.w)/2)*.62);E=(A[0].r.h+A[1].r.h)/2;
       camera.fov=2*Math.atan(H/2/D)*180/PI;camera.aspect=W/H;camera.near=D/8;camera.far=D*4;camera.position.set(0,0,D);camera.updateProjectionMatrix();camera.userData.D=D;
       rendu.setPixelRatio(Math.min(devicePixelRatio||1,W>1500?1.75:2));rendu.setSize(W,H,false);
@@ -105,31 +108,33 @@ async function creer(hote,plat,force){
       conf.visible=ap&&s<2.3;if(conf.visible){for(let i=0;i<N;i++){const c=K[i],f=(1-Math.exp(-2.4*s))/2.4*E*3.1,v=s<c.t?1:Math.max(0,1-(s-c.t)*4);o.position.set(cx+c.x*f,cy+c.y*f-E*.62*s*s,c.z*f);o.rotation.set(c.a+c.b*s,c.c*s,c.a);o.scale.set(E*.05*c.s*v,E*.026*c.s*v,1);o.updateMatrix();conf.setMatrixAt(i,o.matrix)}conf.instanceMatrix.needsUpdate=true}
       const tr=ap?E*.05*Math.exp(-7*s):0;camera.position.set(tr*Math.sin(70*s),tr*Math.cos(53*s),camera.userData.D);
       rendu.render(scene,camera);
-      return ap&&!elan&&s>4;                                 // moment calme : une image sur deux suffit sur téléphone
+      return{calme:ap&&!elan&&s>4,n};                                 // moment calme : une image sur deux suffit sur téléphone
     };
     mesurer();if(rendu.compileAsync)await rendu.compileAsync(scene,camera);
+    const nom=()=>{const i=ca.querySelector('img');return i?i.src:ca.textContent};let porte=nom();
+    const changer=async()=>{if(!lire())return;const k=nom();if(k!==porte){porte=k;const i=await embleme();if(k!==porte)return;eux=i;const c=habiller();A[1].o.material[1].color.copy(c);A[1].g.material.color.copy(c).lerp(new Color('#FFFFFF'),.15)}mesurer()};
     const finir=()=>{scene.traverse(n=>{if(n.geometry)n.geometry.dispose();for(const y of [].concat(n.material||[])){for(const k of ['map','bumpMap'])if(y[k])y[k].dispose();y.dispose()}});scene.environment.dispose();rendu.dispose();rendu.domElement.remove()};
-    return{rendu,poser,mesurer,souris,finir,objets:[A[0].o,A[1].o,vs,bal]};
+    return{rendu,poser,mesurer,changer,souris,finir,objets:[A[0].o,A[1].o,vs,bal]};
   }catch(e){rendu.dispose();rendu.domElement.remove();throw e}
 }
 
-/* hote : le calque vide ; plat : les logos à plat. suivi(true) : ça tourne ; suivi(false) : on revient aux logos à plat */
-window.ESSM.scene3d=function(hote,plat,suivi){
-  const force=!!window.ESSM.force3d;let S=null,fin=false,vu=false,pause=force&&window.ESSM.force3d!=='joue',t=0,avant=0,id=0,n=0,lent=0,saut=false,repos=false;const calme=matchMedia('(pointer: coarse)').matches,fil=[];
+/* hote : le calque vide ; plat : les logos à plat. suivi(true) : ça tourne ; suivi(false) : on revient aux logos à plat ; choc() : appelé à chaque nouveau choc, pour passer au match suivant */
+window.ESSM.scene3d=function(hote,plat,suivi,choc){
+  const force=!!window.ESSM.force3d;let S=null,fin=false,vu=false,pause=force&&window.ESSM.force3d!=='joue',t=0,avant=0,id=0,n=0,lent=0,saut=false,repos=false,chocs=0;const calme=matchMedia('(pointer: coarse)').matches,fil=[];
   const stop=()=>{if(fin)return;fin=true;cancelAnimationFrame(id);fil.forEach(f=>f());hote.classList.remove('on');if(S)S.finir();suivi(false)};
   const image=h=>{id=0;if(fin||!vu||pause)return;const d=avant?Math.min(.05,(h-avant)/1000):0;
     // appareil trop lent pendant l'entrée : on rend les logos à plat ; ensuite, une image sur deux sur téléphone pour la batterie
     if(!force&&avant&&t<3){n++;if(h-avant>70)lent++;if(n>20&&lent>n*.6)return stop()}
-    saut=calme&&repos&&!saut;if(!saut||!avant||h-avant>30){avant=h;t+=d;repos=S.poser(t);saut=false}
+    saut=calme&&repos&&!saut;if(!saut||!avant||h-avant>30){avant=h;t+=d;const r=S.poser(t);repos=r.calme;saut=false;if(r.n>chocs){chocs=r.n;if(choc)choc()}}
     id=requestAnimationFrame(image)};
   const relancer=()=>{if(S&&!fin&&vu&&!pause&&!id){avant=0;id=requestAnimationFrame(image)}};
   creer(hote,plat,force).then(r=>{
-    if(!r||fin){if(r)r.finir();else stop();return}S=r;S.poser(0);hote.classList.add('on');suivi(true);
+    if(!r||fin){if(r)r.finir();else stop();return}S=r;S.changer();S.poser(0);hote.classList.add('on');suivi(true);
     const io=new IntersectionObserver(l=>{vu=l[l.length-1].isIntersecting;relancer()},{threshold:.15});io.observe(hote);fil.push(()=>io.disconnect());
     const ro=new ResizeObserver(()=>{S.mesurer();if(!id)S.poser(t)});ro.observe(hote);fil.push(()=>ro.disconnect());
     const mv=e=>{if(e.pointerType!=='mouse')return;S.souris.x=e.clientX/innerWidth*2-1;S.souris.y=e.clientY/innerHeight*2-1};addEventListener('pointermove',mv,{passive:true});fil.push(()=>removeEventListener('pointermove',mv));
     S.rendu.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();stop()});
-    if(force)window.ESSM.pose3d=x=>{t=x;S.poser(x);return S.objets.map(o=>[o.position.x,o.position.y,o.position.z,o.rotation.x,o.rotation.y,o.rotation.z,o.scale.x])};
+    if(force)window.ESSM.pose3d=x=>{t=x;const r=S.poser(x);if(r.n>chocs){chocs=r.n;if(choc)choc()}return S.objets.map(o=>[o.position.x,o.position.y,o.position.z,o.rotation.x,o.rotation.y,o.rotation.z,o.scale.x])};
   }).catch(e=>{console.warn('affiche 3D :',e&&e.message);stop()});
-  return{stop,pause(v){pause=v||(force&&window.ESSM.force3d!=='joue');relancer()}};
+  return{stop,changer(){if(S&&!fin)S.changer().then(()=>{if(!fin&&!id)S.poser(t)}).catch(()=>{})},pause(v){pause=v||(force&&window.ESSM.force3d!=='joue');relancer()}};
 };

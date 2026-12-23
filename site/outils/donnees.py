@@ -129,7 +129,7 @@ def fabriquer():
     pnm['chances'] = dict(maintenant=CH['maintenant'], histo=CH['histo'][-12:])
     actus = [a for a in lire('actus.json') if a.get('statut', 'en ligne') == 'en ligne']; actus.sort(key=lambda a: a['date'], reverse=True)
     h = R['haut']; ph = V['photos'].get(h.get('photo'), V['photos']['trio'])
-    haut = dict(equipe='pnm', defaut='equipe', mode=h.get('mode', 'auto'), joursVictoire=h['joursVictoire'], joursMatch=h['joursMatch'], campagnes=h['campagnes'],
+    haut = dict(equipe=h.get('equipe', 'pnm'), defaut='equipe', mode=h.get('mode', 'auto'), joursVictoire=h['joursVictoire'], joursMatch=h['joursMatch'], campagnes=h['campagnes'],
                 visuels=dict(equipe=dict(l1=h['l1'], l2=h['l2'], img=img(ph['img']), alt=ph['alt'], h=ph['h'], hm=ph['hm']), **V['visuels']))
     D = dict(equipes=[dict(e, page=f"Equipe-{e['id']}.dc.html") for e in cfg['equipes']], matchs=matchs, pnm=pnm, clubs=clubs, poules=poules, resultats=res, releve=date_longue(auj),
              actus=[dict(id=a['id'], date=a['date'], long=date_longue(a['date']), cat=a['cat'], tags=a['tags'], titre=a['titre'], chapo=a['chapo'], page=f"Actu-{a['id']}.dc.html", img=img(a['image']['fichier']), alt=a['image']['alt'], pos=a['image']['cadrage']) for a in actus[:NB_ACTUS]],
