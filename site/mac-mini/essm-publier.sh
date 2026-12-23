@@ -21,7 +21,7 @@ refus() { dit "REFUS : $1"; etat refus "$1"; [ -f "$ARCHIVE" ] && mv "$ARCHIVE" 
 echec() { local n=0; [ -f "$ARCHIVE" ] && { n=$(( $(cat "$SORTIE/.essais" 2>/dev/null || echo 0) + 1 )); echo "$n" >"$SORTIE/.essais"; }; [ "$n" -lt 3 ] || { rm -f "$SORTIE/.essais"; refus "trois échecs de suite, le dernier : $1"; }; dit "ÉCHEC : $1"; etat echec "$1"; g reset -q --hard origin/main; g clean -qfd site nouveau; exit 1; }
 
 g fetch -q origin 2>>"$SORTIE/publication.log" || { dit "GitHub injoignable, nouvel essai dans 5 minutes"; exit 0; }
-g checkout -q -B main origin/main && g reset -q --hard origin/main || echec "dépôt local inutilisable"
+g reset -q --hard; g clean -qfd site nouveau; g checkout -q -B main origin/main && g reset -q --hard origin/main || echec "dépôt local inutilisable"
 
 MESSAGE=""
 if [ -f "$ARCHIVE" ]; then

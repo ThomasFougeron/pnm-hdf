@@ -17,7 +17,9 @@ if ! mkdir "$VERROU" 2>/dev/null; then [ -n "$(find "$VERROU" -maxdepth 0 -mmin 
 trap 'rmdir "$VERROU" 2>/dev/null' EXIT
 # un relevé attend encore d'être publié : on le laisse passer d'abord
 if [ -f "$SORTIE/essm-scores.tgz" ]; then dit "relevé précédent pas encore publié"; "$A/bin/essm-publier.sh"; exit 0; fi
-git -C "$DEPOT" fetch -q origin 2>>"$SORTIE/scores.log" && git -C "$DEPOT" checkout -q -B main origin/main && git -C "$DEPOT" reset -q --hard origin/main && git -C "$DEPOT" clean -qfd site || { dit "GitHub injoignable"; exit 0; }
+# le relevé précédent a laissé ses fichiers dans la copie de travail : on repart toujours du dépôt
+git -C "$DEPOT" fetch -q origin 2>>"$SORTIE/scores.log" || { dit "GitHub injoignable"; exit 0; }
+git -C "$DEPOT" reset -q --hard && git -C "$DEPOT" clean -qfd site && git -C "$DEPOT" checkout -q -B main origin/main 2>>"$SORTIE/scores.log" || { dit "copie de travail inutilisable"; exit 1; }
 dit "$(node "$DEPOT/site/outils/scores-local.mjs" --sortie "$SORTIE" ${OPTIONS[@]+"${OPTIONS[@]}"} 2>&1 | tr '\n' ' ' | cut -c1-900)"
 [ -f "$SORTIE/essm-scores.tgz" ] && "$A/bin/essm-publier.sh"
 tail -n 3000 "$SORTIE/scores.log" >"$SORTIE/.log" && mv "$SORTIE/.log" "$SORTIE/scores.log"
