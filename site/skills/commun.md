@@ -8,9 +8,9 @@ Ces consignes complètent les skills enregistrées et l'emportent en cas d'écar
 
 L'administration permet des plages différentes selon le jour ; la tâche planifiée se réveille donc parfois hors plage. Juste après le clone : `db_get planning/<tache>`, puis `python3 site/outils/planning.py permis '<le contenu de plages, en JSON>'`. Réponse « NON » : arrête-toi tout de suite, sans rien écrire au journal. Exception : le message contient « Lancement manuel », dans ce cas continue.
 
-## Ensuite, l'accès au dossier du Mac mini (tâches planifiées)
+## Ensuite, le dossier du Mac mini (tâches planifiées)
 
-`db_get etat/depot-<tache>` : si `ok` vaut `true`, passe à la suite. Sinon, essaie une fois : écris une ligne avec la date dans `/mnt/user-data/outputs/acces-<tache>.txt`, `get_device_info`, puis `device_commit_files` vers `<dossier essm-sortie>/acces-<tache>.txt` avec `force = true` (voir « Publier »). Note le résultat : `db_write` op `set`, path `etat/depot-<tache>`, data `{"ok": true|false, "le": "<ISO UTC>", "detail": "<message exact en cas d'échec>"}`, avec `ifVersion` si le document existe. Un échec n'empêche pas la suite du passage. Si un dépôt échoue plus tard, remets `ok` à `false`.
+`get_device_info` (lecture seule) : le dossier qui finit par `essm-sortie` est-il dans `connectedFolders` ? Note-le dans la base : `db_write` op `set`, path `etat/depot-<tache>`, data `{"vu": true|false, "le": "<ISO UTC>", "detail": ""}`, avec `ifVersion` si le document existe déjà ; n'écris que si `vu` a changé ou si le document date de plus d'un jour. N'écris aucun fichier d'essai. Quand un vrai dépôt échoue, recopie le message d'erreur exact dans `detail` : c'est lui qui permet de comprendre.
 
 ## Scores : le Mac mini s'en charge
 
