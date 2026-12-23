@@ -65,7 +65,11 @@ for(const n of [...COMP,...Object.keys(NOM)]){
   code+=`C[${JSON.stringify(n)}]=(()=>{${js}\nComponent.gabarit=s=>${noeuds(dom.children,{paresse:!['Entete','Haut'].includes(n)&&!n.startsWith('Actu-')})};return Component})();\n`;
 }
 fs.writeFileSync(FAB+'composants.js',code);
+// l'affiche 3D (three.js) est un fichier à part, chargé seulement quand le haut de page montre le prochain match
+await esbuild.build({entryPoints:[SRC+'affiche3d.js'],bundle:true,minify:true,format:'iife',target:['es2020'],charset:'utf8',outfile:OUT+'affiche3d.js',legalComments:'inline',logLevel:'warning'});
+const F3D='affiche3d.js?v='+crypto.createHash('sha256').update(fs.readFileSync(OUT+'affiche3d.js')).digest('hex').slice(0,8);
 fs.writeFileSync(FAB+'client.js',`import {h,render} from 'preact';import {C} from './composants.js';
+if(window.ESSM)window.ESSM.fichier3d='${F3D}';
 const el=document.getElementById('site');if(el&&window.ESSM&&window.ESSM.pret)render(h(C[el.dataset.page]),el);\n`);
 fs.writeFileSync(FAB+'serveur.js',`export {C} from './composants.js';export {h} from 'preact';export {renderToString} from 'preact-render-to-string';\n`);
 await esbuild.build({entryPoints:[FAB+'client.js'],bundle:true,minify:true,format:'iife',target:['es2019'],charset:'utf8',outfile:OUT+'site.js',legalComments:'inline',logLevel:'warning'});

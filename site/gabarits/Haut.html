@@ -28,11 +28,13 @@ body{margin:0;background:#0A120E}
 <div class="sce">
 <sc-if value="{{ u.img }}" hint-placeholder-val="{{ false }}"><img class="suj" src="{{ u.img }}" alt="{{ u.alt }}" style="z-index: 1; --h: {{ u.h }}; --hm: {{ u.hm }}"></sc-if>
 <sc-if value="{{ u.img2 }}" hint-placeholder-val="{{ false }}"><img class="suj" src="{{ u.img2 }}" alt="" style="z-index: 3; --h: {{ u.h }}; --hm: {{ u.hm }}"></sc-if>
-<sc-if value="{{ u.duel }}" hint-placeholder-val="{{ false }}"><div class="duo"><sc-for list="{{ u.duel }}" as="e" hint-placeholder-count="2">
+<sc-if value="{{ u.duel }}" hint-placeholder-val="{{ false }}"><div class="d3" aria-hidden="true" ref="{{ scene }}"></div><div class="duo"><sc-for list="{{ u.duel }}" as="e" hint-placeholder-count="2">
 <sc-if value="{{ e.vs }}" hint-placeholder-val="{{ false }}"><span class="d" style="font-size: clamp(38px, 6vw, 96px); line-height: 1">vs</span></sc-if>
 <sc-if value="{{ e.nous }}" hint-placeholder-val="{{ false }}"><img class="lo" src="{{ e.logo }}" alt="{{ e.alt }}"></sc-if>
 <sc-if value="{{ e.eux }}" hint-placeholder-val="{{ false }}"><span class="ca d"><sc-if value="{{ e.logo }}" hint-placeholder-val="{{ false }}"><img src="{{ e.logo }}" alt="{{ e.alt }}"></sc-if><sc-if value="{{ e.sigle }}" hint-placeholder-val="{{ false }}">{{ e.sigle }}</sc-if></span></sc-if>
-</sc-for></div></sc-if>
+</sc-for></div>
+<p class="qd d"><span>{{ u.jour }}</span><span class="o">{{ u.heure }}</span></p>
+<sc-if value="{{ en3d }}" hint-placeholder-val="{{ false }}"><button class="rond p3" type="button" aria-label="{{ pauseNom }}" onClick="{{ pause }}"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="{{ pauseIcone }}"/></svg></button></sc-if></sc-if>
 </div>
 </div>
 <h1 class="ti" style="position: relative; z-index: 2; margin-top: -.3em; text-align: center; line-height: .92; letter-spacing: -.005em; white-space: nowrap; --k: {{ u.k }}; --km: {{ u.km }}">{{ u.l1 }} <br>{{ u.l2 }}</h1>
@@ -60,14 +62,24 @@ body{margin:0;background:#0A120E}
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"visuel": {"editor": "enum", "options": ["auto", "equipe", "match", "victoire", "tribune", "sport-sante"], "default": "auto", "tsType": "string"}, "$preview": {"width": 1440, "height": 960}}'>
 class Component extends DCLogic {
-  state = { now: Date.now() };
+  state = { now: Date.now(), en3d: false, arret: false };
+  /* l'affiche du match passe en 3D quand l'appareil le permet (affiche3d.js) ; sinon les logos restent à plat */
+  scene = (el) => {
+    if (this.a3) { const a = this.a3; this.a3 = null; a.stop(); }
+    const E = window.ESSM; this.el3 = el;
+    if (el && E && E.affiche3d) this.a3 = E.affiche3d(el, (oui) => { if (this.el3 === el) this.setState({ en3d: oui, arret: false }); });
+  };
+  pause = () => { const arret = !this.state.arret; if (this.a3) this.a3.pause(arret); this.setState({ arret }); };
   componentDidMount() { this.timer = setInterval(() => this.setState({ now: Date.now() }), 1000); }
+  componentDidUpdate() { if (this.el3 && this.duel && this.duel !== this.duel3) { const premier = !this.duel3; this.duel3 = this.duel; if (!premier) this.scene(this.el3); } }
   componentWillUnmount() { clearInterval(this.timer); }
   renderVals() {
     const E = window.ESSM, t = this.state.now;
     if (!E || !E.pret) return { u: { l1: 'Contre vents', l2: 'et marées', k: 1, km: 1 }, prochain: [], countdown: '' };
     const p = E.aVenir('pnm', t)[0];
-    return { u: E.hautDePage(t, this.props.visuel ?? 'auto'), prochain: p ? [E.carte(p)] : [], countdown: p ? E.rebours(E.debut(p), t) : '' };
+    const u = E.hautDePage(t, this.props.visuel ?? 'auto'), arret = this.state.arret;
+    this.duel = u.duel ? u.duel.map((x) => x.alt).join('|') : '';
+    return { u, scene: this.scene, en3d: this.state.en3d && !!u.duel, pause: this.pause, pauseNom: arret ? 'Relancer l\'animation' : 'Arrêter l\'animation', pauseIcone: arret ? 'M7 4l13 8-13 8z' : 'M6 4h4v16H6zM14 4h4v16h-4z', prochain: p ? [E.carte(p)] : [], countdown: p ? E.rebours(E.debut(p), t) : '' };
   }
 }
 </script>

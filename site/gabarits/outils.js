@@ -68,12 +68,26 @@
       u.l2 = m.dom ? (/Chaudron/.test(s) ? 'Chaudron' : s.replace(/^Salle /, '').replace(/^Georges-/, '')) : m.ville;
       var nous = { logo: LOGO, nous: true, eux: false, alt: 'ESSM Le Portel' }, eux = { logo: m.logo || '', sigle: m.logo ? '' : m.ini, nous: false, eux: true, alt: m.adv };
       u.duel = [m.dom ? nous : eux, m.dom ? eux : nous]; u.duel[1].vs = true;
+      u.jour = E.dateLongue(m.d); u.heure = E.heure(m.h) || 'Horaire à venir'; u.sous = [nom, s.replace(/^S(?=alle )/, 's'), m.dom ? '' : m.ville].filter(Boolean).join(', ').replace(/(\S)-(?=\S)/g, '$1\u2060-\u2060');
     }
     if (id === 'victoire') { u.l1 = 'Victoire'; u.l2 = g.s + '\u2060-\u2060' + g.r; u.sous = nom + ', contre ' + g.adv + ', le ' + E.dateLongue(g.d).toLowerCase().split(' ').slice(1).join(' '); }
     if (id === 'tribune') { var p = E.aVenir(H.equipe, t).filter(function (x) { return x.dom; })[0]; if (p) u.sous = 'Prochain match à la maison\u00a0: ' + E.dateLongue(p.d).toLowerCase() + ' à ' + E.heure(p.h) + ', ' + p.salle.replace(/^S/, 's'); }
     var L = (u.l1 + ' ' + u.l2).replace(/\u2060/g, '').length, l = Math.max(u.l1.length, u.l2.replace(/\u2060/g, '').length);
     u.k = Math.min(1.2, 22 / L).toFixed(3); u.km = Math.min(1.1, 12 / l).toFixed(3);
     return u;
+  };
+  /* l'affiche en 3D : pas de 3D si la personne limite les animations, économise ses données ou n'a pas WebGL */
+  E.affiche3d = function (el, suivi) {
+    var c = navigator.connection, plat = el.nextElementSibling;
+    if (!E.fichier3d || !plat || !window.WebGL2RenderingContext || matchMedia('(prefers-reduced-motion: reduce)').matches || (c && c.saveData)) return null;
+    var a = null, fini = false, arret = false, va = function () { if (!fini && !a) { a = E.scene3d(el, plat, suivi); a.pause(arret); } };
+    if (E.scene3d) va();
+    else {
+      var s = document.getElementById('affiche3d');
+      if (!s) { s = document.createElement('script'); s.id = 'affiche3d'; s.src = E.fichier3d; document.head.appendChild(s); }
+      s.addEventListener('load', va);
+    }
+    return { stop: function () { fini = true; if (a) a.stop(); }, pause: function (v) { arret = v; if (a) a.pause(v); } };
   };
   /* la phrase de l'accueil sur la poule haute */
   E.resteHaute = function () {

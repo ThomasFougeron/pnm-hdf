@@ -8,6 +8,10 @@ Ces consignes complètent les skills enregistrées et l'emportent en cas d'écar
 
 L'administration permet des plages différentes selon le jour ; la tâche planifiée se réveille donc parfois hors plage. Juste après le clone : `db_get planning/<tache>`, puis `python3 site/outils/planning.py permis '<le contenu de plages, en JSON>'`. Réponse « NON » : arrête-toi tout de suite, sans rien écrire au journal. Exception : le message contient « Lancement manuel », dans ce cas continue.
 
+## Ensuite, l'accès au dossier du Mac mini (tâches planifiées)
+
+`db_get etat/depot-<tache>` : si `ok` vaut `true`, passe à la suite. Sinon, essaie une fois : écris une ligne avec la date dans `/mnt/user-data/outputs/acces-<tache>.txt`, `get_device_info`, puis `device_commit_files` vers `<dossier essm-sortie>/acces-<tache>.txt` avec `force = true` (voir « Publier »). Note le résultat : `db_write` op `set`, path `etat/depot-<tache>`, data `{"ok": true|false, "le": "<ISO UTC>", "detail": "<message exact en cas d'échec>"}`, avec `ifVersion` si le document existe. Un échec n'empêche pas la suite du passage. Si un dépôt échoue plus tard, remets `ok` à `false`.
+
 ## Scores : le Mac mini s'en charge
 
 Le Mac mini relève la FFBB lui-même (`site/mac-mini/essm-scores.sh`, `site/outils/scores-local.mjs`), selon `site/donnees/planning.json`. La tâche `essm-scores` reste le secours : lancement manuel, ou relevé local en panne.
