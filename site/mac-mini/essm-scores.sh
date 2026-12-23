@@ -5,10 +5,16 @@
 set -uo pipefail
 export PATH="/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin" LANG=fr_FR.UTF-8 LC_ALL=fr_FR.UTF-8 PYTHONDONTWRITEBYTECODE=1
 A="$HOME/Agents"; SORTIE="$A/essm-sortie"; DEPOT="$A/essm-releve"; ETAT="$SORTIE/scores-etat.json"; VERROU="$SORTIE/.verrou-scores"; OPTIONS=()
-if [ "${1:-}" = "maintenant" ]; then OPTIONS=(--complet); else python3 "$A/essm-site/site/outils/planning.py" du scores "$ETAT" 2>/dev/null || exit 0; fi
+dit() { echo "$(date '+%Y-%m-%d %H:%M:%S') $*" >>"$SORTIE/scores.log"; }
+if [ "${1:-}" = "maintenant" ]; then OPTIONS=(--complet)
+else
+  ERR=$(python3 "$A/essm-site/site/outils/planning.py" du scores "$ETAT" 2>&1); C=$?
+  [ "$C" = 3 ] && exit 0
+  # planning illisible : on le dit dans le journal, une fois par heure
+  if [ "$C" != 0 ]; then [ -n "$(find "$SORTIE/.planning-ko" -mmin -60 2>/dev/null)" ] || { dit "PLANNING ILLISIBLE : $(echo "$ERR" | tail -1)"; touch "$SORTIE/.planning-ko"; }; exit 1; fi
+fi
 if ! mkdir "$VERROU" 2>/dev/null; then [ -n "$(find "$VERROU" -maxdepth 0 -mmin +20 2>/dev/null)" ] || exit 0; fi
 trap 'rmdir "$VERROU" 2>/dev/null' EXIT
-dit() { echo "$(date '+%Y-%m-%d %H:%M:%S') $*" >>"$SORTIE/scores.log"; }
 # un relevé attend encore d'être publié : on le laisse passer d'abord
 if [ -f "$SORTIE/essm-scores.tgz" ]; then dit "relevé précédent pas encore publié"; "$A/bin/essm-publier.sh"; exit 0; fi
 git -C "$DEPOT" fetch -q origin 2>>"$SORTIE/scores.log" && git -C "$DEPOT" checkout -q -B main origin/main && git -C "$DEPOT" reset -q --hard origin/main && git -C "$DEPOT" clean -qfd site || { dit "GitHub injoignable"; exit 0; }

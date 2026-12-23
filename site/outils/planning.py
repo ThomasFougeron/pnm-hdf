@@ -2,13 +2,14 @@
 """Planning des mises à jour automatiques, réglé dans l'administration.
 
 Une plage = {"jours": [6], "de": "10:00", "a": "20:00", "toutes": 60}   jours : 0 dimanche … 6 samedi ; « toutes » en minutes, 0 = une seule fois à l'heure « de ».
-  python3 site/outils/planning.py du scores <etat.json>          code 0 si un passage est dû maintenant (relevé local du Mac mini)
+  python3 site/outils/planning.py du scores <etat.json>          code 0 si un passage est dû maintenant, 3 sinon (relevé local du Mac mini)
   python3 site/outils/planning.py permis '<plages en JSON>'      dit OUI ou NON pour l'heure en cours (tâches Claude, à l'heure près)
 """
 import json, os, re, sys
 from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 PARIS = ZoneInfo('Europe/Paris'); ICI = os.path.dirname(os.path.abspath(__file__)); FICHIER = os.path.join(ICI, '..', 'donnees', 'planning.json')
+date_iso = lambda s: datetime.fromisoformat(re.sub(r'(\.\d+)?Z$', '+00:00', s))  # Python 3.9 ne lit pas le « Z » final
 minutes = lambda h: int(h[:2]) * 60 + int(h[3:5])
 
 
@@ -49,8 +50,8 @@ if __name__ == '__main__':
     if sys.argv[1] == 'du':
         try: e = json.load(open(sys.argv[3]))
         except Exception: e = {}
-        if e.get('pause') and datetime.fromisoformat(e['pause']) > m: sys.exit(1)
-        o = du(json.load(open(FICHIER, encoding='utf-8')), sys.argv[2], m, datetime.fromisoformat(e['dernier']) if e.get('dernier') else None)
-        sys.exit(0 if o else 1)
+        if e.get('pause') and date_iso(e['pause']) > m: sys.exit(3)
+        o = du(json.load(open(FICHIER, encoding='utf-8')), sys.argv[2], m, date_iso(e['dernier']) if e.get('dernier') else None)
+        sys.exit(0 if o else 3)
     if sys.argv[1] == 'permis':
         print('OUI' if m.hour in {x // 60 for x in passages(json.loads(sys.argv[2]), (m.weekday() + 1) % 7)} else 'NON')
