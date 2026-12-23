@@ -70,7 +70,10 @@ await esbuild.build({entryPoints:[SRC+'affiche3d.js'],bundle:true,minify:true,fo
 const F3D='affiche3d.js?v='+crypto.createHash('sha256').update(fs.readFileSync(OUT+'affiche3d.js')).digest('hex').slice(0,8);
 fs.writeFileSync(FAB+'client.js',`import {h,render} from 'preact';import {C} from './composants.js';
 if(window.ESSM)window.ESSM.fichier3d='${F3D}';
-const el=document.getElementById('site');if(el&&window.ESSM&&window.ESSM.pret)render(h(C[el.dataset.page]),el);\n`);
+const el=document.getElementById('site');if(el&&window.ESSM&&window.ESSM.pret)render(h(C[el.dataset.page]),el);
+/* le navigateur garde une page jusqu'à 10 minutes : si une version plus récente est en ligne, on recharge, une seule fois par version */
+(function(){let t=0;const voir=()=>{if(document.hidden||Date.now()-t<15000)return;t=Date.now();fetch('fraicheur.json?'+t,{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.v||j.v===document.documentElement.dataset.v)return;try{if(sessionStorage.getItem('essm-v')===j.v)return;sessionStorage.setItem('essm-v',j.v)}catch(e){return}return fetch(location.href.split('#')[0],{cache:'reload'}).then(()=>location.reload())}).catch(()=>{})};
+voir();document.addEventListener('visibilitychange',voir);addEventListener('pageshow',e=>{if(e.persisted)voir()})})();\n`);
 fs.writeFileSync(FAB+'serveur.js',`export {C} from './composants.js';export {h} from 'preact';export {renderToString} from 'preact-render-to-string';\n`);
 await esbuild.build({entryPoints:[FAB+'client.js'],bundle:true,minify:true,format:'iife',target:['es2019'],charset:'utf8',outfile:OUT+'site.js',legalComments:'inline',logLevel:'warning'});
 await esbuild.build({entryPoints:[FAB+'serveur.js'],bundle:true,format:'esm',platform:'node',outfile:FAB+'serveur.mjs',logLevel:'warning'});
@@ -90,11 +93,12 @@ const {C,h,renderToString}=await import(pathToFileURL(FAB+'serveur.mjs').href+'?
 const em=f=>f+'?v='+crypto.createHash('sha256').update(fs.readFileSync(OUT+f)).digest('hex').slice(0,8), esc=t=>t.replace(/&(?!\w+;|#)/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
 const actu=n=>ACTUS.find(a=>'Actu-'+a.id===n), eq=n=>D.equipes.find(e=>e.page===n+'.dc.html');
 const DESC={Main:"Le site de l'ESSM Le Portel, club de basket depuis 1920 : matchs, résultats, classements et actualités des onze équipes.",Calendrier:'Tous les matchs à venir des équipes de l’ESSM Le Portel, à domicile et à l’extérieur.',PreNationale:'Le classement de la poule haute de Pré-Nationale et la course à la montée en Nationale 3.',Equipes:'Les onze équipes de l’ESSM Le Portel, du U9 à la Pré-Nationale, le Baby et le Sport Santé.',Actualites:'Les dernières actualités de l’ESSM Le Portel.',Resultats:'Les résultats et les classements de toutes les équipes de l’ESSM Le Portel.',SportSante:'Séances Sport Santé le vendredi de 14h30 à 15h30, salle Georges-Carpentier au Portel.'};
+const VERSION=['site.css','donnees.js','outils.js','site.js'].map(f=>em(f).split('=')[1]).join('-'); fs.writeFileSync(OUT+'fraicheur.json',JSON.stringify({v:VERSION}));
 for(const f of ['partage.jpg','icone.png','icone-180.png']) fs.copyFileSync(SITE+'images/'+f,OUT+'img/'+f);
 for(const [n,f] of Object.entries(NOM)){
   const a=actu(n), e=eq(n), d=DESC[n]||(a?a.chapo.replace(/\*\*|\[|\]\([^)]*\)/g,''):e?`Calendrier, résultats et classement de l’équipe ${e.nom} de l’ESSM Le Portel.`:''), im=a?'img/'+a.image.fichier:'img/partage.jpg';
   const html=`<!doctype html>
-<html lang="fr">
+<html lang="fr" data-v="${VERSION}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">

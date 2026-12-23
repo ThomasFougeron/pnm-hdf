@@ -1,5 +1,5 @@
 #!/bin/bash
-# Publie le nouveau site de l'ESSM (https://www.essm-leportel.fr/nouveau/). Lancé toutes les 5 minutes par launchd sur le Mac mini Agents.
+# Publie le nouveau site de l'ESSM (https://www.essm-leportel.fr/nouveau/). Lancé par launchd sur le Mac mini Agents dès qu'une archive arrive, et toutes les minutes.
 # 1. Prend l'archive déposée par les tâches Claude (~/Agents/essm-sortie/essm-maj.tgz) ou par le relevé des scores du Mac mini (essm-scores.tgz) : données et images seulement.
 # 2. Contrôle les données, ajoute les logos manquants, refabrique le site, le vérifie, puis l'envoie sur GitHub.
 # 3. Refabrique aussi le site quand site/ a changé sur GitHub. Ne touche jamais à la page PNM actuelle (index.html, essm.html, donnees/, outils/).
@@ -20,12 +20,12 @@ refus() { dit "REFUS : $1"; etat refus "$1"; [ -f "$ARCHIVE" ] && mv "$ARCHIVE" 
 # échec : l'archive reste en place et on réessaie ; au troisième échec de suite, elle est mise de côté
 echec() { local n=0; [ -f "$ARCHIVE" ] && { n=$(( $(cat "$SORTIE/.essais" 2>/dev/null || echo 0) + 1 )); echo "$n" >"$SORTIE/.essais"; }; [ "$n" -lt 3 ] || { rm -f "$SORTIE/.essais"; refus "trois échecs de suite, le dernier : $1"; }; dit "ÉCHEC : $1"; etat echec "$1"; g reset -q --hard origin/main; g clean -qfd site nouveau; exit 1; }
 
-g fetch -q origin 2>>"$SORTIE/publication.log" || { dit "GitHub injoignable, nouvel essai dans 5 minutes"; exit 0; }
+g fetch -q origin 2>>"$SORTIE/publication.log" || { dit "GitHub injoignable, nouvel essai dans une minute"; exit 0; }
 g reset -q --hard; g clean -qfd site nouveau; g checkout -q -B main origin/main && g reset -q --hard origin/main || echec "dépôt local inutilisable"
 
 MESSAGE=""
 if [ -f "$ARCHIVE" ]; then
-  t1=$(wc -c <"$ARCHIVE"); sleep 4; t2=$(wc -c <"$ARCHIVE"); [ "$t1" = "$t2" ] || exit 0
+  t1=$(wc -c <"$ARCHIVE"); sleep 2; t2=$(wc -c <"$ARCHIVE"); [ "$t1" = "$t2" ] || exit 0
   [ "$t2" -lt 40000000 ] || refus "archive trop grosse"
   tar -tzf "$ARCHIVE" >"$TMP/liste" 2>/dev/null || refus "archive illisible"
   if grep -Ev '^(base\.txt|message\.txt|site/donnees/[a-z]+\.(txt|json)|site/images/[a-z0-9][a-z0-9-]*\.webp)$' "$TMP/liste" | grep -q .; then refus "l'archive contient autre chose que des données et des images"; fi
@@ -59,7 +59,7 @@ g diff --cached --name-only | grep -Ev '^(site|nouveau)/' | grep -q . && echec "
 if g diff --cached --quiet; then dit "rien à publier"; etat inchange "$VERIF"; [ -f "$ARCHIVE" ] && mv "$ARCHIVE" "$SORTIE/traite-$(date +%Y%m%d-%H%M%S).tgz"; exit 0; fi
 g -c user.name=Claude -c user.email=noreply@anthropic.com commit -q -m "${MESSAGE:-Nouveau site refabriqué}" || echec "enregistrement impossible"
 if ! g push -q origin HEAD:main 2>>"$SORTIE/publication.log"; then
-  g fetch -q origin && g -c user.name=Claude -c user.email=noreply@anthropic.com rebase -q origin/main 2>>"$SORTIE/publication.log" && g push -q origin HEAD:main 2>>"$SORTIE/publication.log" || { g rebase --abort 2>/dev/null; echec "envoi sur GitHub impossible, nouvel essai dans 5 minutes"; }
+  g fetch -q origin && g -c user.name=Claude -c user.email=noreply@anthropic.com rebase -q origin/main 2>>"$SORTIE/publication.log" && g push -q origin HEAD:main 2>>"$SORTIE/publication.log" || { g rebase --abort 2>/dev/null; echec "envoi sur GitHub impossible, nouvel essai dans une minute"; }
 fi
 rm -f "$SORTIE/.essais"; dit "publié : ${MESSAGE:-Nouveau site refabriqué} ($(g rev-parse --short HEAD)) ; $VERIF ; $NEUF"; etat publie "${MESSAGE:-Nouveau site refabriqué} ; $VERIF"
 [ -f "$ARCHIVE" ] && mv "$ARCHIVE" "$SORTIE/traite-$(date +%Y%m%d-%H%M%S).tgz"

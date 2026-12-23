@@ -14,6 +14,10 @@ Les outils `mcp__remote-devices__*` arrivent parfois une ou deux minutes après 
 
 `get_device_info` (lecture seule) : le dossier qui finit par `essm-sortie` est-il dans `connectedFolders` ? Note-le dans la base : `db_write` op `set`, path `etat/depot-<tache>`, data `{"vu": true|false, "le": "<ISO UTC>", "essais": <nombre de ToolSearch>, "lancement": "programmé|manuel", "detail": ""}`, avec `ifVersion` si le document existe déjà ; écris-le à chaque passage. N'écris aucun fichier d'essai. Quand un vrai dépôt échoue, recopie le message d'erreur exact dans `detail` : c'est lui qui permet de comprendre.
 
+## Lancement manuel de la tâche `site`
+
+Quelqu'un attend devant l'écran. Fais seulement la partie 1 de `essm-site` (réglages), le plus vite possible : clone avec `--depth 50`, lectures de la base en une seule fois, outils du Mac mini cherchés dès le début, dépôt, constat, `etat/site`, journal. Saute la partie 2 (contrôle, WebFetch, liste des matchs, ménage) : le passage du matin s'en charge.
+
 ## Scores : le Mac mini s'en charge
 
 Le Mac mini relève la FFBB lui-même (`site/mac-mini/essm-scores.sh`, `site/outils/scores-local.mjs`), selon `site/donnees/planning.json`. La tâche `essm-scores` reste le secours : lancement manuel, ou relevé local en panne.
@@ -38,10 +42,10 @@ Ferme tes onglets à la fin.
 ## Publier
 
 1. `python3 site/outils/depot.py archive --message "<ce qui change, en français, moins de 120 caractères>" --sortie /mnt/user-data/outputs/essm-maj.tgz`. S'il répond « RIEN », il n'y a rien à publier. S'il répond « ARRÊT », corrige ou arrête-toi, ne contourne pas.
-2. Tâche planifiée : ToolSearch `select:mcp__remote-devices__get_device_info,mcp__remote-devices__device_commit_files`. `get_device_info`, repère dans `connectedFolders` le dossier qui finit par `essm-sortie`, puis `device_commit_files` avec `files = [{"stagedPath": "/mnt/user-data/outputs/essm-maj.tgz", "devicePath": "<ce dossier>/essm-maj.tgz"}]` et `force = true`. Si le fichier n'est pas encore lisible, attends 10 secondes et réessaie une fois. Le Mac mini contrôle, fabrique le site et l'envoie sur GitHub dans les 5 minutes.
+2. Tâche planifiée : ToolSearch `select:mcp__remote-devices__get_device_info,mcp__remote-devices__device_commit_files`. `get_device_info`, repère dans `connectedFolders` le dossier qui finit par `essm-sortie`, puis `device_commit_files` avec `files = [{"stagedPath": "/mnt/user-data/outputs/essm-maj.tgz", "devicePath": "<ce dossier>/essm-maj.tgz"}]` et `force = true`. Si le fichier n'est pas encore lisible, attends 10 secondes et réessaie une fois. Le Mac mini réagit à l'arrivée du fichier : il contrôle, fabrique le site et l'envoie sur GitHub en une minute environ.
    Dossier absent : ne cherche pas d'autre chemin, note l'erreur au journal.
    En conversation avec Thomas, sans ce dossier : `add_repo` (accès push), valide `site/` sur `main` et pousse ; le Mac mini refabrique le site tout seul.
-3. Vérifie : attends 7 minutes au plus (plusieurs `sleep 110`), puis `git fetch -q origin && git log -3 --format='%h %s' origin/main`. Ton message apparaît : c'est en ligne. Sinon écris « déposé, publication pas encore constatée ».
+3. Vérifie toutes les 10 secondes, 6 minutes au plus (`for i in $(seq 1 11); do sleep 10; git fetch -q origin; git log -5 --format=%s origin/main | grep -qF "<message>" && break; done`, à relancer si besoin). Ton message apparaît : c'est en ligne. Sinon écris « déposé, publication pas encore constatée ».
 
 ## Journal et état (base de l'administration)
 

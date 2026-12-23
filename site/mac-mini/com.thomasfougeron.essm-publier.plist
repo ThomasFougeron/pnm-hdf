@@ -5,7 +5,9 @@
   <key>Label</key><string>com.thomasfougeron.essm-publier</string>
   <key>ProgramArguments</key>
   <array><string>/bin/bash</string><string>/Users/agents/Agents/bin/essm-publier.sh</string></array>
-  <key>StartInterval</key><integer>300</integer>
+  <key>StartInterval</key><integer>60</integer>
+  <key>WatchPaths</key>
+  <array><string>/Users/agents/Agents/essm-sortie/essm-maj.tgz</string><string>/Users/agents/Agents/essm-sortie/essm-scores.tgz</string></array>
   <key>RunAtLoad</key><true/>
   <key>StandardOutPath</key><string>/Users/agents/Agents/essm-sortie/launchd.log</string>
   <key>StandardErrorPath</key><string>/Users/agents/Agents/essm-sortie/launchd.log</string>
