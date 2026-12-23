@@ -8,6 +8,8 @@ Horaires de départ, réglables dans l'administration (heure de Paris).
 | ESSM – Actualités Facebook | essm-actus | tous les jours, 20h07 | `CRON_TZ=Europe/Paris 7 20 * * *` |
 | ESSM – Réglages et contrôle | essm-site | tous les jours, 7h23 | `CRON_TZ=Europe/Paris 23 7 * * *` |
 
+Depuis le 23/12/2026, les horaires se règlent par plages (jour, de, à, fréquence) dans l'administration. Les scores sont relevés par le Mac mini lui-même (`site/mac-mini/essm-scores.sh`, launchd, sans Claude) ; la tâche « Scores et classements » reste le secours.
+
 Texte commun à chaque tâche, `<skill>` étant à remplacer :
 
 > Tâche planifiée pour Thomas Fougeron, vice-président de l'ESSM Le Portel : entretenir le site du club, https://www.essm-leportel.fr/nouveau/. Réponds en français, court. Personne n'est là pour répondre.
