@@ -136,5 +136,5 @@ window.ESSM.scene3d=function(hote,plat,suivi,choc){
     S.rendu.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();stop()});
     if(force)window.ESSM.pose3d=x=>{t=x;const r=S.poser(x);if(r.n>chocs){chocs=r.n;if(choc)choc()}return S.objets.map(o=>[o.position.x,o.position.y,o.position.z,o.rotation.x,o.rotation.y,o.rotation.z,o.scale.x])};
   }).catch(e=>{console.warn('affiche 3D :',e&&e.message);stop()});
-  return{stop,changer(){if(S&&!fin)S.changer().then(()=>{if(!fin&&!id)S.poser(t)}).catch(()=>{})},pause(v){pause=v||(force&&window.ESSM.force3d!=='joue');relancer()}};
+  return{stop,changer(){if(S&&!fin)S.changer().then(()=>{if(!fin&&!id)S.poser(t)}).catch(()=>{})},debut(){t=0;chocs=0;repos=false;this.changer()},pause(v){pause=v||(force&&window.ESSM.force3d!=='joue');relancer()}};
 };

@@ -56,7 +56,7 @@
   /* un match choisi dans l'administration : par son numéro FFBB, sinon par l'adversaire */
   function choisi(id, x, t) {
     var l = E.aVenir(id, t);
-    return l.filter(function (m) { return m.n === x.n; }).concat(l.filter(function (m) { return m.adv === x.adv && Math.abs(jour(m.d) - jour(x.d)) < 40 * 864e5; })).slice(0, 1);
+    return l.filter(function (m) { return m.n === x.n; }).concat(l.filter(function (m) { return m.adv === x.adv && Math.abs(jour(m.d) - jour(x.d)) < 10 * 864e5; })).slice(0, 1);
   }
   function scenes(visuel, equipe, match, t) {
     if (visuel === 'match') return (match ? choisi(equipe, match, t) : aLaffiche(equipe, t)).map(function (m) { return { id: 'match', m: m }; });
@@ -67,10 +67,11 @@
   E.scenesDuHaut = function (t, force) {
     var H = E.haut, d = parisien(t), l = [], defaut = [{ id: H.defaut }];
     if (force && force !== 'auto') { l = scenes(force, H.equipe, null, t); return l.length ? l : defaut; }
-    var P = H.campagnes.filter(function (x) { return x.debut <= d && d <= x.fin; }), S = P.map(function (x) { return scenes(x.visuel, x.equipe || H.equipe, x.match, t); });
-    P.forEach(function (x, i) { if (x.visuel === 'match') S[i].forEach(function (y) { if (!l.some(function (z) { return z.m === y.m; })) l.push(y); }); });
-    if (l.length) return l.sort(function (a, b) { return E.debut(a.m) - E.debut(b.m); });   /* 1. les matchs programmés passent devant tout */
-    l = S.filter(function (y) { return y.length; })[0]; if (l) return l;                    /*    puis les autres périodes programmées */
+    /* 1. ce qui est programmé à ces dates passe devant ; si plusieurs choses se chevauchent, elles passent toutes à tour de rôle, les matchs d'abord */
+    H.campagnes.forEach(function (x) {
+      if (x.debut <= d && d <= x.fin) scenes(x.visuel, x.equipe || H.equipe, x.match, t).forEach(function (y) { if (!l.some(function (z) { return z.id === y.id && z.m === y.m && z.g === y.g; })) l.push(y); });
+    });
+    if (l.length) return l.sort(function (a, b) { return (a.m ? E.debut(a.m) : 9e15) - (b.m ? E.debut(b.m) : 9e15); });
     if (H.mode && H.mode !== 'auto') { l = scenes(H.mode, H.equipe, null, t); return l.length ? l : defaut; }   /* 2. le choix fait à la main dans l'administration */
     var eq = H.equipe === 'toutes' ? 'pnm' : H.equipe, j = E.resultats.filter(function (r) { return r.t === eq; }).sort(function (a, b) { return b.d.localeCompare(a.d); })[0];
     if (j && j.s > j.r && d <= plusTard(j.d, H.joursVictoire)) return [{ id: 'victoire', g: j }];   /* 3. dans les jours qui suivent une victoire */
@@ -82,9 +83,8 @@
     if (!m.dom) return ['Cap sur', m.ville];
     return /Chaudron/.test(s) ? ['Tous au', 'Chaudron'] : ['Tous à', s.replace(/^Salle /, '').replace(/^Georges-/, '') || 'Carpentier'];
   }
-  E.hautDePage = function (t, force, tour) {
-    var H = E.haut, L0 = E.scenesDuHaut(t, force), sc = L0[(tour || 0) % L0.length], id = sc.id, m = sc.m, g = sc.g;
-    var u = Object.assign({ id: id, total: L0.length, logos: L0.map(function (x) { return x.m ? x.m.logo : ''; }).filter(Boolean), sous: '', bouton: '', lien: '', img: '', img2: '', alt: '', h: 1, hm: 1 }, H.visuels[id]);
+  function vue(sc, t) {
+    var H = E.haut, id = sc.id, m = sc.m, g = sc.g, u = Object.assign({ id: id, sous: '', bouton: '', lien: '', img: '', img2: '', alt: '', h: 1, hm: 1 }, H.visuels[id]);
     if (id === 'match') {
       var ti = titre(m); u.l1 = ti[0]; u.l2 = ti[1];
       var nous = { logo: LOGO, nous: true, eux: false, alt: 'ESSM Le Portel' }, eux = { logo: m.logo || '', sigle: m.logo ? '' : m.ini, nous: false, eux: true, alt: m.adv };
@@ -92,11 +92,20 @@
       u.jour = E.dateLongue(m.d); u.heure = E.heure(m.h) || 'Horaire à venir'; u.cat = E.equipe(m.t).nom;
     }
     if (id === 'victoire') { u.l1 = 'Victoire'; u.l2 = g.s + '\u2060-\u2060' + g.r; if (g.t !== 'pnm') { u.bouton = "La page de l'équipe"; u.lien = E.equipe(g.t).page; } u.sous = E.equipe(g.t).nom + ', contre ' + g.adv + ', le ' + E.dateLongue(g.d).toLowerCase().split(' ').slice(1).join(' '); }
-    if (id === 'tribune') { var p = E.aVenir(H.equipe, t).filter(function (x) { return x.dom; })[0]; if (p) u.sous = 'Prochain match à la maison\u00a0: ' + E.dateLongue(p.d).toLowerCase() + ' à ' + E.heure(p.h) + ', ' + p.salle.replace(/^S/, 's'); }
-    /* la taille du titre ; la même pour tous les matchs qui se succèdent, sinon la page bougerait à chaque changement */
-    var T = id === 'match' ? L0.map(function (x) { return titre(x.m); }) : [[u.l1, u.l2.replace(/\u2060/g, '')]];
-    u.k = Math.min.apply(null, T.map(function (x) { return Math.min(1.2, 22 / (x[0] + ' ' + x[1]).length); })).toFixed(3);
-    u.km = Math.min.apply(null, T.map(function (x) { return Math.min(1.1, 12 / Math.max(x[0].length, x[1].length)); })).toFixed(3);
+    if (id === 'tribune') { var p = E.aVenir('pnm', t).filter(function (x) { return x.dom; })[0]; if (p) u.sous = 'Prochain match à la maison\u00a0: ' + E.dateLongue(p.d).toLowerCase() + ' à ' + E.heure(p.h) + ', ' + p.salle.replace(/^S/, 's'); }
+    return u;
+  }
+  /* tour : le numéro de la scène à montrer quand plusieurs se succèdent */
+  E.hautDePage = function (t, force, tour) {
+    var L = E.scenesDuHaut(t, force).map(function (x) { return vue(x, t); }), n = (tour || 0) % L.length, u = Object.assign({}, L[n]);
+    var mots = L.map(function (x) { return [x.l1, x.l2.replace(/\u2060/g, '')]; }), min = function (f) { return Math.min.apply(null, mots.map(f)).toFixed(3); };
+    /* même taille de titre et même place pour le texte d'une scène à l'autre, sinon la page bougerait à chaque changement */
+    u.k = min(function (x) { return Math.min(1.2, 22 / (x[0] + ' ' + x[1]).length); });
+    u.km = min(function (x) { return Math.min(1.1, 12 / Math.max(x[0].length, x[1].length)); });
+    u.pieds = L.map(function (x, i) { return { sous: x.sous, bouton: x.bouton, lien: x.lien, cls: i === n ? 'pie' : 'pie nv' }; }).filter(function (x) { return x.sous; });
+    u.total = L.length;
+    u.affiche = L.slice(n).concat(L).filter(function (x) { return x.duel; })[0] || null;
+    u.images = [].concat.apply([], L.map(function (x) { return x.duel ? x.duel.map(function (y) { return y.logo; }) : [x.img, x.img2]; })).filter(Boolean);
     return u;
   };
   /* l'affiche en 3D : pas de 3D si la personne limite les animations, économise ses données ou n'a pas WebGL */
@@ -110,7 +119,7 @@
       if (!s) { s = document.createElement('script'); s.id = 'affiche3d'; s.src = E.fichier3d; document.head.appendChild(s); }
       s.addEventListener('load', va);
     }
-    return { stop: function () { fini = true; if (a) a.stop(); }, changer: function () { if (a) a.changer(); }, pause: function (v) { arret = v; if (a) a.pause(v); } };
+    return { stop: function () { fini = true; if (a) a.stop(); }, changer: function () { if (a) a.changer(); }, debut: function () { if (a) a.debut(); }, pause: function (v) { arret = v; if (a) a.pause(v); } };
   };
   /* la phrase de l'accueil sur la poule haute */
   E.resteHaute = function () {

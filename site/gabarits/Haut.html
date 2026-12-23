@@ -26,20 +26,20 @@ body{margin:0;background:#0A120E}
 <img src="img/club-phare.webp" alt="" style="position: absolute; left: 5%; bottom: 5%; height: 88%; width: auto; opacity: .62; -webkit-mask-image: linear-gradient(#000 88%, transparent 100%); mask-image: linear-gradient(#000 88%, transparent 100%)">
 <img class="vk" src="img/club-viking.webp" alt="" style="position: absolute; right: 0; bottom: 5%; height: 74%; width: auto; opacity: .5; -webkit-mask-image: linear-gradient(#000 70%, transparent 98%); mask-image: linear-gradient(#000 70%, transparent 98%)">
 <div class="sce">
-<sc-if value="{{ u.img }}" hint-placeholder-val="{{ false }}"><img class="suj" src="{{ u.img }}" alt="{{ u.alt }}" style="z-index: 1; --h: {{ u.h }}; --hm: {{ u.hm }}"></sc-if>
-<sc-if value="{{ u.img2 }}" hint-placeholder-val="{{ false }}"><img class="suj" src="{{ u.img2 }}" alt="" style="z-index: 3; --h: {{ u.h }}; --hm: {{ u.hm }}"></sc-if>
-<sc-if value="{{ u.duel }}" hint-placeholder-val="{{ false }}"><div class="d3" aria-hidden="true" ref="{{ scene }}"></div><div class="duo"><sc-for list="{{ u.duel }}" as="e" hint-placeholder-count="2">
+<sc-if value="{{ u.img }}" hint-placeholder-val="{{ false }}"><img class="{{ suj }}" src="{{ u.img }}" alt="{{ u.alt }}" style="z-index: 1; --h: {{ u.h }}; --hm: {{ u.hm }}"></sc-if>
+<sc-if value="{{ u.img2 }}" hint-placeholder-val="{{ false }}"><img class="{{ suj }}" src="{{ u.img2 }}" alt="" style="z-index: 3; --h: {{ u.h }}; --hm: {{ u.hm }}"></sc-if>
+<sc-if value="{{ a }}" hint-placeholder-val="{{ false }}"><div class="{{ voile }}"><div class="d3" aria-hidden="true" ref="{{ scene }}"></div><div class="duo"><sc-for list="{{ a.duel }}" as="e" hint-placeholder-count="2">
 <sc-if value="{{ e.vs }}" hint-placeholder-val="{{ false }}"><span class="d" style="font-size: clamp(38px, 6vw, 96px); line-height: 1">vs</span></sc-if>
 <sc-if value="{{ e.nous }}" hint-placeholder-val="{{ false }}"><img class="lo" src="{{ e.logo }}" alt="{{ e.alt }}"></sc-if>
 <sc-if value="{{ e.eux }}" hint-placeholder-val="{{ false }}"><span class="ca d"><sc-if value="{{ e.logo }}" hint-placeholder-val="{{ false }}"><img src="{{ e.logo }}" alt="{{ e.alt }}"></sc-if><sc-if value="{{ e.sigle }}" hint-placeholder-val="{{ false }}">{{ e.sigle }}</sc-if></span></sc-if>
 </sc-for></div>
-<p class="qd d"><span class="o c">{{ u.cat }}</span><i></i><span>{{ u.jour }}</span><span class="o">{{ u.heure }}</span></p>
-<sc-if value="{{ bouton }}" hint-placeholder-val="{{ false }}"><button class="rond p3" type="button" aria-label="{{ pauseNom }}" onClick="{{ pause }}"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="{{ pauseIcone }}"/></svg></button></sc-if></sc-if>
+<p class="qd d"><span class="o c">{{ a.cat }}</span><i></i><span>{{ a.jour }}</span><span class="o">{{ a.heure }}</span></p></div></sc-if>
+<sc-if value="{{ bouton }}" hint-placeholder-val="{{ false }}"><button class="rond p3" type="button" aria-label="{{ pauseNom }}" onClick="{{ pause }}"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="{{ pauseIcone }}"/></svg></button></sc-if>
 </div>
 </div>
 <h1 class="ti" style="position: relative; z-index: 2; margin-top: -.3em; text-align: center; line-height: .92; letter-spacing: -.005em; white-space: nowrap; --k: {{ u.k }}; --km: {{ u.km }}">{{ u.l1 }} <br>{{ u.l2 }}</h1>
-<sc-if value="{{ u.sous }}" hint-placeholder-val="{{ false }}"><div style="position: relative; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 14px 24px; padding: 18px 24px 0; text-align: center"><p style="font-size: clamp(18px, 1.5vw, 21px); font-weight: 600; text-wrap: balance">{{ u.sous }}</p>
-<sc-if value="{{ u.bouton }}" hint-placeholder-val="{{ false }}"><a class="btn d" href="{{ u.lien }}">{{ u.bouton }}</a></sc-if></div></sc-if>
+<div class="pies"><sc-for list="{{ u.pieds }}" as="x" hint-placeholder-count="0"><div class="{{ x.cls }}"><p style="font-size: clamp(18px, 1.5vw, 21px); font-weight: 600; text-wrap: balance">{{ x.sous }}</p>
+<sc-if value="{{ x.bouton }}" hint-placeholder-val="{{ false }}"><a class="btn d" href="{{ x.lien }}">{{ x.bouton }}</a></sc-if></div></sc-for></div>
 </section>
 <div style="position: relative; z-index: 5; padding: 0 24px; margin-top: -64px">
 <sc-for list="{{ prochain }}" as="m" hint-placeholder-count="1">
@@ -69,26 +69,37 @@ class Component extends DCLogic {
     if (this.a3) { const a = this.a3; this.a3 = null; a.stop(); }
     const E = window.ESSM; this.el3 = el;
     if (el && E && E.affiche3d) this.a3 = E.affiche3d(el, (oui) => { if (this.el3 === el) this.setState({ en3d: oui, arret: false }); }, this.suivant);
+    if (this.a3 && !this.match) this.a3.pause(true);
   };
-  /* plusieurs matchs à l'affiche : on passe au suivant à chaque choc, ou toutes les 9 secondes quand les logos sont à plat */
-  suivant = () => { if (this.total > 1) this.setState((s) => ({ tour: s.tour + 1 })); };
+  /* plusieurs choses à l'affiche : un match laisse la place au moment du choc, le reste au bout de 9 secondes (comme les matchs, quand les logos sont à plat) */
+  suivant = () => { this.secondes = 0; if (this.total > 1) this.setState((s) => ({ tour: s.tour + 1 })); };
   battre = () => {
     this.setState({ now: Date.now() });
-    if (this.total > 1 && !this.state.en3d && !this.state.arret && ++this.secondes % 9 === 0 && !matchMedia('(prefers-reduced-motion: reduce)').matches) this.suivant();
+    if (this.total > 1 && !(this.match && this.state.en3d) && !this.state.arret && ++this.secondes >= 9 && !matchMedia('(prefers-reduced-motion: reduce)').matches) this.suivant();
   };
-  pause = () => { const arret = !this.state.arret; if (this.a3) this.a3.pause(arret); this.setState({ arret }); };
-  componentDidMount() { this.battements = true; this.duel3 = this.duel; this.timer = setInterval(this.battre, 1000); }
-  componentDidUpdate() { if (this.duel !== this.duel3) { this.duel3 = this.duel; if (this.duel && this.a3) this.a3.changer(); } }
-  componentWillUnmount() { clearInterval(this.timer); }
+  pause = () => { const arret = !this.state.arret; if (this.a3) this.a3.pause(arret || !this.match); this.setState({ arret }); };
+  componentDidMount() { this.monte = true; this.duel3 = this.duel; this.match3 = this.match; this.timer = setInterval(this.battre, 1000); }
+  componentDidUpdate() {
+    const a = this.a3, nouveau = this.duel !== this.duel3, change = this.match !== this.match3;
+    this.duel3 = this.duel; this.match3 = this.match;
+    if (change) {
+      clearTimeout(this.fondu);
+      if (!this.match) this.fondu = setTimeout(() => { if (this.a3 && !this.match) this.a3.pause(true); }, 700);
+      else if (a) { a.debut(); a.pause(this.state.arret); }
+    } else if (nouveau && a) a.changer();
+  }
+  componentWillUnmount() { clearInterval(this.timer); clearTimeout(this.fondu); }
   renderVals() {
     const E = window.ESSM, t = this.state.now;
-    if (!E || !E.pret) return { u: { l1: 'Contre vents', l2: 'et marées', k: 1, km: 1 }, prochain: [], countdown: '' };
+    if (!E || !E.pret) return { u: { l1: 'Contre vents', l2: 'et marées', k: 1, km: 1, pieds: [] }, prochain: [], countdown: '' };
     const p = E.aVenir('pnm', t)[0];
     const u = E.hautDePage(t, this.props.visuel ?? 'auto', this.state.tour), arret = this.state.arret;
-    this.duel = u.duel ? u.duel.map((x) => x.alt).join('|') : '';
+    this.match = !!u.duel; if (this.match) this.derniere = u;
+    const a = u.affiche && (this.match ? u : this.derniere || u.affiche);   /* pendant le fondu, l'affiche garde le match qui s'en va */
+    this.duel = a ? a.duel.map((x) => x.alt).join('|') : '';
     this.total = u.total;
-    if (this.state.en3d && u.total > 1 && this.charges !== u.logos.join()) { this.charges = u.logos.join(); u.logos.forEach((x) => { new Image().src = x; }); }
-    return { u, scene: this.scene, bouton: !!u.duel && (this.state.en3d || (this.battements && u.total > 1)), pause: this.pause, pauseNom: arret ? 'Relancer l\'animation' : 'Arrêter l\'animation', pauseIcone: arret ? 'M7 4l13 8-13 8z' : 'M6 4h4v16H6zM14 4h4v16h-4z', prochain: p ? [E.carte(p)] : [], countdown: p ? E.rebours(E.debut(p), t) : '' };
+    if (this.monte && u.total > 1 && this.charges !== u.images.join()) { this.charges = u.images.join(); u.images.forEach((x) => { new Image().src = x; }); }
+    return { u, a, voile: this.match ? 'mx' : 'mx off', suj: this.state.tour ? 'suj vi' : 'suj', scene: this.scene, bouton: (this.match && this.state.en3d) || (!!this.monte && u.total > 1), pause: this.pause, pauseNom: arret ? 'Relancer l\'animation' : 'Arrêter l\'animation', pauseIcone: arret ? 'M7 4l13 8-13 8z' : 'M6 4h4v16H6zM14 4h4v16h-4z', prochain: p ? [E.carte(p)] : [], countdown: p ? E.rebours(E.debut(p), t) : '' };
   }
 }
 </script>
