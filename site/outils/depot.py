@@ -3,9 +3,10 @@
 À lancer depuis la racine du clone. Rien n'est envoyé : la publication se fait sur le Mac mini.
 
   python3 site/outils/depot.py scores --modifs diff.txt --base <empreinte> --fin <empreinte> --maj <date ISO du relevé>
+  python3 site/outils/depot.py releve --lignes <fichier> --fin <empreinte> --maj <date> [--complet]      (appelé par scores-local.mjs)
   python3 site/outils/depot.py actu --fiche fiche.json [--image fichier.webp] [--galerie a.webp b.webp]
   python3 site/outils/depot.py connues                                (actualités déjà traitées, à comparer avec Facebook)
-  python3 site/outils/depot.py admin --reglages f --campagnes f --bandeaux f --actus f   (fichiers db_list as_file ; « - » si la collection est vide)
+  python3 site/outils/depot.py admin --reglages f --campagnes f --bandeaux f --actus f --planning f   (fichiers db_list as_file ; « - » si la collection est vide)
   python3 site/outils/depot.py archive --message "..." --sortie essm-maj.tgz
 """
 import argparse, io, json, os, re, shutil, subprocess, sys, tarfile
@@ -35,13 +36,34 @@ def scores(a):
     if releve.empreinte(N) != a.fin: fin("l'empreinte ne correspond pas : une ligne a été mal recopiée. Relire les paquets dans la page (window.__paquets) et refaire le fichier.")
     if len(N) < .9 * len(L): fin(f'le nouveau relevé perd trop de lignes ({len(L)} -> {len(N)}), ne rien publier.')
     d = re.match(r'20\d\d-\d\d-\d\dT\d\d:\d\d:\d\d(\.\d+)?Z$', a.maj) or fin('date du relevé illisible')
-    releve.ecrire(a.maj, N); c = chances.main(); D, al = donnees.fabriquer()
+    print(json.dumps(appliquer(a.maj, N, L, avant), ensure_ascii=False, indent=1))
+
+
+def appliquer(maj, N, L, avant):
+    releve.ecrire(maj, N); c = chances.main(); D, al = donnees.fabriquer()
     cle = lambda r: (r['t'], r['d'], r['adv'], r['s'], r['r']); vus = {cle(r) for r in avant['resultats']}; neufs = [r for r in D['resultats'] if cle(r) not in vus]
-    dates = {(m['t'], m['n']): m for m in avant['matchs'] if not m.get('ex')}; bouge = []
+    dates = {(m['t'], m['n']): m for m in avant['matchs'] if not m.get('ex')}; bouge = []; nom = {e['id']: e['nom'] for e in D['equipes']}
     for m in D['matchs']:
         o = dates.get((m['t'], m.get('n')))
-        if o and (o['d'], o['h']) != (m['d'], m['h']): bouge.append(f"{m['t']} contre {m['adv']} : {o['d']} {o['h']} -> {m['d']} {m['h']}")
-    print(json.dumps({'nouveaux_resultats': [phrase(D, r) for r in neufs], 'matchs_deplaces': bouge, 'chances': c, 'a_verifier': al, 'lignes_modifiees': len(set(N) - set(L))}, ensure_ascii=False, indent=1))
+        if o and (o['d'], o['h']) != (m['d'], m['h']): bouge.append(f"{nom[m['t']]} contre {m['adv']}, {o['d'][8:]}/{o['d'][5:7]} {o['h'].replace(':', 'h')} -> {m['d'][8:]}/{m['d'][5:7]} {m['h'].replace(':', 'h')}")
+    return {'nouveaux_resultats': [phrase(D, r) for r in neufs], 'matchs_deplaces': bouge, 'chances': c, 'a_verifier': al, 'lignes_modifiees': len(set(N) - set(L))}
+
+
+def releve_local(a):
+    """relevé fait par le Mac mini (scores-local.mjs) : lignes complètes, comparées au relevé en place"""
+    maj, L = releve.lire_lignes(); N = open(a.lignes, encoding='utf-8').read().rstrip('\n').split('\n')
+    if releve.empreinte(N) != a.fin or N != sorted(N): fin('empreinte du relevé incorrecte')
+    if len(N) < .9 * len(L): fin(f'le nouveau relevé perd trop de lignes ({len(L)} -> {len(N)})')
+    perdus = [l for l in L if l[0] == 'M' and l.split('|')[6] != '' and not any(n.startswith('|'.join(l.split('|')[:4]) + '|') for n in N)]
+    if len(perdus) > 3: fin(f'{len(perdus)} résultats connus disparaîtraient')
+    if N == L and not a.complet: print(json.dumps({'publier': False})); return
+    avant, _ = donnees.fabriquer(); r = appliquer(a.maj, N, L, avant); n = r['nouveaux_resultats']; b = r['matchs_deplaces']
+    pl = lambda k, u, m: f'{k} {u if k == 1 else m}'; t = [x for x in (pl(len(n), 'nouveau résultat', 'nouveaux résultats') if n else '', pl(len(b), 'match déplacé', 'matchs déplacés') if b else '') if x]
+    texte = '. '.join([x for x in ((', '.join(t).capitalize() + ' : ' + ' ; '.join((n + b)[:8]) + (' ; …' if len(n + b) > 8 else '')) if t else ('Classements mis à jour' if N != L else 'Relevé du jour, rien de nouveau'), ('Chances de montée : ' + r['chances'].split(' : ')[-1]) if 'recalculées' in r['chances'] else '', ('À vérifier : ' + ' ; '.join(r['a_verifier'])) if r['a_verifier'] else '') if x]) + '.'
+    if N != L:
+        f = os.path.join(DON, 'journal.json'); J_ = json.load(open(f, encoding='utf-8')) if os.path.exists(f) else []
+        W('journal.json', (J_ + [{'date': a.maj, 'tache': 'scores', 'etat': 'ok', 'texte': texte}])[-60:])
+    print(json.dumps({'publier': True, 'texte': texte, 'message': ('Scores : ' + ', '.join(t)) if t else 'Classements mis à jour' if N != L else 'Relevé FFBB du jour', **r}, ensure_ascii=False))
 
 
 def copier_image(src, nom):
@@ -82,7 +104,11 @@ def admin(a):
     b = sorted(({**{k: x['data'][k] for k in ('texte', 'bouton', 'lien', 'debut', 'fin')}, **({'visuel': 'sport-sante'} if x['data']['lien'] == 'sport-sante.html' else {})} for x in lignes(a.bandeaux)), key=lambda c: c['debut'])
     if h != {k: R['haut'][k] for k in h}: R['haut'].update(h); dits.append('haut de page')
     if b != R['bandeau']: R['bandeau'] = b; dits.append('bandeau vert')
-    W('reglages.json', R); A = J('actus.json'); ops = []; attente = []
+    W('reglages.json', R)
+    if a.planning:
+        p = {x['id']: {'actif': bool(x['data'].get('actif', True)), 'plages': x['data'].get('plages', [])} for x in lignes(a.planning) if x['id'] in ('scores', 'actus', 'site')}
+        if p and p != J('planning.json'): W('planning.json', p); dits.append('planning')
+    A = J('actus.json'); ops = []; attente = []
     for x in lignes(a.actus):
         d = x['data']; s = d.get('souhait')
         if not s or s == d.get('statut'): continue
@@ -116,6 +142,7 @@ if __name__ == '__main__':
     p = argparse.ArgumentParser(); s = p.add_subparsers(dest='c', required=True)
     x = s.add_parser('scores'); [x.add_argument('--' + n, required=True) for n in ('modifs', 'base', 'fin', 'maj')]
     x = s.add_parser('actu'); x.add_argument('--fiche', required=True); x.add_argument('--image'); x.add_argument('--galerie', nargs='*')
-    s.add_parser('connues'); x = s.add_parser('admin'); [x.add_argument('--' + n, required=True) for n in ('reglages', 'campagnes', 'bandeaux', 'actus')]
+    s.add_parser('connues'); x = s.add_parser('admin'); [x.add_argument('--' + n, required=True) for n in ('reglages', 'campagnes', 'bandeaux', 'actus')]; x.add_argument('--planning')
+    x = s.add_parser('releve'); [x.add_argument('--' + n, required=True) for n in ('lignes', 'fin', 'maj')]; x.add_argument('--complet', action='store_true')
     x = s.add_parser('archive'); x.add_argument('--message', required=True); x.add_argument('--sortie', required=True)
-    a = p.parse_args(); {'scores': scores, 'actu': actu, 'connues': connues, 'admin': admin, 'archive': archive}[a.c](a)
+    a = p.parse_args(); {'scores': scores, 'releve': releve_local, 'actu': actu, 'connues': connues, 'admin': admin, 'archive': archive}[a.c](a)

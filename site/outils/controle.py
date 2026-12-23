@@ -3,7 +3,7 @@
 import json, os, re, sys
 sys.dont_write_bytecode = True
 ICI = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, ICI)
-import releve
+import releve, planning
 DON = os.path.join(ICI, '..', 'donnees'); IMG = os.path.join(ICI, '..', 'images')
 J = lambda n: json.load(open(os.path.join(DON, n), encoding='utf-8'))
 DATE = re.compile(r'20\d\d-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$'); LIEN = re.compile(r'(https://[^\s"<>]+|mailto:[^\s"<>]+|[a-z0-9-]+\.html(#[a-z-]+)?)$')
@@ -43,6 +43,7 @@ def verifier():
     for c in h['campagnes']: dit(c['visuel'] in MODES[1:] and DATE.match(c['debut']) and DATE.match(c['fin']) and c['debut'] <= c['fin'], f'campagne incorrecte : {c}')
     for b in R['bandeau']: txt(b['texte'], 'bandeau', 120); txt(b['bouton'], 'bouton du bandeau', 24); lien(b['lien'].replace('.dc.html', '.html').lower(), 'bandeau'); dit(DATE.match(b['debut']) and DATE.match(b['fin']) and b['debut'] <= b['fin'], 'bandeau : dates')
     for p in list(V['photos'].values()): image(p['img'], 'photo du haut', dit)
+    pb += planning.verifier(J('planning.json'))
     for n, c in J('clubs.json').items():
         txt(c['nom'], 'club ' + n, 60)
         if c['logo']: image(c['logo'], 'club ' + n, dit)

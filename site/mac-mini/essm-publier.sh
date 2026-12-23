@@ -1,12 +1,12 @@
 #!/bin/bash
 # Publie le nouveau site de l'ESSM (https://www.essm-leportel.fr/nouveau/). Lancé toutes les 5 minutes par launchd sur le Mac mini Agents.
-# 1. Prend l'archive déposée par les tâches Claude : ~/Agents/essm-sortie/essm-maj.tgz (données et images seulement).
+# 1. Prend l'archive déposée par les tâches Claude (~/Agents/essm-sortie/essm-maj.tgz) ou par le relevé des scores du Mac mini (essm-scores.tgz) : données et images seulement.
 # 2. Contrôle les données, ajoute les logos manquants, refabrique le site, le vérifie, puis l'envoie sur GitHub.
 # 3. Refabrique aussi le site quand site/ a changé sur GitHub. Ne touche jamais à la page PNM actuelle (index.html, essm.html, donnees/, outils/).
 # Journal : ~/Agents/essm-sortie/publication.log ; dernier état : ~/Agents/essm-sortie/etat.json
 set -uo pipefail
 export PATH="/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin" LANG=fr_FR.UTF-8 LC_ALL=fr_FR.UTF-8 PYTHONDONTWRITEBYTECODE=1
-SORTIE="${ESSM_SORTIE:-$HOME/Agents/essm-sortie}"; DEPOT="${ESSM_DEPOT:-$HOME/Agents/essm-site}"; ARCHIVE="$SORTIE/essm-maj.tgz"; VERROU="$SORTIE/.verrou"
+SORTIE="${ESSM_SORTIE:-$HOME/Agents/essm-sortie}"; DEPOT="${ESSM_DEPOT:-$HOME/Agents/essm-site}"; ARCHIVE="$SORTIE/essm-maj.tgz"; [ -f "$ARCHIVE" ] || ARCHIVE="$SORTIE/essm-scores.tgz"; VERROU="$SORTIE/.verrou"
 mkdir -p "$SORTIE"
 if ! mkdir "$VERROU" 2>/dev/null; then
   # verrou oublié depuis plus de 30 minutes : on le reprend

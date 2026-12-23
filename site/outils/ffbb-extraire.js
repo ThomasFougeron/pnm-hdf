@@ -13,9 +13,11 @@ window.__ffbb = await (async () => {
       try { out.push(JSON.parse(h.slice(st, j))) } catch (e) {} de = j; } return out; };
   const id = v => v && typeof v === 'object' ? v.id : v, nb = v => v === null || v === undefined || v === '' ? null : +v;
   // 1. les compétitions où le club est engagé (hors amicaux)
-  const fiche = await lire(CLUB), ids = [...new Set([...fiche.matchAll(new RegExp(CLUB + '/equipes/(\\d{12,})', 'g'))].map(x => x[1]))], comps = {};
-  for (const e of ids) { const t = await lire(CLUB + '/equipes/' + e);
+  /* __rapide = { comps: [adresses], nous: [équipes] } : ne relit que ces compétitions (scores-local.mjs) */
+  const R = window.__rapide, fiche = R ? '' : await lire(CLUB), ids = R ? R.nous : [...new Set([...fiche.matchAll(new RegExp(CLUB + '/equipes/(\\d{12,})', 'g'))].map(x => x[1]))], comps = {};
+  if (R) R.comps.forEach(u => { comps[u] = 1; }); else for (const e of ids) { const t = await lire(CLUB + '/equipes/' + e);
     for (const m of t.matchAll(/((?:\/ligues\/[a-z0-9]+(?:\/comites\/\d+)?)?\/competitions\/[a-z0-9-]+)\?[^"<\s]*poule/gi)) if (!/\/ami/.test(m[1])) comps[m[1]] = 1; }
+  window.__comps = Object.keys(comps);
   // 2. pour chacune : phases, poules, classements, puis tous les matchs
   const equipes = {}, poules = [];
   const note = e => { if (!e || !id(e)) return null; const k = id(e), o = e.idOrganisme || {}; const q = equipes[k] = equipes[k] || { nom: e.nomOfficiel || e.nom || '', num: e.numeroEquipe || '' };
@@ -60,7 +62,7 @@ await (async () => {
   const cle = l => l.split('|').slice(0, CLE[l[0]]).join('|'), rang = {}; B.forEach((l, i) => { rang[cle(l)] = i; });
   const D = [], vu = new Set(); for (const l of L) { const k = cle(l), i = rang[k]; if (i === undefined) D.push('+' + l); else { vu.add(i); if (B[i] !== l) D.push('=' + i + l.slice(k.length)); } }
   B.forEach((l, i) => { if (!vu.has(i)) D.push('-' + i); });
-  const paquets = []; let q = ''; for (const l of D) { if (q && q.length + l.length > 849) { paquets.push(q); q = ''; } q += (q ? '\n' : '') + l; } if (q) paquets.push(q);
+  window.__lignes = L; const paquets = []; let q = ''; for (const l of D) { if (q && q.length + l.length > 849) { paquets.push(q); q = ''; } q += (q ? '\n' : '') + l; } if (q) paquets.push(q);
   window.__paquets = paquets; window.__base = await sha(B.join('\n')); window.__fin = await sha(L.join('\n'));
   const joues = l => l.filter(x => x[0] === 'M' && champ(x, 6) !== '').length;
   window.__resume = 'poules ' + F.poules.length + ' (+ ' + perdues.size + ' gardées) | équipes ' + Object.keys(F.equipes).length + ' | matchs ' + L.filter(l => l[0] === 'M').length + ' | joués ' + joues(L) + ' (en ligne ' + joues(B) + ') | lignes modifiées ' + D.length + ' | paquets ' + paquets.length + ' | relevé ' + F.maj;
