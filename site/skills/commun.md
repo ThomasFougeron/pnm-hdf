@@ -7,10 +7,10 @@ Ces consignes complètent les skills enregistrées et l'emportent en cas d'écar
 ## D'abord, pourquoi ce passage (tâches planifiées)
 
 Juste après le clone, `db_get etat/lancement-<tache>` :
-- `le` date de moins de 15 minutes : quelqu'un vient de cliquer dans l'administration et attend. C'est un lancement manuel, continue sans regarder les plages.
+- `le` date de moins de 15 minutes, ou le message contient « Lancement manuel » : quelqu'un vient de cliquer dans l'administration et attend. C'est un lancement manuel, continue sans regarder les plages.
 - Sinon, pour `actus` et `site` : l'administration permet des plages différentes selon le jour, la tâche se réveille donc parfois hors plage. `db_get planning/<tache>`, puis `python3 site/outils/planning.py permis '<le contenu de plages, en JSON>'`. Réponse « NON » : arrête-toi tout de suite, sans rien écrire au journal.
 
-(Le bouton de l'administration avance l'heure de la tâche au lieu de la lancer directement : une tâche lancée directement n'a pas accès au Mac mini.)
+(Constaté le 23/12 : une tâche lancée par le bouton de l'administration n'a pas accès au Mac mini, une tâche partie à l'heure prévue y a accès.)
 
 ## Ensuite, le dossier du Mac mini (tâches planifiées)
 
