@@ -39,7 +39,7 @@ Journal : une ligne « ok » avec ce qui a été mis en ligne, « rien » si tou
 ## 3. Demandes de Thomas en conversation
 
 - Bannière : `site/donnees/reglages.json` (mode, photo, titre, périodes) et `site/donnees/visuels.json` (catalogue). Nouvelle photo : joueur détouré sur fond transparent, webp de 1 400 px, nommée `une-<nom>.webp` dans `site/images/`, ajoutée à `photos` avec `nom`, `img`, `alt`, `h`, `hm`. Écris aussi `reglages/haut` dans l'administration, sinon le prochain passage remettrait l'ancien réglage. Ajoute la vignette correspondante dans la page d'administration.
-- Équipe, coach, niveau : `site/donnees/equipes.json` et `site/gabarits/Equipe-<id>.html`. Nom ou sigle d'un club : `clubs.json`. Salle : `salles.json`.
+- Équipe, coach, niveau : `site/donnees/equipes.json` et `site/gabarits/Equipe-<id>.html`. Nom ou sigle d'un club : `clubs.json`. Salle : `salles.json` (nom affiché) et `lieux.json` (identifiant Google Maps, clé « Salle, Ville » ; sans identifiant, l'itinéraire cherche la salle par son nom).
 - Mise en page : `site/gabarits/`. Fabrique et regarde le résultat : `cd site && npm ci`, `node site/outils/construire.mjs /tmp/essai`, `python3 site/outils/verifier.py /tmp/essai`.
 - Passage à l'adresse principale : `reglages.json`, partie `site`, seulement quand Thomas le demande, car cela remplace la page actuelle.
 - Ne touche jamais au DNS, aux mails ni à OVH sans son accord explicite.

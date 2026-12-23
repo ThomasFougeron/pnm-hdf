@@ -27,6 +27,14 @@
     var s = Math.max(0, Math.floor((fin - t) / 1000)), p = function (n) { return String(n).padStart(2, '0'); };
     return p(Math.floor(s / 86400)) + ' j ' + p(Math.floor(s / 3600) % 24) + ' h ' + p(Math.floor(s / 60) % 60) + ' m ' + p(s % 60) + ' s';
   };
+  /* itinéraire en voiture : à l'extérieur, au départ de la salle Carpentier ; à domicile, depuis l'endroit où l'on est.
+     lieux.json donne l'identifiant Google Maps des salles connues, pour ne pas tomber sur une autre « Salle des sports » */
+  var MAISON = 'Salle Georges-Carpentier, Le Portel';
+  E.itineraire = function (lieu, depuis) {
+    var L = E.lieux || {}, q = encodeURIComponent, u = 'https://www.google.com/maps/dir/?api=1&travelmode=driving';
+    if (depuis && depuis !== lieu) u += '&origin=' + q(depuis) + (L[depuis] ? '&origin_place_id=' + L[depuis] : '');
+    return u + '&destination=' + q(lieu) + (L[lieu] ? '&destination_place_id=' + L[lieu] : '');
+  };
   E.carte = function (m) {
     var e = E.equipe(m.t), dom = !!m.dom, lieu = m.ex ? '' : m.salle + ', ' + m.ville;
     var titre = dom ? 'ESSM Le Portel – ' + m.adv : m.adv + ' – ESSM Le Portel';
@@ -39,9 +47,9 @@
       tag: dom ? 'Domicile' : 'Extérieur', tagColor: dom ? '#FF9A3D' : '#F4F6F2',
       place: lieu, note: m.inv ? 'Match inversé à la demande des deux clubs' : '', inv: !!m.inv,
       cls: m.ex ? 'li ex' : dom ? 'li dom' : 'li', clsEq: m.ex ? 'li ex' : dom ? 'li eq dom' : 'li eq',
-      map: 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(lieu),
+      map: E.itineraire(lieu, dom ? '' : MAISON),
       cal: m.ex ? '' : 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent(e.nom + ' : ' + titre) + '&location=' + encodeURIComponent(lieu) + '&dates=' + utc(t) + '/' + utc(t + 7200000),
-      mapLabel: 'Itinéraire vers ' + lieu, calLabel: 'Ajouter ' + titre + ' à mon agenda'
+      mapLabel: (dom ? 'Itinéraire vers ' : 'Itinéraire de la salle Carpentier vers ') + lieu, calLabel: 'Ajouter ' + titre + ' à mon agenda'
     };
   };
   /* Le haut de l'accueil. Les règles sont ici, les images, les titres et les campagnes datées dans donnees.js (haut, bandeau). */
