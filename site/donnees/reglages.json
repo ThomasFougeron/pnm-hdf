@@ -6,13 +6,7 @@
   "l2": "et marées",
   "joursVictoire": 3,
   "joursMatch": 5,
-  "campagnes": [
-   {
-    "visuel": "sport-sante",
-    "debut": "2026-12-28",
-    "fin": "2027-01-03"
-   }
-  ],
+  "campagnes": [],
   "equipe": "pnm"
  },
  "bandeau": [
