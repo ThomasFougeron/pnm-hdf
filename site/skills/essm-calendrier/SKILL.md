@@ -9,13 +9,14 @@ Aux heures de la plage « calendrier » (`site/donnees/planning.json`, réglée 
 
 Elle n'a besoin d'aucun ordinateur et d'aucun navigateur : seulement d'un clone du dépôt et de la base de l'administration, artifact `07792562-75a8-47d3-bad2-c6a2367b65b0` (outils `mcp__claude-artifacts__db_get`, `db_list`, `db_write`, `db_write_files` ; s'ils sont différés, charge-les en un seul `ToolSearch`).
 
-Tout se fait depuis la racine du clone (`git clone --depth 1 https://github.com/ThomasFougeron/pnm-hdf`, dans un dossier vide).
-
 ## 1. Pourquoi ce passage
 
-`db_get etat/lancement-calendrier`. Si `le` date de moins de 15 minutes, quelqu'un vient de cliquer sur « Lancer maintenant » : continue.
+`db_get etat/lancement-calendrier`, avant tout le reste.
 
-Sinon `db_get planning/calendrier`, puis `python3 site/outils/planning.py permis '<le contenu de plages, en JSON>'`. Réponse « NON » : arrête-toi tout de suite, sans rien écrire.
+- `le` date de moins de 15 minutes : quelqu'un vient de cliquer sur « Lancer maintenant ». Clone tout de suite et passe à l'étape 2.
+- Sinon c'est un passage programmé. Le Mac mini relève la FFBB à la même minute et met deux à trois minutes à publier : attends-le avec deux `sleep 100` de suite, puis clone. Ensuite `db_get planning/calendrier` et `python3 site/outils/planning.py permis '<le contenu de plages, en JSON>'`. Réponse « NON » : arrête-toi tout de suite, sans rien écrire.
+
+Le clone : `git clone --depth 1 https://github.com/ThomasFougeron/pnm-hdf` dans un dossier vide. Tout se fait ensuite depuis sa racine.
 
 ## 2. Lire la base, en fichiers
 
