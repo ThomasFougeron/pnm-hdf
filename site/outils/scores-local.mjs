@@ -1,9 +1,10 @@
 #!/usr/bin/env node
 // Relevé des scores par le Mac mini lui-même, sans navigateur et sans Claude.
-// usage : node site/outils/scores-local.mjs --sortie <dossier essm-sortie> [--complet] [--essai]
+// usage : node site/outils/scores-local.mjs --sortie <dossier essm-sortie> [--complet [--discret]] [--essai]
 // Lit les pages publiques de competitions.ffbb.com en se présentant au nom du club, avec plus d'une seconde entre deux pages
 // (robots.txt : « Crawl-delay: 1 »). Si le site répond par un contrôle anti-robot ou une erreur, s'arrête sans insister.
 // Passage rapide : seulement les compétitions qui ont un match commencé et pas encore de score. Passage complet : une fois par jour.
+// --discret (relevé des calendriers, plusieurs fois par jour) : tout est relu, mais rien n'est publié si rien n'a changé, sauf quand le relevé en place a plus de 20 heures.
 import fs from 'node:fs'; import path from 'node:path'; import vm from 'node:vm'; import {execFileSync} from 'node:child_process'; import {fileURLToPath} from 'node:url'; import {webcrypto} from 'node:crypto';
 const ICI=path.dirname(fileURLToPath(import.meta.url)), RAC=path.resolve(ICI,'../..'), arg=n=>{const i=process.argv.indexOf(n);return i<0?null:process.argv[i+1]}, a=n=>process.argv.includes(n);
 const SORTIE=arg('--sortie'), F_ETAT=path.join(SORTIE,'scores-etat.json'), F_COMPS=path.join(SORTIE,'competitions.json'), BASE=fs.readFileSync(path.join(ICI,'../donnees/ffbb.txt'),'utf8');
@@ -15,6 +16,7 @@ const L=BASE.trimEnd().split('\n').slice(1).map(l=>l.split('|')), P=Object.fromE
 const paris=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Paris',dateStyle:'short',timeStyle:'short'}), ici=d=>paris.format(d).replace(' ','T'), mtn=ici(debut), avant=ici(new Date(debut-4*864e5));
 const attendus=[...new Set(L.filter(x=>x[0]==='M'&&x[6]===''&&x[2][0]!=='x'&&x[3][0]!=='x'&&x[5]<=mtn&&x[5]>=avant).map(x=>P[x[1]].comp))];
 const complet=a('--complet')||!comps||!etat.complet||debut-new Date(etat.complet)>20*36e5;
+const force=!a('--discret')||!(debut-new Date(BASE.split('\n')[0].slice(2))<20*36e5);
 if(!complet&&!attendus.length) fin('rien','Aucun match en attente de score.');
 
 let dernier=0,pages=0; const dors=n=>new Promise(z=>setTimeout(z,n));
@@ -41,7 +43,7 @@ const plus={echecs:0,pause:null,...(complet?{complet:iso(debut)}:{})};
 if(complet) fs.writeFileSync(F_COMPS,JSON.stringify(w.__comps));
 const f=path.join(SORTIE,'.releve.txt'); fs.writeFileSync(f,w.__lignes.join('\n')+'\n');
 const py=(...x)=>execFileSync('python3',[path.join(ICI,'depot.py'),...x],{encoding:'utf8',cwd:RAC});
-let r; try{ r=JSON.parse(py('releve','--lignes',f,'--maj',w.__ffbb.maj,'--fin',w.__fin,...(complet?['--complet']:[]))) }catch(e){ fin('erreur','Relevé refusé : '+String(e.stdout||e.message).trim().slice(0,300),{echecs:(etat.echecs||0)+1}) }
+let r; try{ r=JSON.parse(py('releve','--lignes',f,'--maj',w.__ffbb.maj,'--fin',w.__fin,...(complet&&force?['--complet']:[]))) }catch(e){ fin('erreur','Relevé refusé : '+String(e.stdout||e.message).trim().slice(0,300),{echecs:(etat.echecs||0)+1}) }
 fs.unlinkSync(f);
 if(!r.publier) fin('rien',`Rien de nouveau (${pages} pages lues).`,plus);
 if(!a('--essai')) try{ console.log(py('archive','--message',r.message,'--sortie',path.join(SORTIE,'essm-scores.tmp')).trim()), fs.renameSync(path.join(SORTIE,'essm-scores.tmp'),path.join(SORTIE,'essm-scores.tgz')) }catch(e){ fin('erreur','Dépôt refusé : '+String(e.stdout||e.message).trim().slice(0,300),{echecs:(etat.echecs||0)+1}) }

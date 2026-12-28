@@ -26,6 +26,10 @@ Quelqu'un attend devant l'écran. Fais seulement la partie 1 de `essm-site` (ré
 
 Le Mac mini relève la FFBB lui-même (`site/mac-mini/essm-scores.sh`, `site/outils/scores-local.mjs`), selon `site/donnees/planning.json`. La tâche `essm-scores` reste le secours : lancement manuel, ou relevé local en panne.
 
+## Dates et horaires : le Mac mini aussi, puis la tâche `calendrier`
+
+Aux heures de la plage `calendrier` du planning, le Mac mini relit toute la FFBB (dates, horaires, scores, classements) et ne publie que s'il y a du nouveau. La tâche « ESSM – Calendriers » (`site/skills/essm-calendrier/SKILL.md`, sans ordinateur) recopie ensuite la liste des matchs dans l'administration.
+
 ## En plus pour la tâche `site`
 
 - `db_list planning` avec `as_file: true`, et ajoute `--planning <fichier>` à la commande `depot.py admin` : c'est ainsi que les plages des scores arrivent au Mac mini.

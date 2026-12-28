@@ -3,6 +3,7 @@
 
 Une plage = {"jours": [6], "de": "10:00", "a": "20:00", "toutes": 60}   jours : 0 dimanche … 6 samedi ; « toutes » en minutes, 0 = une seule fois à l'heure « de ».
   python3 site/outils/planning.py du scores <etat.json>          code 0 si un passage est dû maintenant, 3 sinon (relevé local du Mac mini)
+  python3 site/outils/planning.py du calendrier <etat.json>      même chose pour le relevé complet des dates et horaires
   python3 site/outils/planning.py permis '<plages en JSON>'      dit OUI si un passage était prévu depuis moins de 45 minutes, NON sinon (tâches Claude)
 """
 import json, os, re, sys
@@ -27,7 +28,7 @@ def verifier(P):
     pb = []
     for n, t in P.items():
         mini = 5 if n == 'scores' else 60
-        if n not in ('scores', 'actus', 'site') or not isinstance(t.get('plages'), list) or len(t['plages']) > 40: pb.append('planning : tâche ' + str(n)); continue
+        if n not in ('scores', 'calendrier', 'actus', 'site') or not isinstance(t.get('plages'), list) or len(t['plages']) > 40: pb.append('planning : tâche ' + str(n)); continue
         for p in t['plages']:
             h = lambda v: isinstance(v, str) and re.match(r'([01]\d|2[0-3]):[0-5]\d$', v); f = int(p.get('toutes') or 0)
             if not (p.get('jours') and all(j in range(7) for j in p['jours']) and h(p.get('de')) and (f == 0 or (h(p.get('a')) and p['a'] > p['de'] and mini <= f <= 720 and (n == 'scores' or f % 60 == 0)))): pb.append(f'planning {n} : plage incorrecte {p}')

@@ -8,6 +8,7 @@
   python3 site/outils/depot.py connues                                (actualités déjà traitées, à comparer avec Facebook)
   python3 site/outils/depot.py admin --reglages f --campagnes f --bandeaux f --actus f --planning f   (fichiers db_list as_file ; « - » si la collection est vide)
   python3 site/outils/depot.py matchs                                 (matchs à venir, pour la liste de l'administration)
+  python3 site/outils/depot.py calendrier --matchs f --journal f --vers dossier   (tâche essm-calendrier : ce qu'il faut écrire dans la base de l'administration)
   python3 site/outils/depot.py archive --message "..." --sortie essm-maj.tgz
 """
 import argparse, io, json, os, re, shutil, subprocess, sys, tarfile
@@ -107,7 +108,7 @@ def admin(a):
     if b != R['bandeau']: R['bandeau'] = b; dits.append('bandeau vert')
     W('reglages.json', R)
     if a.planning:
-        p = {x['id']: {'actif': bool(x['data'].get('actif', True)), 'plages': x['data'].get('plages', [])} for x in lignes(a.planning) if x['id'] in ('scores', 'actus', 'site')}
+        p = {x['id']: {'actif': bool(x['data'].get('actif', True)), 'plages': x['data'].get('plages', [])} for x in lignes(a.planning) if x['id'] in ('scores', 'calendrier', 'actus', 'site')}
         if p and p != J('planning.json'): W('planning.json', p); dits.append('planning')
     A = J('actus.json'); ops = []; attente = []
     for x in lignes(a.actus):
@@ -127,6 +128,49 @@ def matchs(a):
     """les matchs à venir de toutes les équipes, pour la liste de la page d'administration (document etat/matchs)"""
     D, _ = donnees.fabriquer()
     print(json.dumps({'equipes': [{'id': e['id'], 'nom': e['nom']} for e in D['equipes']], 'matchs': [{k: m[k] for k in ('t', 'n', 'd', 'h', 'dom', 'adv')} for m in D['matchs'] if not m.get('ex')]}, ensure_ascii=False, separators=(',', ':')))
+
+
+def calendrier(a):
+    """tâche essm-calendrier : compare la base de l'administration au dépôt et prépare, dans --vers, les documents à y écrire.
+    --matchs : fichier de db_get etat/matchs ; --journal : fichier de db_list journal (as_file dans les deux cas)."""
+    from datetime import datetime, timedelta, timezone
+    from zoneinfo import ZoneInfo
+    paris = ZoneInfo('Europe/Paris'); ici = datetime.now(timezone.utc); iso = lambda s: datetime.fromisoformat(re.sub(r'(\.\d+)?Z$', '+00:00', s))
+    tampon = lambda d: d.astimezone(timezone.utc).strftime('%Y%m%d-%H%M'); os.makedirs(a.vers, exist_ok=True); ops = []; dits = []
+
+    def poser(nom, o):
+        f = os.path.abspath(os.path.join(a.vers, nom)); open(f, 'w', encoding='utf-8').write(json.dumps(o, ensure_ascii=False)); return f
+
+    def ligne(suffixe, etat, texte):
+        ops.append({'op': 'set', 'path': f'journal/{tampon(ici)}-{suffixe}', 'fichier': poser(f'journal-{suffixe}.json', {'date': ici.strftime('%Y-%m-%dT%H:%M:%SZ'), 'tache': 'calendrier', 'etat': etat, 'texte': texte})})
+
+    # 1. la liste des matchs
+    D, _ = donnees.fabriquer(); E = {e['id']: e['nom'] for e in D['equipes']}
+    neuf = {'equipes': [{'id': e['id'], 'nom': e['nom']} for e in D['equipes']], 'matchs': [{k: m[k] for k in ('t', 'n', 'd', 'h', 'dom', 'adv')} for m in D['matchs'] if not m.get('ex')]}
+    B = lignes(a.matchs); base = B[0] if B else None; vieux = base['data'] if base else {}
+    if vieux.get('equipes') != neuf['equipes'] or vieux.get('matchs') != neuf['matchs']:
+        ops.append({'op': 'set', 'path': 'etat/matchs', 'fichier': poser('etat-matchs.json', neuf), **({'ifVersion': base['version']} if base else {})})
+        jour = ici.astimezone(paris).strftime('%Y-%m-%d'); qd = lambda m: f"{m['d'][8:]}/{m['d'][5:7]} {(m.get('h') or '').replace(':', 'h') or 'heure à venir'}"; nom = lambda m: f"{E.get(m['t'], m['t'])} contre {m['adv']}"
+        O = {m['n']: m for m in vieux.get('matchs', []) if m.get('n')}; N = {m['n']: m for m in neuf['matchs'] if m.get('n')}
+        c = [f"{nom(N[n])}, {qd(O[n])} -> {qd(N[n])}" for n in N if n in O and (O[n]['d'], O[n].get('h'), O[n].get('dom')) != (N[n]['d'], N[n].get('h'), N[n].get('dom'))]
+        c += [f"nouveau match : {nom(N[n])}, {qd(N[n])}" for n in N if n not in O and O]
+        c += [f"match retiré : {nom(O[n])}, {qd(O[n])}" for n in O if n not in N and O[n]['d'] >= jour]
+        if c:
+            ligne('calendrier', 'ok', f"Liste des matchs de l'administration mise à jour, {len(c)} changement{'s' if len(c) > 1 else ''} : " + ' ; '.join(c[:8]) + (' ; …' if len(c) > 8 else '') + '.')
+            dits.append(f"{len(c)} changement{'s' if len(c) > 1 else ''} de date ou d'horaire recopié{'s' if len(c) > 1 else ''}")
+        else: dits.append('liste des matchs recopiée (matchs joués retirés)')
+    # 2. ce que le relevé du Mac mini a publié, à recopier dans le journal de l'administration
+    Jb = lignes(a.journal); ids = {x['id'] for x in Jb}; der = max((x['data'].get('date', '') for x in Jb if x['data'].get('tache') == 'scores'), default='')
+    for e in [e for e in J('journal.json') if e.get('tache') == 'scores' and (not der or iso(e['date']) > iso(der))][-10:]:
+        i = tampon(iso(e['date'])) + '-scores'
+        if i in ids: continue
+        ids.add(i); ops.append({'op': 'set', 'path': 'journal/' + i, 'fichier': poser(i + '.json', {k: e[k] for k in ('date', 'tache', 'etat', 'texte')})}); dits.append('une ligne du relevé recopiée au journal')
+    # 3. le relevé de la FFBB tourne-t-il encore ?
+    maj = iso(releve.lire_lignes()[0]); alerte = [x for x in Jb if x['data'].get('tache') == 'calendrier' and x['data'].get('etat') == 'erreur' and x['data'].get('date') and ici - iso(x['data']['date']) < timedelta(hours=24)]
+    if ici - maj > timedelta(hours=26):
+        dits.append('relevé FFBB en retard')
+        if not alerte: ligne('calendrier-alerte', 'erreur', f"Le dernier relevé de la FFBB par le Mac mini date du {maj.astimezone(paris).strftime('%d/%m à %Hh%M')}. Les dates, les horaires et les scores ne sont plus mis à jour : le relevé ne tourne plus, ou il est bloqué.")
+    print(json.dumps({'ecrire': ops, 'resume': ('Administration : ' + ' ; '.join(dits) + '.') if dits else "Rien à écrire : l'administration est à jour."}, ensure_ascii=False, indent=1))
 
 
 def archive(a):
@@ -152,4 +196,5 @@ if __name__ == '__main__':
     s.add_parser('connues'); s.add_parser('matchs'); x = s.add_parser('admin'); [x.add_argument('--' + n, required=True) for n in ('reglages', 'campagnes', 'bandeaux', 'actus')]; x.add_argument('--planning')
     x = s.add_parser('releve'); [x.add_argument('--' + n, required=True) for n in ('lignes', 'fin', 'maj')]; x.add_argument('--complet', action='store_true')
     x = s.add_parser('archive'); x.add_argument('--message', required=True); x.add_argument('--sortie', required=True)
-    a = p.parse_args(); {'scores': scores, 'releve': releve_local, 'actu': actu, 'connues': connues, 'matchs': matchs, 'admin': admin, 'archive': archive}[a.c](a)
+    x = s.add_parser('calendrier'); [x.add_argument('--' + n, required=True) for n in ('matchs', 'journal', 'vers')]
+    a = p.parse_args(); {'scores': scores, 'releve': releve_local, 'actu': actu, 'connues': connues, 'matchs': matchs, 'admin': admin, 'archive': archive, 'calendrier': calendrier}[a.c](a)

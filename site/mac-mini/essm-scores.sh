@@ -8,10 +8,15 @@ A="$HOME/Agents"; SORTIE="$A/essm-sortie"; DEPOT="$A/essm-releve"; ETAT="$SORTIE
 dit() { echo "$(date '+%Y-%m-%d %H:%M:%S') $*" >>"$SORTIE/scores.log"; }
 if [ "${1:-}" = "maintenant" ]; then OPTIONS=(--complet)
 else
-  ERR=$(python3 "$A/essm-site/site/outils/planning.py" du scores "$ETAT" 2>&1); C=$?
-  [ "$C" = 3 ] && exit 0
-  # planning illisible : on le dit dans le journal, une fois par heure
-  if [ "$C" != 0 ]; then [ -n "$(find "$SORTIE/.planning-ko" -mmin -60 2>/dev/null)" ] || { dit "PLANNING ILLISIBLE : $(echo "$ERR" | tail -1)"; touch "$SORTIE/.planning-ko"; }; exit 1; fi
+  PLAN="$A/essm-site/site/outils/planning.py"
+  # dates et horaires : aux heures de la plage « calendrier », tout est relu ; rien n'est publié si rien n'a changé
+  if python3 "$PLAN" du calendrier "$ETAT" >/dev/null 2>&1; then OPTIONS=(--complet --discret)
+  else
+    ERR=$(python3 "$PLAN" du scores "$ETAT" 2>&1); C=$?
+    [ "$C" = 3 ] && exit 0
+    # planning illisible : on le dit dans le journal, une fois par heure
+    if [ "$C" != 0 ]; then [ -n "$(find "$SORTIE/.planning-ko" -mmin -60 2>/dev/null)" ] || { dit "PLANNING ILLISIBLE : $(echo "$ERR" | tail -1)"; touch "$SORTIE/.planning-ko"; }; exit 1; fi
+  fi
 fi
 if ! mkdir "$VERROU" 2>/dev/null; then [ -n "$(find "$VERROU" -maxdepth 0 -mmin +20 2>/dev/null)" ] || exit 0; fi
 trap 'rmdir "$VERROU" 2>/dev/null' EXIT
