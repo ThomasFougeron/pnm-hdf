@@ -30,6 +30,10 @@ Le Mac mini relève la FFBB lui-même (`site/mac-mini/essm-scores.sh`, `site/out
 
 Aux heures de la plage `calendrier` du planning, le Mac mini relit toute la FFBB (dates, horaires, scores, classements) et ne publie que s'il y a du nouveau. La tâche « ESSM – Calendriers » (`site/skills/essm-calendrier/SKILL.md`, sans ordinateur) recopie ensuite la liste des matchs dans l'administration.
 
+## La page des matchs `essm.html`
+
+Cette page, à la racine du dépôt, n'est modifiée par aucune tâche. À chaque fabrication du site, `site/outils/page-matchs.py` écrit `nouveau/essm-matchs.js` : la liste de la page, avec les dates, horaires et lieux du relevé (matchs retrouvés par leur numéro FFBB). La page lit ce fichier et garde sa propre liste en secours.
+
 ## En plus pour la tâche `site`
 
 - `db_list planning` avec `as_file: true`, et ajoute `--planning <fichier>` à la commande `depot.py admin` : c'est ainsi que les plages des scores arrivent au Mac mini.
