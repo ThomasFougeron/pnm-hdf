@@ -5,7 +5,7 @@ description: Gérer le site de l'ESSM Le Portel, appliquer les réglages de l'ad
 
 # Réglages et contrôle du site ESSM
 
-But : ce que Thomas règle dans l'administration arrive sur https://www.essm-leportel.fr/nouveau/, et le site reste en bon état. Réponds en français.
+But : ce que Thomas règle dans l'administration arrive sur https://www.essm-leportel.fr/, et le site reste en bon état. Réponds en français.
 
 Commence par cloner le dépôt (`git clone -q https://github.com/ThomasFougeron/pnm-hdf` dans un dossier vide) et lis `site/skills/commun.md` : publication, journal et limites y sont décrits et s'appliquent ici. Travaille depuis la racine du clone.
 
@@ -29,7 +29,7 @@ Dans tous les cas où les réglages sont en ligne (ou étaient déjà appliqués
 ## 2. Contrôle du site
 
 - `node site/outils/construire.mjs` n'est pas nécessaire : `python3 site/outils/verifier.py nouveau` contrôle le site publié dans le clone (pages, liens, images, données), et `python3 site/outils/controle.py` les données.
-- `WebFetch` de https://www.essm-leportel.fr/nouveau/ : la page répond et nomme le prochain match de Pré-Nationale. Si l'adresse est refusée par l'outil, passe.
+- `WebFetch` de https://www.essm-leportel.fr/ : la page répond et nomme le prochain match de Pré-Nationale. Si l'adresse est refusée par l'outil, passe.
 - Dernier relevé FFBB (première ligne de `site/donnees/ffbb.txt`) : plus de 8 jours en saison, signale-le.
 - Archive refusée ou en échec : le dernier commit ne porte pas le message attendu alors qu'une ligne « déposé » figure au journal ; signale-le.
 - Ménage : garde les 120 dernières lignes de `journal`, supprime les plus anciennes (avec `ifVersion`).

@@ -1,6 +1,8 @@
 # Procédure commune aux trois skills du site ESSM
 
-Dépôt : https://github.com/ThomasFougeron/pnm-hdf (public). Site : https://www.essm-leportel.fr/nouveau/. Administration : artifact `07792562-75a8-47d3-bad2-c6a2367b65b0`.
+Dépôt : https://github.com/ThomasFougeron/pnm-hdf (public). Site : https://www.essm-leportel.fr/. Administration : artifact `07792562-75a8-47d3-bad2-c6a2367b65b0`.
+
+Depuis le 30/12/2026, le site est à l'adresse principale. `nouveau/` reste le dossier où il est fabriqué ; `.github/workflows/site.yml` et `site/outils/assembler.py` le mettent en ligne à la racine à chaque envoi sur `main`, en une à deux minutes. Les adresses en `/nouveau/` renvoient vers la nouvelle. L'ancienne page de Pré-Nationale (`index.html` du dépôt, tenue par sa propre tâche) est à https://www.essm-leportel.fr/pnm.html. Si une skill enregistrée cite encore `/nouveau/`, prends l'adresse principale, y compris pour le contrôle du site.
 
 Ces consignes complètent les skills enregistrées et l'emportent en cas d'écart.
 

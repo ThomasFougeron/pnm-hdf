@@ -5,7 +5,7 @@ description: Ajouter au site de l'ESSM Le Portel les nouvelles publications de l
 
 # Actualités du site ESSM depuis Facebook
 
-But : les publications du club avec une image deviennent des actualités du site https://www.essm-leportel.fr/nouveau/. Le site montre les dix dernières. Réponds en français.
+But : les publications du club avec une image deviennent des actualités du site https://www.essm-leportel.fr/. Le site montre les dix dernières. Réponds en français.
 
 Commence par cloner le dépôt (`git clone -q https://github.com/ThomasFougeron/pnm-hdf` dans un dossier vide) et lis `site/skills/commun.md` : navigateur, publication, journal et limites y sont décrits et s'appliquent ici. Travaille depuis la racine du clone.
 

@@ -1,6 +1,6 @@
 # Site de l'ESSM Le Portel
 
-Adresse provisoire : https://www.essm-leportel.fr/nouveau/ (dossier `nouveau/`, fabriqué, à ne pas modifier à la main).
+Adresse : https://www.essm-leportel.fr/. Le site est fabriqué dans `nouveau/` (à ne pas modifier à la main), puis mis en ligne à la racine par `.github/workflows/site.yml`.
 
 - `gabarits/` : pages, styles et règles d'affichage. `images/`, `polices/`.
 - `gabarits/affiche3d.js` : l'affiche du prochain match en 3D (three.js), chargée seulement en mode « Prochain match ». `affiche3d-formes.json` contient le contour du logo ESSM et les lettres « VS » : à refaire si le logo change.

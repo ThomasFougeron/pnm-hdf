@@ -5,7 +5,7 @@ description: Mettre à jour les scores, classements, horaires et la course à la
 
 # Scores et classements du site ESSM
 
-But : le site https://www.essm-leportel.fr/nouveau/ affiche les mêmes résultats, classements et horaires que la FFBB, pour les onze équipes. Réponds en français.
+But : le site https://www.essm-leportel.fr/ affiche les mêmes résultats, classements et horaires que la FFBB, pour les onze équipes. Réponds en français.
 
 Commence par cloner le dépôt (`git clone -q https://github.com/ThomasFougeron/pnm-hdf` dans un dossier vide) et lis `site/skills/commun.md` : navigateur, publication, journal et limites y sont décrits et s'appliquent ici. Travaille depuis la racine du clone.
 
