@@ -12,7 +12,7 @@ execFileSync('python3',[SITE+'outils/donnees.py',FAB+'donnees.js'],{stdio:'inher
 
 // 1. noms des pages
 const D=(()=>{const c={window:{}};vm.runInNewContext(lire(FAB+'donnees.js'),c);return c.window.ESSM})();
-const NOM={Main:'index',Calendrier:'calendrier',PreNationale:'course-a-la-montee',Equipes:'equipes',Actualites:'actualites',Resultats:'resultats',SportSante:'sport-sante'};
+const NOM={Main:'index',Calendrier:'calendrier',PreNationale:'course-a-la-montee',Equipes:'equipes',Actualites:'actualites',Resultats:'resultats',SportSante:'sport-sante',Boutique:'boutique'};
 for(const e of D.equipes) NOM[e.page.replace('.dc.html','')]='equipe-'+slug(e.nom);
 // toutes les actualités en ligne gardent leur page, même sorties des dix dernières (les liens partagés restent bons)
 const ACTUS=JSON.parse(lire(SITE+'donnees/actus.json')).filter(a=>(a.statut||'en ligne')==='en ligne').sort((a,b)=>b.date.localeCompare(a.date)).slice(0,40);
@@ -52,7 +52,10 @@ const gabaritActu=a=>{const g=lire(SRC+'Actu.html'), haut=a.image.forme==='4 / 5
     GALERIE:gal?'<div class="gal">\n'+a.galerie.map(x=>`<img src="img/${x.fichier}" alt="${HTML(x.alt)}" style="aspect-ratio: ${a.formeGalerie||'3 / 2'}">`).join('\n')+'\n</div>':'',LARGEUR:gal?960:680,FACEBOOK:HTML(a.facebook),LIEN:HTML(a.lien||'Voir la publication')};
   return g.replace(/@@([A-Z_]+)@@/g,(m,k)=>{if(!(k in v))throw Error('champ '+k);return v[k]})};
 const MOIS=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'], dateLongue=s=>(+s.slice(8)===1?'1er':+s.slice(8))+' '+MOIS[+s.slice(5,7)-1]+' '+s.slice(0,4);
-const gabarit=n=>{const a=ACTUS.find(x=>'Actu-'+x.id===n);return T(a?gabaritActu(a):lire(SRC+n+'.html'))};
+// boutique : les brouillons ne quittent pas le dépôt, sauf dans une fabrication d'essai (BOUTIQUE_ESSAI=1, à ne pas mettre en ligne)
+const ESSAI=process.env.BOUTIQUE_ESSAI==='1', BTQ=(()=>{const b=JSON.parse(lire(SITE+'donnees/boutique.json')), im=x=>({...x,image:'img/'+x.image});
+  return {...b,essai:ESSAI,annonces:b.annonces.filter(a=>ESSAI||a.etat==='publiee').map(im),rubriques:b.rubriques.map(im)}})();
+const gabarit=n=>{if(n==='Boutique')return T(lire(SRC+'Boutique.html').replace('@@BOUTIQUE@@',()=>JSON.stringify(BTQ).replace(/</g,'\\u003c')));const a=ACTUS.find(x=>'Actu-'+x.id===n);return T(a?gabaritActu(a):lire(SRC+n+'.html'))};
 const TITRE={}; let code=`import {h,Fragment,Component as Base} from 'preact';
 const g=(s,p)=>{let v=s;for(const k of p.split('.'))v=v==null?undefined:v[k];return v}, t=v=>v==null||v===false?'':v;
 class DCLogic extends Base{ render(){return this.constructor.gabarit(Object.assign({},this.props,this.renderVals()))} }
@@ -94,7 +97,7 @@ globalThis.window=globalThis; globalThis.matchMedia=()=>({matches:false}); for(c
 const {C,h,renderToString}=await import(pathToFileURL(FAB+'serveur.mjs').href+'?'+Date.now());
 const em=f=>f+'?v='+crypto.createHash('sha256').update(fs.readFileSync(OUT+f)).digest('hex').slice(0,8), esc=t=>t.replace(/&(?!\w+;|#)/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
 const actu=n=>ACTUS.find(a=>'Actu-'+a.id===n), eq=n=>D.equipes.find(e=>e.page===n+'.dc.html');
-const DESC={Main:"Le site de l'ESSM Le Portel, club de basket depuis 1920 : matchs, résultats, classements et actualités des onze équipes.",Calendrier:'Tous les matchs à venir des équipes de l’ESSM Le Portel, à domicile et à l’extérieur.',PreNationale:'Le classement de la poule haute de Pré-Nationale et la course à la montée en Nationale 3.',Equipes:'Les onze équipes de l’ESSM Le Portel, du U9 à la Pré-Nationale, le Baby et le Sport Santé.',Actualites:'Les dernières actualités de l’ESSM Le Portel.',Resultats:'Les résultats et les classements de toutes les équipes de l’ESSM Le Portel.',SportSante:'Séances Sport Santé le vendredi de 14h30 à 15h30, salle Georges-Carpentier au Portel.'};
+const DESC={Main:"Le site de l'ESSM Le Portel, club de basket depuis 1920 : matchs, résultats, classements et actualités des onze équipes.",Calendrier:'Tous les matchs à venir des équipes de l’ESSM Le Portel, à domicile et à l’extérieur.',PreNationale:'Le classement de la poule haute de Pré-Nationale et la course à la montée en Nationale 3.',Equipes:'Les onze équipes de l’ESSM Le Portel, du U9 à la Pré-Nationale, le Baby et le Sport Santé.',Actualites:'Les dernières actualités de l’ESSM Le Portel.',Resultats:'Les résultats et les classements de toutes les équipes de l’ESSM Le Portel.',SportSante:'Séances Sport Santé le vendredi de 14h30 à 15h30, salle Georges-Carpentier au Portel.',Boutique:'La boutique de l’ESSM Le Portel : places de car pour les supporters, soirées et articles du club.'};
 const VERSION=['site.css','donnees.js','outils.js','site.js'].map(f=>em(f).split('=')[1]).join('-'); fs.writeFileSync(OUT+'fraicheur.json',JSON.stringify({v:VERSION}));
 for(const f of ['partage.jpg','icone.png','icone-180.png']) fs.copyFileSync(SITE+'images/'+f,OUT+'img/'+f);
 for(const [n,f] of Object.entries(NOM)){

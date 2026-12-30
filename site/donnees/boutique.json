@@ -1,0 +1,14 @@
+{
+ "ouverte": false,
+ "adresse": "https://boutique.essm-leportel.fr/",
+ "contact": "contact@essm-leportel.fr",
+ "fermee": "Paiement en ligne bientôt disponible",
+ "rubriques": [
+  {"id": "car", "titre": "Déplacements", "texte": "Des places dans le car des supporters pour suivre l'équipe à l'extérieur.", "image": "club-car.webp", "alt": "Dessin d'un car aux couleurs du club devant la salle Georges-Carpentier"},
+  {"id": "evenement", "titre": "Soirées du club", "texte": "Les billets des repas et des soirées de l'ESSM.", "image": "actu-noel-photos.webp", "alt": "La soirée de Noël 2026 du club"},
+  {"id": "article", "titre": "Articles du club", "texte": "De quoi porter le vert et blanc au bord du terrain et en dehors.", "image": "une-dix.webp", "alt": "Le numéro 10 de la Pré-Nationale en maillot du club", "entiere": true}
+ ],
+ "annonces": [
+  {"id": "car-crepy-2027-01-09", "rubrique": "car", "etat": "brouillon", "titre": "Car supporters pour Crépy-en-Valois", "texte": "Aller-retour en car, sandwich, chips et boisson compris. Départ de la salle Georges-Carpentier. Heure de départ : À COMPLÉTER.", "date": "2027-01-09T20:30", "lieu": "Salle Gérard-de-Nerval, Crépy-en-Valois", "prix": 2500, "image": "club-car.webp"}
+ ]
+}
