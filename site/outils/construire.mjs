@@ -97,6 +97,14 @@ const actu=n=>ACTUS.find(a=>'Actu-'+a.id===n), eq=n=>D.equipes.find(e=>e.page===
 const DESC={Main:"Le site de l'ESSM Le Portel, club de basket depuis 1920 : matchs, résultats, classements et actualités des onze équipes.",Calendrier:'Tous les matchs à venir des équipes de l’ESSM Le Portel, à domicile et à l’extérieur.',PreNationale:'Le classement de la poule haute de Pré-Nationale et la course à la montée en Nationale 3.',Equipes:'Les onze équipes de l’ESSM Le Portel, du U9 à la Pré-Nationale, le Baby et le Sport Santé.',Actualites:'Les dernières actualités de l’ESSM Le Portel.',Resultats:'Les résultats et les classements de toutes les équipes de l’ESSM Le Portel.',SportSante:'Séances Sport Santé le vendredi de 14h30 à 15h30, salle Georges-Carpentier au Portel.'};
 const VERSION=['site.css','donnees.js','outils.js','site.js'].map(f=>em(f).split('=')[1]).join('-'); fs.writeFileSync(OUT+'fraicheur.json',JSON.stringify({v:VERSION}));
 for(const f of ['partage.jpg','icone.png','icone-180.png']) fs.copyFileSync(SITE+'images/'+f,OUT+'img/'+f);
+// pour les moteurs de recherche : adresse officielle de chaque page, fiche du club sur l'accueil, robots.txt et sitemap.xml
+const URL_PAGE=f=>RACINE+(f==='index'?'':f+'.html');
+const FICHE=JSON.stringify({'@context':'https://schema.org','@graph':[
+  {'@type':'WebSite','@id':RACINE+'#site',url:RACINE,name:'ESSM Le Portel',alternateName:['ESSM','ESSM Le Portel Basket'],inLanguage:'fr-FR',publisher:{'@id':RACINE+'#club'}},
+  {'@type':'SportsTeam','@id':RACINE+'#club',name:'ESSM Le Portel',alternateName:['ESSM','Étoile Sportive Saint-Michel Le Portel'],sport:'Basketball',url:RACINE,logo:RACINE+'img/icone-180.png',image:RACINE+'img/partage.jpg',description:DESC.Main,foundingDate:'1920',email:'contact@essm-leportel.fr',sameAs:['https://www.facebook.com/ESSMAssociationOfficiel'],
+   location:{'@type':'Place',name:'Salle Georges-Carpentier',address:{'@type':'PostalAddress',streetAddress:'56 bd du Maréchal-Lyautey',postalCode:'62480',addressLocality:'Le Portel',addressCountry:'FR'}}}]}).replace(/</g,'\\u003c');
+fs.writeFileSync(OUT+'robots.txt',INDEXER?`User-agent: *\nAllow: /\n\nSitemap: ${RACINE}sitemap.xml\n`:'User-agent: *\nAllow: /\n');
+if(INDEXER) fs.writeFileSync(OUT+'sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+Object.entries(NOM).map(([n,f])=>`<url><loc>${URL_PAGE(f)}</loc>${actu(n)?`<lastmod>${actu(n).date.slice(0,10)}</lastmod>`:''}</url>`).join('\n')+'\n</urlset>\n');
 for(const [n,f] of Object.entries(NOM)){
   const a=actu(n), e=eq(n), d=DESC[n]||(a?a.chapo.replace(/\*\*|\[|\]\([^)]*\)/g,''):e?`Calendrier, résultats et classement de l’équipe ${e.nom} de l’ESSM Le Portel.`:''), im=a?'img/'+a.image.fichier:'img/partage.jpg';
   const html=`<!doctype html>
@@ -106,7 +114,7 @@ for(const [n,f] of Object.entries(NOM)){
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${TITRE[n]}</title>
 <meta name="description" content="${esc(d)}">
-${INDEXER?`<link rel="canonical" href="${RACINE}${f==='index'?'':f+'.html'}">`:'<meta name="robots" content="noindex, nofollow">'}
+${INDEXER?`<link rel="canonical" href="${URL_PAGE(f)}">\n<meta property="og:url" content="${URL_PAGE(f)}">${n==='Main'?`\n<script type="application/ld+json">${FICHE}</script>`:''}`:'<meta name="robots" content="noindex, nofollow">'}
 <meta name="theme-color" content="#0A120E">
 <meta property="og:site_name" content="ESSM Le Portel">
 <meta property="og:locale" content="fr_FR">

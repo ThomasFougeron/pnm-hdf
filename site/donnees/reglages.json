@@ -43,6 +43,6 @@
  "site": {
   "racine": "https://www.essm-leportel.fr/",
   "dossier": "nouveau",
-  "indexer": false
+  "indexer": true
  }
 }
