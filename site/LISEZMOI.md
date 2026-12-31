@@ -10,3 +10,5 @@ Adresse : https://www.essm-leportel.fr/. Le site est fabriqué dans `nouveau/` (
 - `skills/` : ce que font les tâches planifiées de Claude.
 
 Fabriquer : `cd site && npm ci && node outils/construire.mjs /tmp/essai && python3 outils/verifier.py /tmp/essai`.
+
+Page d'une équipe : dans `donnees/equipes.json`, `coach`, `entrainements` (ex. « Mardi et jeudi, 17h30 à 19h ») et `photo` (fichier de `images/`) sont facultatifs ; un bloc vide n'est pas affiché.

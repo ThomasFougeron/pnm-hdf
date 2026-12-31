@@ -23,11 +23,11 @@ body{margin:0;background:#0A120E}
 <dc-import name="FicheEquipe" equipe="u13d" hint-size="100%,1700px"></dc-import>
 <section class="wrap" style="padding-top: 80px; padding-bottom: 96px">
 <h2 style="font-size: clamp(39px, 4.6vw, 66px); line-height: 1; margin-bottom: 28px">L'équipe</h2>
-<div class="fi">
-<div data-picture-slot style="width: 100%; aspect-ratio: 16 / 10; background: #14231B; color: #C9D5CD; display: grid; place-items: center; font-weight: 600">Photo de l'équipe U13 Département</div>
-<div style="display: flex; flex-direction: column; justify-content: space-between; gap: 28px">
-<div><h3 style="font-size: 26px; color: #FF9A3D">Coach</h3><p style="font-size: 20px; margin-top: 4px">[Nom du coach]</p></div>
-<div><h3 style="font-size: 26px; color: #FF9A3D">Entraînements</h3><p style="font-size: 20px; margin-top: 4px">[Jours et horaires]<br>Salle Georges-Carpentier</p></div>
+<div class="{{ cadre }}">
+<sc-if value="{{ photo }}"><img src="{{ photo }}" alt="{{ alt }}" style="display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover"></sc-if>
+<div style="{{ blocs }}">
+<sc-if value="{{ coach }}"><div><h3 style="font-size: 26px; color: #FF9A3D">Coach</h3><p style="font-size: 20px; margin-top: 4px">{{ coach }}</p></div></sc-if>
+<sc-if value="{{ entrainements }}"><div><h3 style="font-size: 26px; color: #FF9A3D">Entraînements</h3><p style="font-size: 20px; margin-top: 4px">{{ entrainements }}<br>Salle Georges-Carpentier</p></div></sc-if>
 <div><h3 style="font-size: 26px; color: #FF9A3D">Venir essayer</h3><p style="font-size: 20px; margin: 4px 0 16px">Écris-nous avec le prénom et l&#39;année de naissance de ton enfant, on te dit quand passer.</p><a class="btn d" href="mailto:contact@essm-leportel.fr?subject=U13%20Département">Écrire au club</a></div>
 </div>
 </div>
@@ -37,7 +37,7 @@ body{margin:0;background:#0A120E}
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 1440, "height": 3000}}'>
 class Component extends DCLogic {
-  renderVals() { return {}; }
+  renderVals() { return window.ESSM && window.ESSM.pret ? window.ESSM.blocEquipe('u13d') : {}; }
 }
 </script>
 </body>
