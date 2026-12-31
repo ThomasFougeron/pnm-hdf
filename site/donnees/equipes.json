@@ -91,6 +91,15 @@
    "coach": ""
   },
   {
+   "id": "u11b",
+   "nom": "U11 B",
+   "sous": "Nés en 2016 et 2017",
+   "niveau": "Départementale",
+   "court": "U11 B",
+   "groupe": "École de basket",
+   "coach": ""
+  },
+  {
    "id": "u9",
    "nom": "U9",
    "sous": "Nés en 2018 et 2019",
@@ -114,8 +123,8 @@
   "dmu18": "u18d",
   "dmu13": "u13d",
   "dxu11": "u11",
-  "dxu11-4": "u11",
-  "dxu11-5": "",
+  "dxu11-4": "u11b",
+  "dxu11-5": "u11b",
   "dxu9-4": "u9"
  }
 }

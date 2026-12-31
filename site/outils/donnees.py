@@ -58,6 +58,7 @@ def nom_poule(p):
     if c.startswith('irm') or c == 'rmu13-2': return ('Inter-région D2' if c[0] == 'i' else 'Région D2') + f', poule {der}'
     if c == 'dxu11': return 'U11 Élite'
     if c == 'dxu11-4': return 'U11 Département'
+    if c == 'dxu11-5': return 'U11 Promotion'
     if 'EXCELLENCE' in po.upper(): return f'Excellence, poule {der}'
     if 'ELITE' in po.upper(): return f'Élite, poule {der}'
     return f'Poule {der}'

@@ -67,7 +67,7 @@ body{margin:0;background:#0A120E}
 </section>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"equipe": {"editor": "enum", "options": ["pnm", "rm2", "dm2", "u18", "u18d", "u15f", "u15", "u13", "u13d", "u11", "u9"], "default": "pnm", "tsType": "string"}, "$preview": {"width": 1440, "height": 2000}}'>
+<script type="text/x-dc" data-dc-script data-props='{"equipe": {"editor": "enum", "options": ["pnm", "rm2", "dm2", "u18", "u18d", "u15f", "u15", "u13", "u13d", "u11", "u11b", "u9"], "default": "pnm", "tsType": "string"}, "$preview": {"width": 1440, "height": 2000}}'>
 class Component extends DCLogic {
   componentDidMount() {
     if (!(window.ESSM && window.ESSM.pret)) this.attente = setInterval(() => { if (window.ESSM && window.ESSM.pret) { clearInterval(this.attente); this.forceUpdate(); } }, 80);
@@ -79,7 +79,7 @@ class Component extends DCLogic {
     const id = this.props.equipe ?? 'pnm', e = E.equipe(id), t = Date.now();
     const tous = E.matchs.filter((m) => m.t === id), joues = tous.filter((m) => !m.ex), dom = joues.filter((m) => m.dom).length;
     const R = E.resultats.filter((x) => x.t === id), v = R.filter((x) => x.s > x.r).length;
-    const art = { rm2: 'viking', u18: 'cote', u18d: 'vague', u15f: 'viking', u15: 'phare', u13: 'vague', u13d: 'cote', u11: 'phare', u9: 'vague' }[id];
+    const art = { rm2: 'viking', u18: 'cote', u18d: 'vague', u15f: 'viking', u15: 'phare', u13: 'vague', u13d: 'cote', u11: 'phare', u11b: 'cote', u9: 'vague' }[id];
     const URL = {"viking": "img/club-viking.webp", "cote": "img/club-cote.webp", "vague": "img/club-vague.webp", "phare": "img/club-phare.webp"};
     return {
       id, nom: e.nom, sous: e.sous + (id === 'pnm' ? ', poule haute' : ', ' + e.niveau.toLowerCase()),
