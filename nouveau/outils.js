@@ -22,6 +22,12 @@
   E.samedi = function (s) { var x = jour(s); x.setUTCDate(x.getUTCDate() - ((x.getUTCDay() + 1) % 7)); return iso(x); };
   E.lendemain = function (s) { var x = jour(s); x.setUTCDate(x.getUTCDate() + 1); return iso(x); };
   E.equipe = function (id) { return E.equipes.filter(function (e) { return e.id === id; })[0]; };
+  /* bas de la page d'une équipe : le coach, les entraînements et la photo ne s'affichent que s'ils sont renseignés dans equipes.json */
+  E.blocEquipe = function (id) {
+    var e = E.equipe(id);
+    return { coach: e.coach || '', entrainements: e.entrainements || '', photo: e.photo || '', alt: "L'équipe " + e.nom + " de l'ESSM", cadre: e.photo ? 'fi' : '',
+      blocs: e.photo ? 'display: flex; flex-direction: column; justify-content: space-between; gap: 28px' : 'display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 32px 48px; background: #14231B; padding: 32px' };
+  };
   E.aVenir = function (id, t) { return E.matchs.filter(function (m) { return !m.ex && (!id || m.t === id) && E.debut(m) + 7200000 > t; }); };
   E.rebours = function (fin, t) {
     var s = Math.max(0, Math.floor((fin - t) / 1000)), p = function (n) { return String(n).padStart(2, '0'); };
