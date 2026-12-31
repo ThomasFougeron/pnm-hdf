@@ -91,6 +91,11 @@
     if (!m.dom) return ['Cap sur', m.ville];
     return /Chaudron/.test(s) ? ['Tous au', 'Chaudron'] : ['Tous à', s.replace(/^Salle /, '').replace(/^Georges-/, '') || 'Carpentier'];
   }
+  /* l'annonce liée à un match (un car, une soirée…), réglée dans l'administration : elle suit le match, même déplacé */
+  function annonce(m, t) {
+    var d = parisien(t);
+    return (E.haut.annonces || []).filter(function (x) { return x.debut <= d && d <= x.fin && x.equipe === m.t && (x.match.n === m.n || (x.match.adv === m.adv && Math.abs(jour(m.d) - jour(x.match.d)) < 10 * 864e5)); })[0];
+  }
   function vue(sc, t) {
     var H = E.haut, id = sc.id, m = sc.m, g = sc.g, u = Object.assign({ id: id, sous: '', bouton: '', lien: '', img: '', img2: '', alt: '', h: 1, hm: 1 }, H.visuels[id]);
     if (id === 'match') {
@@ -98,6 +103,7 @@
       var nous = { logo: LOGO, nous: true, eux: false, alt: 'ESSM Le Portel' }, eux = { logo: m.logo || '', sigle: m.logo ? '' : m.ini, nous: false, eux: true, alt: m.adv };
       u.duel = [m.dom ? nous : eux, m.dom ? eux : nous]; u.duel[1].vs = true;
       u.jour = E.dateLongue(m.d); u.heure = E.heure(m.h) || 'Horaire à venir'; u.cat = E.equipe(m.t).nom;
+      var n = annonce(m, t); if (n) { u.sous = n.texte.replace(/([^\s-])-(?=[^\s-])/g, '$1\u2060-\u2060'); u.bouton = n.bouton; u.lien = n.lien; }
     }
     if (id === 'victoire') { u.l1 = 'Victoire'; u.l2 = g.s + '\u2060-\u2060' + g.r; if (g.t !== 'pnm') { u.bouton = "La page de l'équipe"; u.lien = E.equipe(g.t).page; } u.sous = E.equipe(g.t).nom + ', contre ' + g.adv + ', le ' + E.dateLongue(g.d).toLowerCase().split(' ').slice(1).join(' '); }
     if (id === 'tribune') { var p = E.aVenir('pnm', t).filter(function (x) { return x.dom; })[0]; if (p) u.sous = 'Prochain match à la maison\u00a0: ' + E.dateLongue(p.d).toLowerCase() + ' à ' + E.heure(p.h) + ', ' + p.salle.replace(/^S/, 's'); }
