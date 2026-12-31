@@ -103,8 +103,12 @@ def admin(a):
     if 'haut' not in G: fin('réglages du haut de page absents')
     h = {k: G['haut'].get(k, R['haut'].get(k, 'pnm')) for k in ('mode', 'photo', 'l1', 'l2', 'joursVictoire', 'joursMatch', 'equipe')}
     h['campagnes'] = sorted(({**{k: x['data'][k] for k in ('visuel', 'debut', 'fin')}, **{k: x['data'][k] for k in ('equipe', 'match') if x['data'].get(k)}} for x in lignes(a.campagnes)), key=lambda c: (c['debut'], c['fin'], c.get('equipe', '')))
-    b = sorted(({**{k: x['data'][k] for k in ('texte', 'bouton', 'lien', 'debut', 'fin')}, **({'visuel': 'sport-sante'} if x['data']['lien'] == 'sport-sante.html' else {})} for x in lignes(a.bandeaux)), key=lambda c: c['debut'])
+    # la collection « bandeaux » porte deux sortes d'annonces : le bandeau vert, et celles liées à un match (champ « match »), affichées sous son affiche
+    B = lignes(a.bandeaux)
+    n = sorted(({k: x['data'][k] for k in ('texte', 'bouton', 'lien', 'debut', 'fin', 'equipe', 'match')} for x in B if x['data'].get('match')), key=lambda c: (c['debut'], c['fin'], c['texte']))
+    b = sorted(({**{k: x['data'][k] for k in ('texte', 'bouton', 'lien', 'debut', 'fin')}, **({'visuel': 'sport-sante'} if x['data']['lien'] == 'sport-sante.html' else {})} for x in B if not x['data'].get('match')), key=lambda c: c['debut'])
     if h != {k: R['haut'].get(k) for k in h}: R['haut'].update(h); dits.append('haut de page')
+    if n != R['haut'].get('annonces', []): R['haut']['annonces'] = n; dits.append('annonce sous un match')
     if b != R['bandeau']: R['bandeau'] = b; dits.append('bandeau vert')
     W('reglages.json', R)
     if a.planning:

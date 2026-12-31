@@ -7,7 +7,22 @@
   "joursVictoire": 3,
   "joursMatch": 5,
   "campagnes": [],
-  "equipe": "pnm"
+  "equipe": "pnm",
+  "annonces": [
+   {
+    "texte": "Car supporters à 25 € l'aller-retour. Rendez-vous à 15h45 devant la salle Carpentier, départ à 16h.",
+    "bouton": "Prendre ma place",
+    "lien": "https://boutique.essm-leportel.fr/a/1",
+    "debut": "2026-12-31",
+    "fin": "2027-01-08",
+    "equipe": "pnm",
+    "match": {
+     "n": "2143",
+     "adv": "US Crépy-en-Valois",
+     "d": "2027-01-09"
+    }
+   }
+  ]
  },
  "bandeau": [
   {

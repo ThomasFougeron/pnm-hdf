@@ -44,6 +44,9 @@ def verifier():
     for c in h['campagnes']:
         m = c.get('match'); dit(c.get('equipe', 'pnm') in EQ and (m is None or (c.get('equipe', 'toutes') != 'toutes' and re.match(r'\d{1,8}$', str(m.get('n'))) and DATE.match(str(m.get('d'))) and 1 <= len(str(m.get('adv'))) <= 80)), f'période programmée, équipe ou match incorrect : {c}')
         dit(c['visuel'] in MODES[1:] and DATE.match(c['debut']) and DATE.match(c['fin']) and c['debut'] <= c['fin'], f'campagne incorrecte : {c}')
+    for b in h.get('annonces', []):
+        m = b.get('match') or {}; txt(b['texte'], 'annonce sous un match', 140); txt(b['bouton'], "bouton de l'annonce", 24); lien(b['lien'], 'annonce sous un match')
+        dit(b.get('equipe') in EQ - {'toutes'} and re.match(r'\d{1,8}$', str(m.get('n'))) and DATE.match(str(m.get('d'))) and 1 <= len(str(m.get('adv'))) <= 80, 'annonce : équipe ou match incorrect'); dit(DATE.match(b['debut']) and DATE.match(b['fin']) and b['debut'] <= b['fin'], 'annonce : dates')
     for b in R['bandeau']: txt(b['texte'], 'bandeau', 120); txt(b['bouton'], 'bouton du bandeau', 24); lien(b['lien'].replace('.dc.html', '.html').lower(), 'bandeau'); dit(DATE.match(b['debut']) and DATE.match(b['fin']) and b['debut'] <= b['fin'], 'bandeau : dates')
     for p in list(V['photos'].values()): image(p['img'], 'photo du haut', dit)
     pb += planning.verifier(J('planning.json'))
