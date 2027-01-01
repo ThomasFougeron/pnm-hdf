@@ -1,6 +1,6 @@
 /* Données du site : équipes, matchs à venir, résultats, classements et logos (relevé FFBB du 1er janvier 2027), Pré-Nationale, actualités (Facebook). Toutes les pages lisent ce fichier. */
 window.ESSM = {"equipes":[
-{"id":"pnm","nom":"Pré-Nationale","sous":"Seniors 1","niveau":"Poule haute, phase 2","court":"Pré-Nat.","groupe":"Seniors","coach":"Corentin Quéhen","page":"equipe-pre-nationale.html","photo":""},
+{"id":"pnm","nom":"Pré-Nationale","sous":"Seniors 1","niveau":"Poule haute, phase 2","court":"Pré-Nat.","groupe":"Seniors","coach":"Valentin Renard","page":"equipe-pre-nationale.html","photo":""},
 {"id":"rm2","nom":"Régionale 2","sous":"Seniors 2","niveau":"Championnat régional","court":"Régionale 2","groupe":"Seniors","coach":"Teddy Adjanouga","page":"equipe-regionale-2.html","photo":""},
 {"id":"dm2","nom":"Départementale 2","sous":"Seniors 3","niveau":"Championnat départemental","court":"Départ. 2","groupe":"Seniors","coach":"","page":"equipe-departementale-2.html","photo":""},
 {"id":"u18","nom":"U18 Région","sous":"Nés en 2009, 2010 et 2011","niveau":"Régionale","court":"U18 Région","groupe":"Jeunes","coach":"","page":"equipe-u18-region.html","photo":""},
