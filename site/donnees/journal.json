@@ -40,5 +40,11 @@
   "tache": "scores",
   "etat": "ok",
   "texte": "Classements mis à jour. À vérifier : compétition non rattachée à une équipe : dxu11-5."
+ },
+ {
+  "date": "2027-01-02T09:32:06.227Z",
+  "tache": "scores",
+  "etat": "ok",
+  "texte": "Classements mis à jour."
  }
 ]
